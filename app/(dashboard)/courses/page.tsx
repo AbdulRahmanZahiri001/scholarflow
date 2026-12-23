@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect, Suspense } from 'react'
+import { useState, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
@@ -69,7 +69,8 @@ function CoursesPageInner() {
 
   // ── free-standing "Import Syllabus" flow (no pre-existing course needed) ──
   type FreeImportStep = 'upload' | 'confirm'
-  const [showFreeImport, setShowFreeImport] = useState(false)
+  // Starts open when linked here with ?import=1 (e.g. from the dashboard)
+  const [showFreeImport, setShowFreeImport] = useState(() => searchParams.get('import') === '1')
   const [freeImportStep, setFreeImportStep] = useState<FreeImportStep>('upload')
   const [freeUploadState, setFreeUploadState] = useState<UploadState>('idle')
   const [freeDragOver, setFreeDragOver] = useState(false)
@@ -83,13 +84,6 @@ function CoursesPageInner() {
   const [freePasteText, setFreePasteText] = useState('')
   const [freeCourse, setFreeCourse] = useState({ code: '', name: '', instructor: '', credits: '3', color: '#6366f1' })
   const freeFileRef = useRef<HTMLInputElement>(null)
-
-  // Auto-open free import when navigated here with ?import=1 (e.g. from dashboard)
-  useEffect(() => {
-    if (searchParams.get('import') === '1') {
-      setShowFreeImport(true)
-    }
-  }, [searchParams])
 
   function resetFreeImport() {
     setShowFreeImport(false)

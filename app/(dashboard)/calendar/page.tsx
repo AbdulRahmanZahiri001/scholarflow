@@ -173,7 +173,6 @@ export default function CalendarPage() {
     const classEvents = makeClassEvents(courses, classRangeStart, classRangeEnd, user?.id ?? '')
 
     return [...calendarEvents, ...taskEvents, ...classEvents]
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calendarEvents, tasks, courses, view, currentDate, user?.id])
 
   function navigate(dir: 1 | -1) {
