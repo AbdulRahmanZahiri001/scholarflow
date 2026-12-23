@@ -1,7 +1,7 @@
 import Groq, { APIError } from 'groq-sdk'
 import type { ChatCompletionCreateParamsStreaming } from 'groq-sdk/resources/chat/completions'
 import { NextRequest, NextResponse } from 'next/server'
-import { optionalApiUser } from '@/lib/api-auth'
+import { requireApiUser } from '@/lib/api-auth'
 import { GROQ_MODEL } from '@/lib/groq-client'
 
 export const maxDuration = 60
@@ -61,7 +61,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'AI service not configured' }, { status: 503 })
     }
 
-    const access = await optionalApiUser()
+    const access = await requireApiUser()
+    if (!access.ok) return access.response
 
     let body: unknown
     try {
@@ -96,16 +97,14 @@ export async function POST(req: NextRequest) {
     })
 
     let courseContext = '\nThe student has not added any active courses yet.'
-    if (access.client && access.user) {
-      const { data: courses } = await access.client
-        .from('courses')
-        .select('code, name')
-        .eq('student_id', access.user.id)
-        .eq('status', 'active')
-        .limit(20)
-      if ((courses ?? []).length > 0) {
-        courseContext = `\nThe student's active courses are:\n${(courses ?? []).map((course) => `- ${sanitizeText(course.code, 80)}: ${sanitizeText(course.name, 160)}`).join('\n')}`
-      }
+    const { data: courses } = await access.client
+      .from('courses')
+      .select('code, name')
+      .eq('student_id', access.user.id)
+      .eq('status', 'active')
+      .limit(20)
+    if ((courses ?? []).length > 0) {
+      courseContext = `\nThe student's active courses are:\n${(courses ?? []).map((course) => `- ${sanitizeText(course.code, 80)}: ${sanitizeText(course.name, 160)}`).join('\n')}`
     }
 
     const stream = await createStreamWithRetry({

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect, Suspense } from 'react'
+import { useState, useRef, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { cn } from '@/lib/utils'
+import { cn, parseLocalDate } from '@/lib/utils'
 import { useAppStore } from '@/lib/app-store'
 import { useAuth } from '@/lib/auth-context'
 import { extractDocumentText } from '@/lib/client-document-extractor'
@@ -69,7 +69,8 @@ function CoursesPageInner() {
 
   // ── free-standing "Import Syllabus" flow (no pre-existing course needed) ──
   type FreeImportStep = 'upload' | 'confirm'
-  const [showFreeImport, setShowFreeImport] = useState(false)
+  // Starts open when linked here with ?import=1 (e.g. from the dashboard)
+  const [showFreeImport, setShowFreeImport] = useState(() => searchParams.get('import') === '1')
   const [freeImportStep, setFreeImportStep] = useState<FreeImportStep>('upload')
   const [freeUploadState, setFreeUploadState] = useState<UploadState>('idle')
   const [freeDragOver, setFreeDragOver] = useState(false)
@@ -83,13 +84,6 @@ function CoursesPageInner() {
   const [freePasteText, setFreePasteText] = useState('')
   const [freeCourse, setFreeCourse] = useState({ code: '', name: '', instructor: '', credits: '3', color: '#6366f1' })
   const freeFileRef = useRef<HTMLInputElement>(null)
-
-  // Auto-open free import when navigated here with ?import=1 (e.g. from dashboard)
-  useEffect(() => {
-    if (searchParams.get('import') === '1') {
-      setShowFreeImport(true)
-    }
-  }, [searchParams])
 
   function resetFreeImport() {
     setShowFreeImport(false)
@@ -192,8 +186,8 @@ function CoursesPageInner() {
     }
 
     const sortedDates = [...(freeParsed.keyDates ?? [])]
-      .filter((kd) => kd.title && kd.date && !isNaN(new Date(kd.date).getTime()))
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .filter((kd) => kd.title && kd.date && !isNaN(parseLocalDate(kd.date).getTime()))
+      .sort((a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime())
 
     const newTasks: Task[] = sortedDates.map((kd) => {
       const t = kd.title.toLowerCase()
@@ -212,7 +206,7 @@ function CoursesPageInner() {
         type,
         status: 'not_started' as Task['status'],
         priority,
-        dueDate: new Date(kd.date),
+        dueDate: parseLocalDate(kd.date),
         courseCode: course.code,
         courseColor: course.color,
         courseName: course.name,
@@ -220,8 +214,10 @@ function CoursesPageInner() {
       }
     })
 
+    let courseSaved = false
     try {
-      storeAddCourse(course)
+      courseSaved = await storeAddCourse(course)
+      if (!courseSaved) throw new Error('Could not create the course. Check your connection and try again.')
       await saveSyllabusImport({
         courseId: course.id,
         file: freeSourceFile,
@@ -247,7 +243,7 @@ function CoursesPageInner() {
           courseCode: course.code,
           title: `${course.code} – ${kd.title}`,
           type: calType,
-          startDate: new Date(kd.date),
+          startDate: parseLocalDate(kd.date),
           allDay: true,
           color: course.color,
         })
@@ -259,6 +255,8 @@ function CoursesPageInner() {
       toast.success(msg)
       resetFreeImport()
     } catch (error) {
+      // Undo the course, so trying again does not create it twice
+      if (courseSaved) deleteCourse(course.id)
       setFreeParseError(error instanceof Error ? error.message : 'Could not save')
       setFreeSaving(false)
     }
@@ -274,14 +272,14 @@ function CoursesPageInner() {
       instructor: newCourse.instructor.trim() || undefined,
       credits: parseInt(newCourse.credits) || 3,
       semester: profile?.semester ?? new Date().getFullYear().toString(),
-      year: 2026,
+      year: new Date().getFullYear(),
       color: newCourse.color,
       schedule: newCourse.schedule.trim() || undefined,
       room: newCourse.room.trim() || undefined,
       status: 'active',
       syllabusUploaded: false,
     }
-    storeAddCourse(course)
+    void storeAddCourse(course)
     setNewCourse({ code: '', name: '', instructor: '', credits: '3', schedule: '', room: '', color: '#6366f1' })
     setShowAddCourse(false)
   }
@@ -370,10 +368,10 @@ function CoursesPageInner() {
     const sortedDates = [...(parsed.keyDates ?? [])]
       .filter((kd) => {
         if (!kd.title || !kd.date) return false
-        const d = new Date(kd.date)
+        const d = parseLocalDate(kd.date)
         return !isNaN(d.getTime())
       })
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .sort((a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime())
 
     const newTasks: Task[] = sortedDates.map((kd) => {
       const t = kd.title.toLowerCase()
@@ -392,7 +390,7 @@ function CoursesPageInner() {
         type,
         status: 'not_started' as Task['status'],
         priority,
-        dueDate: new Date(kd.date),
+        dueDate: parseLocalDate(kd.date),
         courseCode: uploadingCourse.code,
         courseColor: uploadingCourse.color,
         courseName: uploadingCourse.name,
@@ -429,7 +427,7 @@ function CoursesPageInner() {
           courseCode: uploadingCourse.code,
           title: `${uploadingCourse.code} – ${kd.title}`,
           type: calType,
-          startDate: new Date(kd.date),
+          startDate: parseLocalDate(kd.date),
           allDay: true,
           color: uploadingCourse.color,
         })
@@ -450,7 +448,7 @@ function CoursesPageInner() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex items-start justify-between">
+      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">My Courses</h1>
           <p className="mt-1 text-sm text-slate-500">Manage your courses and upload syllabi for AI parsing</p>
@@ -693,12 +691,12 @@ function CoursesPageInner() {
                 {freeParsed.keyDates.length > 0 && (
                   <div className="rounded-xl border border-slate-100 p-4">
                     <p className="text-xs font-semibold text-slate-500 mb-2">
-                      Tasks to be created ({freeParsed.keyDates.filter((d) => d.date && !isNaN(new Date(d.date).getTime())).length})
+                      Tasks to be created ({freeParsed.keyDates.filter((d) => d.date && !isNaN(parseLocalDate(d.date).getTime())).length})
                     </p>
                     <div className="space-y-0.5">
                       {[...freeParsed.keyDates]
-                        .filter((d) => d.date && !isNaN(new Date(d.date).getTime()))
-                        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+                        .filter((d) => d.date && !isNaN(parseLocalDate(d.date).getTime()))
+                        .sort((a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime())
                         .map((d, i) => {
                           const t = d.title.toLowerCase()
                           const isExam = t.includes('exam') || t.includes('midterm') || t.includes('final')
@@ -706,7 +704,7 @@ function CoursesPageInner() {
                           return (
                             <div key={i} className="flex items-center justify-between py-1 border-b border-slate-50 last:border-0">
                               <span className={cn('text-sm flex-1 min-w-0 truncate pr-2', isExam ? 'text-rose-600 font-semibold' : isQuiz ? 'text-amber-600 font-medium' : 'text-slate-700')}>{d.title}</span>
-                              <span className="text-xs text-slate-400 shrink-0">{new Date(d.date).toLocaleDateString()}</span>
+                              <span className="text-xs text-slate-400 shrink-0">{parseLocalDate(d.date).toLocaleDateString()}</span>
                             </div>
                           )
                         })}
@@ -957,8 +955,8 @@ function CoursesPageInner() {
                     </p>
                     <div className="space-y-0.5">
                       {[...parsed.keyDates]
-                        .filter((d) => d.date && !isNaN(new Date(d.date).getTime()))
-                        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+                        .filter((d) => d.date && !isNaN(parseLocalDate(d.date).getTime()))
+                        .sort((a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime())
                         .map((d, i) => {
                           const t = d.title.toLowerCase()
                           const isExam = t.includes('exam') || t.includes('midterm') || t.includes('final')
@@ -969,7 +967,7 @@ function CoursesPageInner() {
                                 'text-sm flex-1 min-w-0 truncate pr-2',
                                 isExam ? 'text-rose-600 font-semibold' : isQuiz ? 'text-amber-600 font-medium' : 'text-slate-700'
                               )}>{d.title}</span>
-                              <span className="text-xs text-slate-400 shrink-0">{new Date(d.date).toLocaleDateString()}</span>
+                              <span className="text-xs text-slate-400 shrink-0">{parseLocalDate(d.date).toLocaleDateString()}</span>
                             </div>
                           )
                         })}

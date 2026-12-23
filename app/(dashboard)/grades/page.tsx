@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   BarChart3, Calculator, Award, ChevronDown, ChevronUp,
@@ -897,31 +897,50 @@ function matchTypeToBreakdown(type: TaskType, breakdown: { name: string; weight:
 }
 
 function SyllabusGrades() {
-  const { courses, tasks } = useAppStore()
+  const { courses, tasks, updateTask } = useAppStore()
   const active = courses.filter((c) => c.status === 'active')
   const [expandedCourse, setExpandedCourse] = useState<string | null>(active[0]?.id ?? null)
-  const [scores, setScores] = useState<Record<string, string>>(() => {
+  // What the student is typing; saved to the account when the field loses focus
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  // Older versions kept scores only in this browser
+  const [browserScores] = useState<Record<string, string>>(() => {
     try {
-      const stored = localStorage.getItem('sf-syllabus-scores')
-      return stored ? (JSON.parse(stored) as Record<string, string>) : {}
+      return JSON.parse(localStorage.getItem('sf-syllabus-scores') ?? '{}') as Record<string, string>
     } catch {
       return {}
     }
   })
 
-  function setScore(taskId: string, value: string) {
-    setScores((prev) => {
-      const next = { ...prev, [taskId]: value }
-      try { localStorage.setItem('sf-syllabus-scores', JSON.stringify(next)) } catch { /* ignore */ }
+  const movedScores = useRef(new Set<string>())
+  useEffect(() => {
+    for (const task of tasks) {
+      const old = Number.parseFloat(browserScores[task.id] ?? '')
+      if (task.score !== undefined || Number.isNaN(old) || movedScores.current.has(task.id)) continue
+      movedScores.current.add(task.id)
+      updateTask(task.id, { score: Math.max(0, Math.min(100, old)) })
+    }
+  }, [browserScores, tasks, updateTask])
+
+  function saveScore(taskId: string) {
+    const draft = drafts[taskId]
+    if (draft === undefined) return
+    const value = Number.parseFloat(draft)
+    const score = Number.isNaN(value) ? undefined : Math.max(0, Math.min(100, value))
+    if (score !== tasks.find((task) => task.id === taskId)?.score) updateTask(taskId, { score })
+    setDrafts((previous) => {
+      const next = { ...previous }
+      delete next[taskId]
       return next
     })
   }
 
+  function getScoreText(taskId: string): string {
+    return drafts[taskId] ?? tasks.find((task) => task.id === taskId)?.score?.toString() ?? ''
+  }
+
   function getScore(taskId: string): number | null {
-    const val = scores[taskId]
-    if (!val || val.trim() === '') return null
-    const n = parseFloat(val)
-    return isNaN(n) ? null : Math.max(0, Math.min(100, n))
+    const value = Number.parseFloat(getScoreText(taskId))
+    return Number.isNaN(value) ? null : Math.max(0, Math.min(100, value))
   }
 
   const coursesWithTasks = active.map((course) => {
@@ -1070,8 +1089,9 @@ function SyllabusGrades() {
                                   min="0"
                                   max="100"
                                   placeholder="—"
-                                  value={scores[task.id] ?? ''}
-                                  onChange={(e) => setScore(task.id, e.target.value)}
+                                  value={getScoreText(task.id)}
+                                  onChange={(e) => setDrafts((previous) => ({ ...previous, [task.id]: e.target.value }))}
+                                  onBlur={() => saveScore(task.id)}
                                   className={cn(
                                     'h-7 w-20 rounded-lg text-center text-sm',
                                     s !== null && s >= 85 ? 'border-emerald-200 bg-emerald-50' :
@@ -1157,7 +1177,7 @@ export default function GradesPage() {
       </motion.div>
 
       <Tabs defaultValue="syllabus">
-        <TabsList className="mb-6 h-10 rounded-xl bg-slate-100 p-1">
+        <TabsList className="mb-6 h-auto min-h-10 max-w-full flex-wrap rounded-xl bg-slate-100 p-1">
           <TabsTrigger value="syllabus" className="rounded-lg text-xs font-semibold">
             Syllabus Grades
           </TabsTrigger>

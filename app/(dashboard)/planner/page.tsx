@@ -177,7 +177,7 @@ function PlannerWizard() {
   const TOTAL_STEPS = 6
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-start justify-center bg-gradient-to-br from-slate-50 via-emerald-50/30 to-green-50/30 p-6">
+    <div className="min-h-[calc(100dvh-4rem)] flex items-start justify-center bg-gradient-to-br from-slate-50 via-emerald-50/30 to-green-50/30 p-6">
       <div className="w-full max-w-3xl">
 
         {/* Progress bar */}

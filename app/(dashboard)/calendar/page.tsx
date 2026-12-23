@@ -138,7 +138,11 @@ export default function CalendarPage() {
   const weekLabel = `${format(weekStart, 'MMM d')} – ${format(weekEnd, 'MMM d, yyyy')}`
 
   const events = useMemo(() => {
-    const existingTaskKeys = new Set(calendarEvents.map((e) => `${e.courseId ?? ''}:${e.title}:${e.startDate.toISOString()}`))
+    const existingTaskKeys = new Set(calendarEvents.map((e) => {
+      // Syllabus imports title their events "CODE – Title"; the matching task has only the title
+      const title = e.courseCode ? e.title.replace(`${e.courseCode} – `, '') : e.title
+      return `${e.courseId ?? ''}:${title}:${e.startDate.toISOString()}`
+    }))
 
     // Tasks → calendar events. allDay:true because syllabus dates have no specific time.
     const taskEvents: CalendarEvent[] = tasks.flatMap((task) => {
@@ -173,7 +177,6 @@ export default function CalendarPage() {
     const classEvents = makeClassEvents(courses, classRangeStart, classRangeEnd, user?.id ?? '')
 
     return [...calendarEvents, ...taskEvents, ...classEvents]
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calendarEvents, tasks, courses, view, currentDate, user?.id])
 
   function navigate(dir: 1 | -1) {
@@ -227,7 +230,7 @@ export default function CalendarPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex items-start justify-between">
+      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Calendar</h1>
           <p className="mt-1 text-sm text-slate-500">Track deadlines, exams, and important dates</p>

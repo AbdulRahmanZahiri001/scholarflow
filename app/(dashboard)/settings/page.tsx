@@ -33,6 +33,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { supabase } from '@/lib/supabase'
+import { deleteAccountFiles } from '@/lib/supabase-data'
 import { useAuth } from '@/lib/auth-context'
 import { cn, getInitials } from '@/lib/utils'
 
@@ -290,6 +291,8 @@ function SettingsContent() {
     try {
       const { error } = await supabase.rpc('delete_current_account')
       if (error) throw error
+      // Files go last, so a failed deletion never leaves an account without its files
+      if (user) await deleteAccountFiles(user.id).catch((cleanupError) => console.error('File cleanup failed:', cleanupError))
       try { await signOut() } catch { /* Account is already deleted. */ }
       router.replace('/login?deleted=1')
       router.refresh()

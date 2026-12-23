@@ -244,7 +244,7 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
       </div>
 
       {/* ── Main grid ───────────────────────────────────────────────── */}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
 
         {/* Course Grade Snapshot */}
         <motion.div custom={4} variants={fade} initial="hidden" animate="show" className="lg:col-span-2">
@@ -420,8 +420,8 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
               <p className="text-xs font-semibold text-slate-500 mb-3">{format(now, 'MMMM yyyy')}</p>
               {/* Week strip */}
               <div className="grid grid-cols-7 gap-1 mb-4">
-                {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
-                  <div key={i} className="text-center text-[10px] font-semibold text-slate-400">{d}</div>
+                {calDays.map((cd, i) => (
+                  <div key={i} className="text-center text-[10px] font-semibold text-slate-400">{format(cd.d, 'EEEEE')}</div>
                 ))}
                 {calDays.map((cd, i) => (
                   <div key={i}

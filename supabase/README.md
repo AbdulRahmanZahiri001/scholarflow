@@ -3,7 +3,7 @@
 Run these files in the Supabase SQL Editor in order:
 
 1. `schema.sql` for a new project only.
-2. `migrations/202608120001_backend_integration.sql` for every project.
+2. Every file in `migrations/`, oldest first, for every project.
 3. Replace the email in `admin_setup.sql` and run it if an administrator is needed.
 
 The integration migration is safe to re-run. It adds missing RLS policies,

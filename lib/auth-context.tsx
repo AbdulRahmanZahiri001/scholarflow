@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import { supabase } from './supabase'
+import { isSupabaseReady, supabase } from './supabase'
 import type { User } from '@supabase/supabase-js'
 
 export type StudentProfile = {
@@ -43,7 +43,8 @@ const AuthContext = createContext<AuthContextType>({
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [profile, setProfile] = useState<StudentProfile | null>(null)
-  const [loading, setLoading] = useState(true)
+  // Without Supabase keys nobody can be signed in, so there is nothing to wait for.
+  const [loading, setLoading] = useState(isSupabaseReady)
 
   const loadProfile = useCallback(async (authUser: User) => {
     const { data, error } = await supabase
@@ -89,6 +90,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   useEffect(() => {
+    if (!isSupabaseReady()) return
+
     supabase.auth.getSession()
       .then(({ data: { session } }) => {
         setUser(session?.user ?? null)
@@ -123,7 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loadProfile])
 
   async function signOut() {
-    await supabase.auth.signOut()
+    if (isSupabaseReady()) await supabase.auth.signOut()
   }
 
   async function refreshProfile() {

@@ -178,16 +178,21 @@ export default function NotesPage() {
         body: JSON.stringify({
           messages: [{
             role: 'user',
-            content: `Please provide a concise AI summary of this note titled "${note.title}"${note.courseCode ? ` from ${note.courseCode}` : ''}. Content: ${note.content || note.excerpt || 'No content available'}. Format it with key points and main takeaways.`
+            content: `Please provide a concise AI summary of this note titled "${note.title}"${note.courseCode ? ` from ${note.courseCode}` : ''}. Content: ${(note.content || note.excerpt || 'No content available').slice(0, 3500)}. Format it with key points and main takeaways.`
           }]
         }),
       })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Failed')
-      setAiSummary({ noteId: note.id, content: data.content })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({})) as { error?: string }
+        throw new Error(data.error || 'Could not create a summary. Please try again.')
+      }
+      const content = (await res.text()).trim()
+      if (!content) throw new Error('The AI returned an empty summary. Please try again.')
+      setAiSummary({ noteId: note.id, content })
       setViewNote(note)
-    } catch {
+    } catch (error) {
       setSummaryError(note.id)
+      toast.error(error instanceof Error ? error.message : 'Could not create a summary.')
     } finally {
       setLoadingSummary(null)
     }
@@ -195,7 +200,7 @@ export default function NotesPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8">
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex items-start justify-between">
+      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-8 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Notes & Resources</h1>
           <p className="mt-1 text-sm text-slate-500">Access your notes, upload materials, and browse shared resources</p>

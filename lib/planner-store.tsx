@@ -159,7 +159,7 @@ export function PlannerProvider({ children }: { children: React.ReactNode }) {
 
       if (!user) {
         const saved = loadState()
-        if (!cancelled && saved) setState(saved)
+        if (!cancelled) setState(saved ?? { scenarios: [], activeScenarioId: '', wizardDone: false })
         if (!cancelled) setPersistenceReady(true)
         return
       }

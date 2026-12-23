@@ -59,7 +59,9 @@ function normalizeResult(value: unknown): ParsedSyllabusData {
           const date = cleanString(row.date, 50)
           if (!title || !date) return []
           // Try parse as-is (ISO 8601 preferred), then with year suffix fallbacks
-          let parsedDate = new Date(date)
+          // Keep the date as written: a time zone would move it to another day
+          const iso = date.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}))?/)
+          let parsedDate = new Date(iso ? `${iso[1]}T${iso[2] ?? '00:00'}:00Z` : date)
           if (Number.isNaN(parsedDate.getTime())) parsedDate = new Date(`${date}, ${currentYear}`)
           if (Number.isNaN(parsedDate.getTime())) parsedDate = new Date(`${date} ${currentYear}`)
           if (Number.isNaN(parsedDate.getTime())) parsedDate = new Date(`${date}, ${currentYear + 1}`)

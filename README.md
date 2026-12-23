@@ -55,7 +55,15 @@ Keep `GROQ_API_KEY` server-only. Never prefix it with `NEXT_PUBLIC_`.
 Run the following files in the Supabase SQL Editor, in order:
 
 1. `supabase/schema.sql` only when creating a brand-new database.
-2. `supabase/migrations/202608120001_backend_integration.sql` for new and existing databases.
+2. Every file in `supabase/migrations/`, oldest first, for new and existing databases.
+   They are safe to run again. `202612230001_security_hardening.sql` is required in
+   production: it protects administrator access, fixes profile photos and account
+   deletion, and ends by listing every administrator so you can review them.
+
+For password reset emails, open **Authentication > URL Configuration** in Supabase, set
+the Site URL to your production address, and add `https://your-domain/reset-password` to
+the redirect URLs. Supabase's built-in email is limited to a few messages per hour, so
+connect your own SMTP provider before inviting many students.
 
 The integration migration adds current profile fields, RLS policies, profile
 provisioning, private file buckets, Realtime chat, planner persistence, account

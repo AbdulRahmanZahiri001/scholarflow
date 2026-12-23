@@ -101,10 +101,25 @@ export interface Task {
   dueDate?: Date
   completedAt?: Date
   estimatedHours?: number
+  /** Grade for this task, 0 to 100 */
+  score?: number
   tags?: string[]
   courseCode?: string
   courseColor?: string
   courseName?: string
+}
+
+export interface Flashcard {
+  front: string
+  back: string
+  hint?: string
+}
+
+export interface FlashcardDeck {
+  id: string
+  title: string
+  cards: Flashcard[]
+  createdAt: Date
 }
 
 export interface GradeEntry {

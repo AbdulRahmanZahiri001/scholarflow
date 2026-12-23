@@ -1,6 +1,29 @@
+import colors from 'tailwindcss/colors'
+import plugin from 'tailwindcss/plugin'
 import type { Config } from 'tailwindcss'
 import { fontFamily } from 'tailwindcss/defaultTheme'
 import typography from '@tailwindcss/typography'
+
+// The pages use light tints such as bg-emerald-50 without dark variants.
+// This gives every tint a readable dark version in one place.
+const TINTS = ['emerald', 'green', 'rose', 'red', 'amber', 'orange', 'blue', 'indigo', 'violet', 'purple', 'cyan', 'teal'] as const
+const darkTints = plugin(({ addBase }) => {
+  for (const name of TINTS) {
+    const shade = colors[name]
+    const soft = (amount: number) => `color-mix(in srgb, ${shade[500]} ${amount}%, transparent)`
+    addBase({
+      [`.dark .bg-${name}-50, .dark .bg-${name}-50\\/50, .dark .bg-${name}-50\\/30`]: { backgroundColor: soft(12) },
+      [`.dark .bg-${name}-100`]: { backgroundColor: soft(20) },
+      [`.dark .hover\\:bg-${name}-50:hover, .dark .hover\\:bg-${name}-100:hover`]: { backgroundColor: soft(22) },
+      [`.dark .border-${name}-100, .dark .border-${name}-200`]: { borderColor: soft(35) },
+      [`.dark .text-${name}-600, .dark .text-${name}-500`]: { color: shade[400] },
+      [`.dark .text-${name}-700, .dark .text-${name}-800, .dark .text-${name}-900`]: { color: shade[300] },
+      [`.dark .from-${name}-50`]: { '--tw-gradient-from': soft(12) },
+      [`.dark .via-${name}-50`]: { '--tw-gradient-stops': `var(--tw-gradient-from), ${soft(10)}, var(--tw-gradient-to)` },
+      [`.dark .to-${name}-50`]: { '--tw-gradient-to': soft(8) },
+    })
+  }
+})
 
 const config: Config = {
   darkMode: ['class'],
@@ -101,7 +124,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [typography],
+  plugins: [darkTints, typography],
 }
 
 export default config

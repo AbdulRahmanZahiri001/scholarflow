@@ -1,4 +1,5 @@
 import type { Task } from './types'
+import { parseLocalDate } from './utils'
 
 interface ICSEvent {
   summary: string
@@ -14,11 +15,11 @@ function parseICSDate(val: string): Date | undefined {
   const clean = val.split(';')[0].trim()
   if (clean.length === 8) {
     // date-only: YYYYMMDD
-    return new Date(`${clean.slice(0, 4)}-${clean.slice(4, 6)}-${clean.slice(6, 8)}`)
+    return parseLocalDate(`${clean.slice(0, 4)}-${clean.slice(4, 6)}-${clean.slice(6, 8)}`)
   }
   if (clean.length >= 15) {
     return new Date(
-      `${clean.slice(0, 4)}-${clean.slice(4, 6)}-${clean.slice(6, 8)}T${clean.slice(9, 11)}:${clean.slice(11, 13)}:${clean.slice(13, 15)}Z`
+      `${clean.slice(0, 4)}-${clean.slice(4, 6)}-${clean.slice(6, 8)}T${clean.slice(9, 11)}:${clean.slice(11, 13)}:${clean.slice(13, 15)}${clean.endsWith('Z') ? 'Z' : ''}`
     )
   }
   return undefined

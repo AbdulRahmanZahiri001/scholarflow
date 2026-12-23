@@ -60,7 +60,7 @@ function findDateToken(line: string): string | null {
 }
 
 function validUtcDate(year: number, month: number, day: number): Date | null {
-  const date = new Date(Date.UTC(year, month - 1, day, 12))
+  const date = new Date(Date.UTC(year, month - 1, day))
   if (
     date.getUTCFullYear() !== year
     || date.getUTCMonth() !== month - 1
@@ -95,7 +95,7 @@ function parseDateToken(token: string, fallbackYear: number): Date | null {
   }
 
   const withYear = /\b\d{4}\b/.test(cleaned) ? cleaned : `${cleaned} ${fallbackYear}`
-  const timestamp = Date.parse(`${withYear} 12:00:00 UTC`)
+  const timestamp = Date.parse(`${withYear} 00:00:00 UTC`)
   return Number.isNaN(timestamp) ? null : new Date(timestamp)
 }
 

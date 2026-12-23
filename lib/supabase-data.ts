@@ -1,7 +1,7 @@
 'use client'
 
 import { supabase } from './supabase'
-import type {
+import type { Flashcard, FlashcardDeck,
   AudioStudyItem,
   CalendarEvent,
   Course,
@@ -109,6 +109,7 @@ function mapTask(row: JsonObject, courseById: Map<string, Course>): Task {
     dueDate: dateOrUndefined(row.due_date),
     completedAt: dateOrUndefined(row.completed_at),
     estimatedHours: numberOrUndefined(row.estimated_hours),
+    score: numberOrUndefined(row.score),
     tags: Array.isArray(row.tags) ? row.tags.filter((tag): tag is string => typeof tag === 'string') : [],
     courseCode: course?.code,
     courseColor: course?.color,
@@ -473,6 +474,7 @@ export async function updateTaskRecord(taskId: string, patch: Partial<Task>): Pr
   if (Object.prototype.hasOwnProperty.call(patch, 'dueDate')) update.due_date = patch.dueDate?.toISOString() ?? null
   if (Object.prototype.hasOwnProperty.call(patch, 'completedAt')) update.completed_at = patch.completedAt?.toISOString() ?? null
   if (Object.prototype.hasOwnProperty.call(patch, 'estimatedHours')) update.estimated_hours = patch.estimatedHours ?? null
+  if (Object.prototype.hasOwnProperty.call(patch, 'score')) update.score = patch.score ?? null
   if (Object.prototype.hasOwnProperty.call(patch, 'tags')) update.tags = patch.tags ?? []
   const { error } = await supabase.from('tasks').update(update).eq('id', taskId)
   if (error) dataError('Could not update task', error)
@@ -510,10 +512,18 @@ export async function deleteCalendarEventRecord(eventId: string): Promise<void> 
   if (error) dataError('Could not delete calendar event', error)
 }
 
+const FILE_TYPES: Record<string, string> = {
+  pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  txt: 'text/plain',
+  md: 'text/markdown',
+}
+
 async function uploadPrivateFile(bucket: string, userId: string, scopeId: string, file: File): Promise<string> {
   const path = `${userId}/${scopeId}/${crypto.randomUUID()}-${safeFileName(file.name)}`
   const { error } = await supabase.storage.from(bucket).upload(path, file, {
-    contentType: file.type || undefined,
+    // Browsers often leave the type of .md files empty, and storage rejects that
+    contentType: FILE_TYPES[file.name.split('.').pop()?.toLowerCase() ?? ''] ?? (file.type || undefined),
     upsert: false,
   })
   if (error) dataError(`Could not upload ${file.name}`, error)
@@ -567,6 +577,59 @@ export async function deleteNoteRecord(note: Note): Promise<void> {
   const { error } = await supabase.from('notes').delete().eq('id', note.id)
   if (error) dataError('Could not delete note', error)
   if (note.fileUrl) await supabase.storage.from('notes').remove([note.fileUrl])
+}
+
+export async function loadFlashcardDecks(): Promise<FlashcardDeck[]> {
+  const { data, error } = await supabase
+    .from('flashcard_decks')
+    .select('id, title, cards, created_at')
+    .order('created_at', { ascending: false })
+    .limit(50)
+  if (error) dataError('Could not load your flashcards', error)
+  return ((data ?? []) as JsonObject[]).map((row) => ({
+    id: String(row.id),
+    title: String(row.title ?? ''),
+    cards: Array.isArray(row.cards) ? row.cards as Flashcard[] : [],
+    createdAt: dateOrUndefined(row.created_at) ?? new Date(),
+  }))
+}
+
+export async function createFlashcardDeck(deck: FlashcardDeck, userId: string): Promise<void> {
+  const { error } = await supabase.from('flashcard_decks').insert({
+    id: deck.id,
+    student_id: userId,
+    title: deck.title,
+    cards: deck.cards,
+  })
+  if (error) dataError('Could not save these flashcards', error)
+}
+
+export async function deleteFlashcardDeck(id: string): Promise<void> {
+  const { error } = await supabase.from('flashcard_decks').delete().eq('id', id)
+  if (error) dataError('Could not delete these flashcards', error)
+}
+
+/** Files must go through the Storage API: the database cannot delete them itself. */
+export async function deleteAccountFiles(userId: string): Promise<void> {
+  async function collect(bucket: string, folder: string): Promise<string[]> {
+    const { data, error } = await supabase.storage.from(bucket).list(folder, { limit: 1000 })
+    if (error) dataError('Could not find your files', error)
+    const paths: string[] = []
+    for (const item of (data ?? []) as Array<{ id: string | null; name: string }>) {
+      const path = `${folder}/${item.name}`
+      if (item.id) paths.push(path)
+      else paths.push(...await collect(bucket, path))
+    }
+    return paths
+  }
+
+  for (const bucket of ['avatars', 'notes', 'syllabi']) {
+    const paths = await collect(bucket, userId)
+    for (let i = 0; i < paths.length; i += 100) {
+      const { error } = await supabase.storage.from(bucket).remove(paths.slice(i, i + 100))
+      if (error) dataError('Could not delete your files', error)
+    }
+  }
 }
 
 export async function saveSyllabusImport(input: SyllabusImportInput, userId: string): Promise<string> {

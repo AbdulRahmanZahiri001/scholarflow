@@ -15,13 +15,3 @@ export async function requireApiUser() {
     return { ok: false as const, response: NextResponse.json({ error: 'Authentication service is unavailable.' }, { status: 503 }) }
   }
 }
-
-// Allows unauthenticated users — caller decides what to do when user is null
-export async function optionalApiUser() {
-  try {
-    const { client, user } = await getAuthenticatedServerClient()
-    return { client, user: user ?? null }
-  } catch {
-    return { client: null, user: null }
-  }
-}

@@ -101,7 +101,8 @@ interface AppStore {
   addTasks: (tasks: Task[]) => void
   updateTask: (id: string, patch: Partial<Task>) => void
   deleteTask: (id: string) => void
-  addCourse: (course: Course) => void
+  /** Resolves to false when the course could not be saved. */
+  addCourse: (course: Course) => Promise<boolean>
   deleteCourse: (id: string) => void
   updateCourse: (id: string, patch: Partial<Course>) => void
   saveGrade: (input: GradeScoreInput) => Promise<void>
@@ -129,6 +130,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [syncError, setSyncError] = useState<string | null>(null)
   const loadedUserRef = useRef<string | null>(null)
+  // True only while the state holds demo data, so account data never reaches localStorage
+  const [holdsDemoData, setHoldsDemoData] = useState(false)
   const dataMode: DataMode = user ? 'database' : 'demo'
   const profileName = profile?.name
 
@@ -146,9 +149,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setGradeEntries([])
       setSyncError(null)
       setLoading(false)
+      setHoldsDemoData(true)
       return
     }
 
+    setHoldsDemoData(false)
     if (loadedUserRef.current !== user.id) {
       loadedUserRef.current = user.id
       setCourses([])
@@ -183,7 +188,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authLoading, refresh])
 
   useEffect(() => {
-    if (authLoading || user || loading) return
+    if (authLoading || user || loading || !holdsDemoData) return
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         tasks,
@@ -198,7 +203,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }, 0)
       return () => window.clearTimeout(timer)
     }
-  }, [audioItems, authLoading, calendarEvents, courses, loading, notes, tasks, user])
+  }, [audioItems, authLoading, calendarEvents, courses, holdsDemoData, loading, notes, tasks, user])
 
   const handlePersistenceError = useCallback((error: unknown) => {
     setSyncError(error instanceof Error ? error.message : 'A database operation failed')
@@ -228,14 +233,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (user) void deleteTaskRecord(id).catch(handlePersistenceError)
   }, [handlePersistenceError, user])
 
-  const addCourse = useCallback((incoming: Course) => {
+  const addCourse = useCallback(async (incoming: Course) => {
     const course = {
       ...incoming,
       id: isUuid(incoming.id) ? incoming.id : uuid(),
       studentId: user?.id ?? incoming.studentId,
     }
     setCourses((previous) => [...previous, course])
-    if (user) void createCourse(course, user.id).catch(handlePersistenceError)
+    if (!user) return true
+    try {
+      await createCourse(course, user.id)
+      return true
+    } catch (error) {
+      handlePersistenceError(error)
+      return false
+    }
   }, [handlePersistenceError, user])
 
   const deleteCourse = useCallback((id: string) => {
@@ -292,9 +304,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       id: isUuid(incoming.id) ? incoming.id : uuid(),
       studentId: user?.id ?? incoming.studentId,
     }
+    // Importing the same syllabus twice must not add its dates twice
+    if (calendarEvents.some((existing) => existing.courseId === event.courseId
+      && existing.title === event.title
+      && existing.startDate.getTime() === event.startDate.getTime())) return
     setCalendarEvents((previous) => [...previous, event])
     if (user) void createCalendarEvent(event, user.id).catch(handlePersistenceError)
-  }, [handlePersistenceError, user])
+  }, [calendarEvents, handlePersistenceError, user])
 
   const deleteCalendarEvent = useCallback((id: string) => {
     setCalendarEvents((previous) => previous.filter((event) => event.id !== id))
@@ -363,7 +379,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       studentId: user?.id ?? task.studentId,
     }))
 
-    // Always apply local state immediately so the UI reflects the result
+    // Same rule as the database function: finished and graded work stays
+    const replaced = (task: Task) => task.courseId === input.courseId
+      && Boolean(task.tags?.includes('syllabus-import'))
+      && task.status !== 'completed'
+      && task.score === undefined
     const applyLocally = () => {
       setCourses((previous) => previous.map((course) => course.id === input.courseId
         ? {
@@ -377,8 +397,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         : course
       ))
       setTasks((previous) => [
-        ...previous.filter((task) => task.courseId !== input.courseId || !task.tags?.includes('syllabus-import')),
-        ...normalizedTasks,
+        ...previous.filter((task) => !replaced(task)),
+        ...normalizedTasks.filter((task) => !previous.some((kept) => !replaced(kept)
+          && kept.courseId === input.courseId
+          && kept.title.toLowerCase() === task.title.toLowerCase()
+          && kept.dueDate?.getTime() === task.dueDate?.getTime())),
       ])
     }
 
@@ -388,10 +411,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         await refresh()
         setSyncError(null)
       } catch (error) {
-        // DB save failed (migration may not be applied yet) — fall back to local state
-        applyLocally()
         handlePersistenceError(error)
-        // Don't rethrow — local save succeeded, user sees success
+        throw error
       }
       return
     }

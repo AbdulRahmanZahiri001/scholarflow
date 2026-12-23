@@ -161,7 +161,7 @@ export default function AudioStudyPage() {
 
   // Load voices (async on some browsers)
   useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (!('speechSynthesis' in window)) return
     function load() { voicesRef.current = pickVoices() }
     load()
     window.speechSynthesis.onvoiceschanged = load
@@ -175,7 +175,7 @@ export default function AudioStudyPage() {
   // Cancel on unmount + clear keepalive
   useEffect(() => {
     return () => {
-      if (typeof window !== 'undefined') window.speechSynthesis.cancel()
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
       if (keepaliveRef.current) clearInterval(keepaliveRef.current)
     }
   }, [])
@@ -196,7 +196,7 @@ export default function AudioStudyPage() {
 
   // ── Playback helpers ──────────────────────────────────────────────────────
   const stopAll = useCallback(() => {
-    if (typeof window === 'undefined') return
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
     window.speechSynthesis.cancel()
     playingRef.current = false
     setPlaying(false)
@@ -257,6 +257,10 @@ export default function AudioStudyPage() {
     if (isEmpty || activeItem.status !== 'ready') return
     const dialogue = activeItem.dialogue
     if (!dialogue?.length) return
+    if (!('speechSynthesis' in window)) {
+      setGenError('This browser cannot play audio. Open ScholarFlow in Chrome, Safari, or Edge.')
+      return
+    }
 
     if (playing) {
       stopAll()
@@ -491,10 +495,10 @@ export default function AudioStudyPage() {
         <p className="hidden sm:block ml-4 text-xs text-white/60 max-w-xs">Two AI hosts have a real conversation about your material · Browser text-to-speech</p>
       </motion.div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
 
         {/* ── Player ────────────────────────────────────────────────────── */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="lg:col-span-2 space-y-4">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="min-w-0 space-y-4 lg:col-span-2">
           <Card>
             <CardContent className="p-6">
               {/* Episode info */}
@@ -654,7 +658,7 @@ export default function AudioStudyPage() {
         </motion.div>
 
         {/* ── Sidebar ────────────────────────────────────────────────────── */}
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="space-y-4">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="min-w-0 space-y-4">
 
           {/* Episode queue */}
           <Card>

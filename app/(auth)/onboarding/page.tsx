@@ -109,7 +109,7 @@ export default function OnboardingPage() {
   }
 
   function canContinue() {
-    if (step === 1) return form.name.trim() && form.email.trim() && form.password.length >= 6
+    if (step === 1) return form.name.trim() && form.email.trim() && form.password.length >= 8
     if (step === 2) return !!form.university
     return true
   }
@@ -304,7 +304,7 @@ export default function OnboardingPage() {
                     <div className="relative">
                       <Input
                         type={showPassword ? 'text' : 'password'}
-                        placeholder="Min. 6 characters"
+                        placeholder="Min. 8 characters"
                         value={form.password}
                         onChange={(e) => update('password', e.target.value)}
                         autoComplete="new-password"
@@ -318,8 +318,8 @@ export default function OnboardingPage() {
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
-                    {form.password.length > 0 && form.password.length < 6 && (
-                      <p className="text-xs text-amber-400">Password must be at least 6 characters</p>
+                    {form.password.length > 0 && form.password.length < 8 && (
+                      <p className="text-xs text-amber-400">Password must be at least 8 characters</p>
                     )}
                   </div>
                   <div className="space-y-1.5">
