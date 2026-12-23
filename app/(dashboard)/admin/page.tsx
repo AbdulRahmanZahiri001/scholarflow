@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/lib/auth-context'
 import { useRouter } from 'next/navigation'
+import { SupportInbox } from '@/components/support/support-inbox'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface AdminUser {
@@ -179,6 +180,8 @@ export default function AdminPage() {
           ⚠️ {error} — apply the latest integration migration and verify your profile has <code className="font-mono text-xs">is_admin = true</code>.
         </div>
       )}
+
+      <SupportInbox people={users} />
 
       {/* Stats */}
       <motion.div

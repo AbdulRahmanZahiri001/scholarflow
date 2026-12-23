@@ -1,7 +1,7 @@
 'use client'
 
 import { supabase } from './supabase'
-import type {
+import type { Flashcard, FlashcardDeck,
   AudioStudyItem,
   CalendarEvent,
   Course,
@@ -109,6 +109,7 @@ function mapTask(row: JsonObject, courseById: Map<string, Course>): Task {
     dueDate: dateOrUndefined(row.due_date),
     completedAt: dateOrUndefined(row.completed_at),
     estimatedHours: numberOrUndefined(row.estimated_hours),
+    score: numberOrUndefined(row.score),
     tags: Array.isArray(row.tags) ? row.tags.filter((tag): tag is string => typeof tag === 'string') : [],
     courseCode: course?.code,
     courseColor: course?.color,
@@ -473,6 +474,7 @@ export async function updateTaskRecord(taskId: string, patch: Partial<Task>): Pr
   if (Object.prototype.hasOwnProperty.call(patch, 'dueDate')) update.due_date = patch.dueDate?.toISOString() ?? null
   if (Object.prototype.hasOwnProperty.call(patch, 'completedAt')) update.completed_at = patch.completedAt?.toISOString() ?? null
   if (Object.prototype.hasOwnProperty.call(patch, 'estimatedHours')) update.estimated_hours = patch.estimatedHours ?? null
+  if (Object.prototype.hasOwnProperty.call(patch, 'score')) update.score = patch.score ?? null
   if (Object.prototype.hasOwnProperty.call(patch, 'tags')) update.tags = patch.tags ?? []
   const { error } = await supabase.from('tasks').update(update).eq('id', taskId)
   if (error) dataError('Could not update task', error)
@@ -575,6 +577,36 @@ export async function deleteNoteRecord(note: Note): Promise<void> {
   const { error } = await supabase.from('notes').delete().eq('id', note.id)
   if (error) dataError('Could not delete note', error)
   if (note.fileUrl) await supabase.storage.from('notes').remove([note.fileUrl])
+}
+
+export async function loadFlashcardDecks(): Promise<FlashcardDeck[]> {
+  const { data, error } = await supabase
+    .from('flashcard_decks')
+    .select('id, title, cards, created_at')
+    .order('created_at', { ascending: false })
+    .limit(50)
+  if (error) dataError('Could not load your flashcards', error)
+  return ((data ?? []) as JsonObject[]).map((row) => ({
+    id: String(row.id),
+    title: String(row.title ?? ''),
+    cards: Array.isArray(row.cards) ? row.cards as Flashcard[] : [],
+    createdAt: dateOrUndefined(row.created_at) ?? new Date(),
+  }))
+}
+
+export async function createFlashcardDeck(deck: FlashcardDeck, userId: string): Promise<void> {
+  const { error } = await supabase.from('flashcard_decks').insert({
+    id: deck.id,
+    student_id: userId,
+    title: deck.title,
+    cards: deck.cards,
+  })
+  if (error) dataError('Could not save these flashcards', error)
+}
+
+export async function deleteFlashcardDeck(id: string): Promise<void> {
+  const { error } = await supabase.from('flashcard_decks').delete().eq('id', id)
+  if (error) dataError('Could not delete these flashcards', error)
 }
 
 /** Files must go through the Storage API: the database cannot delete them itself. */

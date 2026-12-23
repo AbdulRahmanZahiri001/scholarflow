@@ -304,9 +304,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       id: isUuid(incoming.id) ? incoming.id : uuid(),
       studentId: user?.id ?? incoming.studentId,
     }
+    // Importing the same syllabus twice must not add its dates twice
+    if (calendarEvents.some((existing) => existing.courseId === event.courseId
+      && existing.title === event.title
+      && existing.startDate.getTime() === event.startDate.getTime())) return
     setCalendarEvents((previous) => [...previous, event])
     if (user) void createCalendarEvent(event, user.id).catch(handlePersistenceError)
-  }, [handlePersistenceError, user])
+  }, [calendarEvents, handlePersistenceError, user])
 
   const deleteCalendarEvent = useCallback((id: string) => {
     setCalendarEvents((previous) => previous.filter((event) => event.id !== id))
@@ -375,6 +379,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       studentId: user?.id ?? task.studentId,
     }))
 
+    // Same rule as the database function: finished and graded work stays
+    const replaced = (task: Task) => task.courseId === input.courseId
+      && Boolean(task.tags?.includes('syllabus-import'))
+      && task.status !== 'completed'
+      && task.score === undefined
     const applyLocally = () => {
       setCourses((previous) => previous.map((course) => course.id === input.courseId
         ? {
@@ -388,8 +397,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         : course
       ))
       setTasks((previous) => [
-        ...previous.filter((task) => task.courseId !== input.courseId || !task.tags?.includes('syllabus-import')),
-        ...normalizedTasks,
+        ...previous.filter((task) => !replaced(task)),
+        ...normalizedTasks.filter((task) => !previous.some((kept) => !replaced(kept)
+          && kept.courseId === input.courseId
+          && kept.title.toLowerCase() === task.title.toLowerCase()
+          && kept.dueDate?.getTime() === task.dueDate?.getTime())),
       ])
     }
 

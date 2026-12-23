@@ -20,13 +20,14 @@ import {
   Zap,
   X,
   CalendarRange,
-  BrainCircuit,
+  BrainCircuit, LifeBuoy, ShieldCheck
 } from 'lucide-react'
 import { cn, getEffectiveTaskStatus, getInitials } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { type ElementType } from 'react'
 import { useAppStore } from '@/lib/app-store'
 import { useAuth } from '@/lib/auth-context'
+import { useUnreadSupport } from '@/lib/support'
 
 type NavItem = {
   href: string
@@ -79,7 +80,19 @@ export function Sidebar({ collapsed = false, onToggle, mobileOpen = false, onMob
     (task) => task.status !== 'completed' && (task.priority === 'urgent' || getEffectiveTaskStatus(task) === 'overdue')
   ).length
 
-  const navItems = baseNavItems.map((group) => ({
+  const isAdmin = Boolean(profile?.is_admin)
+  const unreadSupport = useUnreadSupport(profile?.id, isAdmin)
+  const helpGroup: { group: string; items: NavItem[] } = {
+    group: 'Help',
+    items: [{
+      ...(isAdmin
+        ? { href: '/admin', label: 'Admin & Support', icon: ShieldCheck }
+        : { href: '/support', label: 'Help & Support', icon: LifeBuoy }),
+      badge: unreadSupport > 0 ? String(unreadSupport) : undefined,
+    }],
+  }
+
+  const navItems = [...baseNavItems, helpGroup].map((group) => ({
     ...group,
     items: group.items.map((item) =>
       item.href === '/tasks' && urgentCount > 0
@@ -93,7 +106,7 @@ export function Sidebar({ collapsed = false, onToggle, mobileOpen = false, onMob
       animate={{ width: collapsed ? 72 : 260 }}
       transition={{ duration: 0.25, ease: 'easeInOut' }}
       className={cn(
-        'flex h-screen flex-col overflow-hidden bg-slate-950 text-white',
+        'flex h-dvh flex-col overflow-hidden bg-slate-950 text-white',
         // Desktop: relative, always visible
         'lg:relative lg:translate-x-0',
         // Mobile: fixed drawer, slides in/out
@@ -130,9 +143,10 @@ export function Sidebar({ collapsed = false, onToggle, mobileOpen = false, onMob
         {/* Mobile close button */}
         <button
           onClick={onMobileClose}
-          className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/40 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
+          aria-label="Close menu"
+          className="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-5 w-5" />
         </button>
         {/* Desktop collapse button */}
         <button

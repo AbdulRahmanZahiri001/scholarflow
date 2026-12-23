@@ -21,6 +21,9 @@ export async function POST(req: NextRequest) {
   if (!email || !password || !name) {
     return NextResponse.json({ error: 'Email, password and name are required' }, { status: 400 })
   }
+  if (typeof password !== 'string' || password.length < 8) {
+    return NextResponse.json({ error: 'Use a password with at least 8 characters.' }, { status: 400 })
+  }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY

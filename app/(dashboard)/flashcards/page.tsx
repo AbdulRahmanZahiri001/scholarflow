@@ -1,8 +1,8 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useEffect, useCallback, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
+import { Trash2,
   BrainCircuit, ChevronLeft, ChevronRight, RotateCcw,
   Shuffle, Upload, FileText, ClipboardList, Check, X,
   Loader2, AlertCircle, Trophy, Lightbulb, Eye, BookOpen,
@@ -15,16 +15,15 @@ import { Progress } from '@/components/ui/progress'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAppStore } from '@/lib/app-store'
+import { useAuth } from '@/lib/auth-context'
+import { createFlashcardDeck, deleteFlashcardDeck, loadFlashcardDecks } from '@/lib/supabase-data'
+import type { Flashcard, FlashcardDeck } from '@/lib/types'
+import { toast } from 'sonner'
 import { extractDocumentText } from '@/lib/client-document-extractor'
 import { cn } from '@/lib/utils'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-interface Flashcard {
-  front: string
-  back: string
-  hint?: string
-}
 
 type Mode = 'generate' | 'study' | 'quiz'
 type QuizResult = 'correct' | 'incorrect' | null
@@ -88,6 +87,28 @@ function FlipCard({ card, isFlipped, onClick }: { card: Flashcard; isFlipped: bo
 
 export default function FlashcardsPage() {
   const { notes } = useAppStore()
+  const { user } = useAuth()
+  const userId = user?.id
+  const [decks, setDecks] = useState<FlashcardDeck[]>([])
+
+  useEffect(() => {
+    if (!userId) return
+    let cancelled = false
+    loadFlashcardDecks()
+      .then((saved) => { if (!cancelled) setDecks(saved) })
+      .catch((error) => console.error(error))
+    return () => { cancelled = true }
+  }, [userId])
+
+  async function removeDeck(deck: FlashcardDeck) {
+    if (!window.confirm(`Delete "${deck.title}"? This cannot be undone.`)) return
+    try {
+      if (userId) await deleteFlashcardDeck(deck.id)
+      setDecks((previous) => previous.filter((item) => item.id !== deck.id))
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not delete these flashcards')
+    }
+  }
   const fileRef = useRef<HTMLInputElement>(null)
 
   // Generate state
@@ -110,6 +131,17 @@ export default function FlashcardsPage() {
   const [sessionDone, setSessionDone] = useState(false)
 
   const currentCard = cards[cardIndex]
+
+  function openDeck(deck: FlashcardDeck) {
+    setCards(deck.cards)
+    setCardIndex(0)
+    setIsFlipped(false)
+    setResults([])
+    setQuizResult(null)
+    setShowQuizAnswer(false)
+    setSessionDone(false)
+    setMode('study')
+  }
 
   // ── Generate ───────────────────────────────────────────────────────────────
 
@@ -155,14 +187,14 @@ export default function FlashcardsPage() {
       if (generatedCards.length === 0) {
         throw new Error('No flashcards were generated. Try providing more detailed content.')
       }
-      setCards(generatedCards)
-      setCardIndex(0)
-      setIsFlipped(false)
-      setResults([])
-      setQuizResult(null)
-      setShowQuizAnswer(false)
-      setSessionDone(false)
-      setMode('study')
+      const deck: FlashcardDeck = { id: crypto.randomUUID(), title, cards: generatedCards, createdAt: new Date() }
+      openDeck(deck)
+      setDecks((previous) => [deck, ...previous])
+      if (userId) {
+        await createFlashcardDeck(deck, userId).catch((error) => {
+          toast.error(error instanceof Error ? error.message : 'Could not save these flashcards')
+        })
+      }
     } catch (err) {
       setGenError(err instanceof Error ? err.message : 'Generation failed')
     } finally {
@@ -381,6 +413,27 @@ export default function FlashcardsPage() {
               </Button>
             </CardContent>
           </Card>
+
+          {decks.length > 0 && (
+            <Card>
+              <CardContent className="p-5">
+                <p className="mb-3 text-sm font-semibold text-slate-800">Your flashcards</p>
+                <ul className="space-y-2">
+                  {decks.map((deck) => (
+                    <li key={deck.id} className="flex items-center gap-2 rounded-xl border border-slate-100 p-1.5">
+                      <button type="button" onClick={() => openDeck(deck)} className="min-w-0 flex-1 rounded-lg px-2 py-1.5 text-left hover:bg-slate-50">
+                        <span className="block truncate text-sm font-medium text-slate-700">{deck.title}</span>
+                        <span className="text-xs text-slate-400">{deck.cards.length} cards · {deck.createdAt.toLocaleDateString()}</span>
+                      </button>
+                      <Button variant="ghost" size="icon" aria-label={`Delete ${deck.title}`} onClick={() => void removeDeck(deck)}>
+                        <Trash2 className="h-4 w-4 text-slate-400" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Feature callouts */}
           <div className="grid grid-cols-3 gap-3">
