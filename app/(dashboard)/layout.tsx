@@ -43,7 +43,7 @@ export default function DashboardLayout({
   return (
     <AppProvider>
       <PlannerProvider>
-      <div className="flex h-screen overflow-hidden bg-slate-50">
+      <div className="flex h-dvh overflow-hidden bg-slate-50">
         {/* Mobile backdrop */}
         <AnimatePresence>
           {mobileOpen && (
@@ -75,7 +75,8 @@ export default function DashboardLayout({
             transition={{ duration: 0.3, ease: 'easeOut' }}
             className="flex-1 overflow-y-auto"
           >
-            {children}
+            {/* Keeps lines readable on very wide monitors */}
+            <div className="mx-auto w-full max-w-[1760px]">{children}</div>
           </motion.main>
         </div>
       </div>

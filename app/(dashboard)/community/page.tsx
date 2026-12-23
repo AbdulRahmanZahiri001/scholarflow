@@ -925,7 +925,7 @@ function CommunityPageInner() {
                     {copied ? <Check className="h-4 w-4" /> : <Link className="h-4 w-4" />}
                   </Button>
                   <Button variant="ghost" size="icon-sm" title="Members" onClick={() => setShowMembers((v) => !v)}
-                    className={showMembers ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400'}>
+                    className={cn('hidden md:inline-flex', showMembers ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400')}>
                     <Users className="h-4 w-4" />
                   </Button>
                   <Button variant="ghost" size="icon-sm" onClick={() => setShowRoomInfo(true)}>

@@ -495,7 +495,7 @@ export default function AudioStudyPage() {
         <p className="hidden sm:block ml-4 text-xs text-white/60 max-w-xs">Two AI hosts have a real conversation about your material · Browser text-to-speech</p>
       </motion.div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
 
         {/* ── Player ────────────────────────────────────────────────────── */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="min-w-0 space-y-4 lg:col-span-2">

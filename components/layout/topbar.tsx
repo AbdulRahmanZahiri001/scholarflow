@@ -98,18 +98,19 @@ export function Topbar({ onMobileMenuClick }: TopbarProps) {
       {/* Hamburger — mobile only */}
       <button
         onClick={onMobileMenuClick}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden"
+        aria-label="Open menu"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 lg:hidden"
       >
         <Menu className="h-5 w-5" />
       </button>
 
-      <div className="hidden sm:block">
+      <div className="hidden xl:block">
         <p className="text-xs font-medium text-slate-400">
           {format(now, 'EEEE, MMMM d, yyyy')}
         </p>
       </div>
 
-      <div ref={searchContainerRef} className="relative mx-auto hidden max-w-sm flex-1 md:flex">
+      <div ref={searchContainerRef} className="relative mx-auto flex min-w-0 max-w-sm flex-1">
         <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
         <Input
           ref={searchInputRef}
@@ -122,14 +123,15 @@ export function Topbar({ onMobileMenuClick }: TopbarProps) {
               setSearchOpen(false)
             }
           }}
-          placeholder="Search courses, tasks, notes..."
-          className="h-8 rounded-xl border-slate-200 bg-slate-50 pl-8 text-xs focus-visible:ring-emerald-500/30"
+          placeholder="Search..."
+          aria-label="Search courses, tasks and notes"
+          className="h-9 rounded-xl border-slate-200 bg-slate-50 pl-8 text-xs focus-visible:ring-emerald-500/30"
         />
-        <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
+        <kbd className="hidden lg:block absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
           ⌘K
         </kbd>
         {searchOpen && query.trim() && (
-          <div className="absolute left-0 right-0 top-10 z-50 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
+          <div className="fixed inset-x-3 top-16 z-50 md:absolute md:inset-x-0 md:top-10 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
             {searchResults.map((result) => (
               <button
                 key={result.id}
@@ -159,7 +161,7 @@ export function Topbar({ onMobileMenuClick }: TopbarProps) {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative h-8 w-8 text-slate-500">
+            <Button variant="ghost" size="icon" aria-label="Notifications" className="relative h-10 w-10 text-slate-500">
               <Bell className="h-4 w-4" />
               {urgentTasks.length > 0 && (
                 <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-emerald-600 px-1 text-[10px] font-bold leading-4 text-white">
@@ -195,7 +197,7 @@ export function Topbar({ onMobileMenuClick }: TopbarProps) {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="flex h-8 items-center gap-2 rounded-xl px-2">
+            <Button variant="ghost" aria-label="Account menu" className="flex h-10 items-center gap-2 rounded-xl px-2">
               <Avatar className="h-7 w-7">
                 {profile?.avatar_url && <AvatarImage src={profile.avatar_url} alt={displayName} />}
                 <AvatarFallback className="text-[10px] bg-gradient-to-br from-emerald-500 to-green-500 text-white">

@@ -70,7 +70,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white">
       {/* Nav */}
-      <nav className="fixed inset-x-0 top-0 z-50 flex h-16 items-center border-b border-white/10 bg-white/80 px-6 backdrop-blur-md lg:px-12">
+      <nav className="fixed inset-x-0 top-0 z-50 flex h-16 items-center border-b border-white/10 bg-white/80 px-4 backdrop-blur-md sm:px-6 lg:px-12">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 shadow-lg">
             <Zap className="h-4 w-4 text-white" />
@@ -80,7 +80,7 @@ export default function LandingPage() {
           </span>
         </div>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-1 sm:gap-3">
           <Link href="/login">
             <Button variant="ghost" size="sm" className="text-slate-600 hover:text-slate-900">
               Sign In
@@ -88,7 +88,7 @@ export default function LandingPage() {
           </Link>
           <Link href="/onboarding">
             <Button variant="gradient" size="sm">
-              Get Started Free
+              <span>Get Started<span className="hidden sm:inline"> Free</span></span>
             </Button>
           </Link>
         </div>
@@ -98,7 +98,7 @@ export default function LandingPage() {
       <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 pt-16 text-center">
         {/* Background */}
         <div className="pointer-events-none absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-emerald-50/80 via-white to-white" />
+          <div className="absolute inset-0 bg-gradient-to-b from-emerald-50/80 via-white to-white dark:from-slate-900 dark:via-slate-900 dark:to-slate-900" />
           <div className="absolute left-1/2 top-0 h-[800px] w-[1200px] -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-400/10 via-green-400/10 to-purple-400/10 blur-3xl" />
           {/* Grid pattern */}
           <div
@@ -332,7 +332,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-slate-100 py-8 px-4">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 text-center sm:flex-row sm:justify-between">
           <div className="flex items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-green-600">
               <Zap className="h-3.5 w-3.5 text-white" />

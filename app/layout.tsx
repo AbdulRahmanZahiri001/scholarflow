@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
-import Script from 'next/script'
 import { AuthProvider } from '@/lib/auth-context'
 import { Toaster } from 'sonner'
 import './globals.css'
@@ -20,6 +19,7 @@ export const metadata: Metadata = {
     'ScholarFlow is your all-in-one AI-powered academic portal. Manage courses, track grades, organize tasks, and get AI-driven study assistance — all in one place.',
   keywords: ['student portal', 'academic planner', 'AI study assistant', 'grade tracker', 'university app'],
   authors: [{ name: 'ScholarFlow' }],
+  appleWebApp: { capable: true, title: 'ScholarFlow', statusBarStyle: 'default' },
   openGraph: {
     title: 'ScholarFlow – AI-Powered Student Academic Portal',
     description: 'Your all-in-one academic platform for university students.',
@@ -33,15 +33,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`}>
-        <Script id="theme-init" strategy="beforeInteractive">{`
+// Runs before the page is drawn, so dark mode never flashes white
+const themeScript = `
 (() => {
   const THEME_KEY = 'sf-theme';
   const root = document.documentElement;
@@ -64,7 +57,19 @@ export default function RootLayout({
     if (getStoredTheme() === 'system') applyTheme('system');
   });
 })();
-`}</Script>
+`
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className={`${inter.variable} font-sans antialiased`}>
         <AuthProvider>
           {children}
           <Toaster richColors position="top-right" />

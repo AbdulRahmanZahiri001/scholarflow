@@ -244,7 +244,7 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
       </div>
 
       {/* ── Main grid ───────────────────────────────────────────────── */}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
 
         {/* Course Grade Snapshot */}
         <motion.div custom={4} variants={fade} initial="hidden" animate="show" className="lg:col-span-2">

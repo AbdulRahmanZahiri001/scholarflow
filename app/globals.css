@@ -67,6 +67,25 @@
   }
 }
 
+/* Phones and tablets */
+@media (pointer: coarse) {
+  /* iOS zooms the page when a focused field has text smaller than 16px */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+@media (hover: none) {
+  /* Without a mouse, actions that appear on hover could never be reached */
+  .group-hover\:opacity-100 {
+    opacity: 1 !important;
+  }
+  .group-hover\:flex {
+    display: flex !important;
+  }
+}
+
 @layer utilities {
   .scrollbar-none {
     scrollbar-width: none;
@@ -101,6 +120,26 @@
 @layer base {
   .dark .bg-white {
     background-color: rgb(15 23 42 / 1);
+  }
+
+  .dark .bg-white\/80,
+  .dark .bg-white\/90,
+  .dark .bg-white\/95 {
+    background-color: rgb(15 23 42 / 0.9);
+  }
+
+  .dark .from-white,
+  .dark .from-slate-50 {
+    --tw-gradient-from: rgb(15 23 42);
+  }
+
+  .dark .via-white {
+    --tw-gradient-stops: var(--tw-gradient-from), rgb(15 23 42), var(--tw-gradient-to);
+  }
+
+  .dark .to-white,
+  .dark .to-slate-50 {
+    --tw-gradient-to: rgb(15 23 42);
   }
 
   .dark .bg-slate-50 {
@@ -142,6 +181,9 @@
     border-color: rgb(51 65 85 / 0.75);
   }
 
+  .dark .focus-within\:bg-white:focus-within,
+  .dark .focus\:bg-white:focus,
+  .dark .hover\:bg-slate-100:hover,
   .dark .hover\:bg-slate-50:hover {
     background-color: rgb(30 41 59 / 0.85);
   }

@@ -193,7 +193,7 @@ export default function AIAssistantPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-64px)] flex-col">
+    <div className="flex h-[calc(100dvh-64px)] flex-col">
       {/* Header */}
       <div className="shrink-0 border-b border-slate-100 bg-white px-6 py-4">
         <div className="flex items-center gap-3">
