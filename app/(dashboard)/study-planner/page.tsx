@@ -129,10 +129,15 @@ export default function StudyPlannerPage() {
         content = await lmsFile.text()
       } else {
         if (!lmsUrl.trim()) throw new Error('Enter a calendar URL')
-        // For URL approach, fetch the ICS directly from the client
-        const icsRes = await fetch(lmsUrl.trim())
-        if (!icsRes.ok) throw new Error('Could not fetch calendar URL. Make sure it\'s publicly accessible.')
-        content = await icsRes.text()
+        // Browsers block reading other sites, so our server fetches the calendar
+        const icsRes = await fetch('/api/calendar-feed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: lmsUrl.trim() }),
+        })
+        const data = await icsRes.json() as { content?: string; error?: string }
+        if (!icsRes.ok || !data.content) throw new Error(data.error || 'Could not open this calendar link.')
+        content = data.content
       }
       if (!content.includes('BEGIN:VCALENDAR')) throw new Error('This doesn\'t look like a valid .ics calendar file.')
       const count = await importICS(content)

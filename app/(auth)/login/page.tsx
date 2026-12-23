@@ -40,6 +40,7 @@ function LoginPageContent() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [focused, setFocused] = useState<string | null>(null)
   const [form, setForm] = useState({ email: '', password: '' })
 
@@ -49,6 +50,29 @@ function LoginPageContent() {
       if (session?.user && !session.user.email) void supabase.auth.signOut()
     })
   }, [])
+
+  async function handleForgotPassword() {
+    setError(null)
+    setNotice(null)
+    if (!isSupabaseReady()) {
+      setError('Password reset is unavailable because Supabase is not configured for this site.')
+      return
+    }
+    if (!form.email.trim()) {
+      setError('Enter your email address first, then press "Forgot password?" again.')
+      return
+    }
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(form.email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    })
+    if (resetError) {
+      setError(resetError.status === 429
+        ? 'Too many reset emails. Please wait a while and try again.'
+        : 'Could not send the reset email. Please try again later.')
+      return
+    }
+    setNotice('If an account uses this email, a reset link is on its way. Open it in this same browser.')
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -68,7 +92,7 @@ function LoginPageContent() {
       if (authError.message.includes('Invalid login credentials')) {
         setError('Incorrect email or password. Please try again.')
       } else if (authError.message.includes('Email not confirmed')) {
-        setError('Email not confirmed. Please contact support or try signing up again.')
+        setError('Email not confirmed. Open the link in the confirmation email, then sign in.')
       } else {
         setError(authError.message)
       }
@@ -228,6 +252,11 @@ function LoginPageContent() {
                 Account created! Sign in below.
               </div>
             )}
+            {notice && !error && (
+              <div role="status" className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                {notice}
+              </div>
+            )}
             {error && (
               <motion.div
                 initial={{ opacity: 0, y: -8 }}
@@ -263,9 +292,14 @@ function LoginPageContent() {
 
               {/* Password */}
               <div className="space-y-1.5">
-                <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Password
-                </Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Password
+                  </Label>
+                  <button type="button" onClick={() => void handleForgotPassword()} className="text-xs font-semibold text-emerald-600 hover:text-emerald-700">
+                    Forgot password?
+                  </button>
+                </div>
                 <div className={`relative transition-all duration-200 ${focused === 'password' ? 'ring-2 ring-emerald-500/20 rounded-xl' : ''}`}>
                   <Input
                     id="password"

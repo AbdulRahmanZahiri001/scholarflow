@@ -3,6 +3,13 @@ import { NextRequest, NextResponse } from 'next/server'
 
 export const runtime = 'nodejs'
 
+function signupErrorMessage(message?: string): string {
+  if (!message) return 'Failed to create account'
+  // student_id is unique, so a repeated one makes the profile trigger fail
+  if (/database error/i.test(message)) return 'Could not create your account. This student ID may already be in use. Leave it empty and try again.'
+  return message
+}
+
 export async function POST(req: NextRequest) {
   const { email, password, name, studentId, university, major, year, semester, goals } =
     await req.json() as {
@@ -45,7 +52,7 @@ export async function POST(req: NextRequest) {
       user_metadata: userMeta,
     })
     if (error || !data.user) {
-      return NextResponse.json({ error: error?.message ?? 'Failed to create account' }, { status: 400 })
+      return NextResponse.json({ error: signupErrorMessage(error?.message) }, { status: 400 })
     }
     return NextResponse.json({ userId: data.user.id })
   }
@@ -69,7 +76,7 @@ export async function POST(req: NextRequest) {
     if (data?.user && 'id' in data.user) {
       return NextResponse.json({ userId: (data.user as { id: string }).id })
     }
-    return NextResponse.json({ error: error.message ?? 'Failed to create account' }, { status: 400 })
+    return NextResponse.json({ error: signupErrorMessage(error.message) }, { status: 400 })
   }
 
   if (!data.user) {
