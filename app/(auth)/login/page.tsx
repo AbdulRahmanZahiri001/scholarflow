@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { supabase } from '@/lib/supabase'
+import { isSupabaseReady, supabase } from '@/lib/supabase'
 
 const features = [
   { icon: BookOpen,   label: 'AI Syllabus Parser',       color: 'from-emerald-400 to-purple-400' },
@@ -44,6 +44,7 @@ function LoginPageContent() {
   const [form, setForm] = useState({ email: '', password: '' })
 
   useEffect(() => {
+    if (!isSupabaseReady()) return
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user && !session.user.email) void supabase.auth.signOut()
     })
@@ -51,6 +52,10 @@ function LoginPageContent() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!isSupabaseReady()) {
+      setError('Sign in is unavailable because Supabase is not configured for this site.')
+      return
+    }
     setLoading(true)
     setError(null)
 
