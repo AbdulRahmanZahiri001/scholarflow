@@ -20,6 +20,13 @@ live chat or a lock service.
 
 ## Completed Work
 
+- 2026-12-23: Claude Code prepared ScholarFlow for release: database rules
+  (`202612230001_security_hardening.sql`, run it before deploying), password
+  reset, reliable syllabus imports with local dates, saved task scores and
+  flashcards, support chat (`/support` and the admin page), calendar link import,
+  dark mode, app icons, and layouts from 320 to 2560 pixels. Lint, TypeScript,
+  build and audit pass. Every feature was tested on a local Supabase with two
+  accounts; Groq was a stand-in, and Safari was not available for testing.
 - 2026-12-23: Claude Code updated Next.js to 16.5.3 and patched the other
   packages flagged by `npm audit` (`421bf95`), kept the app working without
   Supabase keys (`ed14a2a`), counted background link fetches apart from page
