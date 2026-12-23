@@ -20,6 +20,14 @@ live chat or a lock service.
 
 ## Completed Work
 
+- 2026-12-23: Claude Code updated Next.js to 16.5.3 and patched the other
+  packages flagged by `npm audit` (`421bf95`), kept the app working without
+  Supabase keys (`ed14a2a`), counted background link fetches apart from page
+  loads in the rate limit (`137719c`), fixed the `courses` lint error
+  (`8acfb93`), and matched the dashboard week letters to their dates
+  (`d464820`). Lint, TypeScript, the production build, and
+  `npm audit --omit=dev` pass. Browser checks covered every page signed in and
+  signed out with local stand-ins for Supabase and Groq, not real accounts.
 - 2026-08-21 — Codex replaced the Academic Planner's dummy universities,
   majors, courses, instructors, grades, and schedules with a source-backed
   Memorial program directory, a verified 2025–2026 Computer Science B.Sc.
