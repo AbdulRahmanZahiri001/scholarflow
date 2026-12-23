@@ -510,10 +510,18 @@ export async function deleteCalendarEventRecord(eventId: string): Promise<void> 
   if (error) dataError('Could not delete calendar event', error)
 }
 
+const FILE_TYPES: Record<string, string> = {
+  pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  txt: 'text/plain',
+  md: 'text/markdown',
+}
+
 async function uploadPrivateFile(bucket: string, userId: string, scopeId: string, file: File): Promise<string> {
   const path = `${userId}/${scopeId}/${crypto.randomUUID()}-${safeFileName(file.name)}`
   const { error } = await supabase.storage.from(bucket).upload(path, file, {
-    contentType: file.type || undefined,
+    // Browsers often leave the type of .md files empty, and storage rejects that
+    contentType: FILE_TYPES[file.name.split('.').pop()?.toLowerCase() ?? ''] ?? (file.type || undefined),
     upsert: false,
   })
   if (error) dataError(`Could not upload ${file.name}`, error)
@@ -567,6 +575,29 @@ export async function deleteNoteRecord(note: Note): Promise<void> {
   const { error } = await supabase.from('notes').delete().eq('id', note.id)
   if (error) dataError('Could not delete note', error)
   if (note.fileUrl) await supabase.storage.from('notes').remove([note.fileUrl])
+}
+
+/** Files must go through the Storage API: the database cannot delete them itself. */
+export async function deleteAccountFiles(userId: string): Promise<void> {
+  async function collect(bucket: string, folder: string): Promise<string[]> {
+    const { data, error } = await supabase.storage.from(bucket).list(folder, { limit: 1000 })
+    if (error) dataError('Could not find your files', error)
+    const paths: string[] = []
+    for (const item of (data ?? []) as Array<{ id: string | null; name: string }>) {
+      const path = `${folder}/${item.name}`
+      if (item.id) paths.push(path)
+      else paths.push(...await collect(bucket, path))
+    }
+    return paths
+  }
+
+  for (const bucket of ['avatars', 'notes', 'syllabi']) {
+    const paths = await collect(bucket, userId)
+    for (let i = 0; i < paths.length; i += 100) {
+      const { error } = await supabase.storage.from(bucket).remove(paths.slice(i, i + 100))
+      if (error) dataError('Could not delete your files', error)
+    }
+  }
 }
 
 export async function saveSyllabusImport(input: SyllabusImportInput, userId: string): Promise<string> {

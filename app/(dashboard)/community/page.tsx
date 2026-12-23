@@ -7,7 +7,7 @@ import {
   MessageSquare, Send, Users, Hash, Plus, Search, Image as ImageIcon,
   Smile, Paperclip, MoreVertical, X, Check, FileText, Download,
   Languages, Globe, Loader2, Crown, UserMinus, Trash2, Link, Copy,
-  HelpCircle, GraduationCap, ChevronDown, ChevronRight,
+  HelpCircle, GraduationCap, ChevronDown, ChevronLeft, ChevronRight,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -132,7 +132,8 @@ function mapMessage(row: MessageRow): ChatMessage {
 }
 
 function getErrorMessage(err: unknown) {
-  return err instanceof Error ? err.message : 'Something went wrong.'
+  const message = (err as { message?: unknown } | null)?.message
+  return typeof message === 'string' && message ? message : 'Something went wrong.'
 }
 
 function formatBytes(bytes: number) {
@@ -143,9 +144,10 @@ function formatBytes(bytes: number) {
 
 async function translateText(text: string, targetLang: string): Promise<string> {
   const resp = await fetch(
-    `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 500))}&langpair=auto|${targetLang}`
+    `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 500))}&langpair=Autodetect|${targetLang}`
   )
-  const json = await resp.json() as { responseData: { translatedText: string } }
+  const json = await resp.json() as { responseStatus: number | string; responseData: { translatedText: string } }
+  if (Number(json.responseStatus) !== 200) throw new Error('Translation failed')
   return json.responseData.translatedText
 }
 
@@ -163,6 +165,8 @@ function CommunityPageInner() {
   const [joiningRoomId, setJoiningRoomId] = useState<string | null>(null)
   const searchParams = useSearchParams()
   const [showMembers, setShowMembers] = useState(true)
+  // Phones show either the room list or the chat
+  const [showRoomList, setShowRoomList] = useState(false)
   const [roomMembersList, setRoomMembersList] = useState<MemberInfo[]>([])
   const [typingUsers, setTypingUsers] = useState<string[]>([])
   const [copied, setCopied] = useState(false)
@@ -352,7 +356,7 @@ function CommunityPageInner() {
         // Back-fill member_name for existing null rows belonging to this user
         void supabase.from('room_members')
           .update({ member_name: profile?.name?.trim() || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Student' })
-          .eq('student_id', authUserId!).is('member_name', null)
+          .eq('student_id', authUserId!).is('member_name', null).then(() => {})
         if (!cancelled) { setChatMode('realtime'); setChatError(null); setLoadingRooms(false) }
       } catch (err) {
         if (!cancelled) setDemoMode(getErrorMessage(err))
@@ -443,7 +447,7 @@ function CommunityPageInner() {
       return
     }
     await supabase.from('chat_messages').insert({
-      room_id: roomId, sender_id: null, sender_name: 'System',
+      room_id: roomId, sender_id: authUserId, sender_name: 'System',
       content, type: 'system',
     })
   }
@@ -654,10 +658,10 @@ function CommunityPageInner() {
     }
     try {
       const leavingRoom = rooms.find((r) => r.id === activeRoomId)
+      // Only members can post, so say goodbye before leaving
+      await sendSystemMessage(activeRoomId, `${currentUser.name} left the room`)
       const { error } = await supabase.from('room_members').delete().eq('room_id', activeRoomId).eq('student_id', authUserId)
       if (error) throw error
-      // Send system message only after successful leave
-      await sendSystemMessage(activeRoomId, `${currentUser.name} left the room`)
       setMyRoomIds((prev) => { const next = new Set(prev); next.delete(activeRoomId); return next })
       // Optimistically drop member count
       setRooms((prev) => prev.map((r) => r.id === activeRoomId ? { ...r, memberCount: Math.max(0, r.memberCount - 1) } : r))
@@ -689,9 +693,9 @@ function CommunityPageInner() {
         )}
       </AnimatePresence>
 
-      <div className="flex h-[calc(100vh-64px)]">
+      <div className="flex h-[calc(100dvh-64px)]">
         {/* ── Left panel: room list ──────────────────────────────────────────── */}
-        <div className="flex w-72 shrink-0 flex-col border-r border-slate-100 bg-white">
+        <div className={cn('w-full shrink-0 flex-col border-r border-slate-100 bg-white md:flex md:w-72', showRoomList ? 'flex' : 'hidden')}>
           <div className="border-b border-slate-100 p-4">
             <div className="mb-3 flex items-center justify-between">
               <h1 className="text-sm font-bold text-slate-900">Community</h1>
@@ -739,7 +743,7 @@ function CommunityPageInner() {
                   {!collapsed && facultyRooms.map((room) => {
                     const isActive = activeRoom?.id === room.id
                     return (
-                      <button key={room.id} onClick={() => setActiveRoomId(room.id)}
+                      <button key={room.id} onClick={() => { setActiveRoomId(room.id); setShowRoomList(false) }}
                         className={cn('mb-0.5 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-all',
                           isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50')}>
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
@@ -778,7 +782,7 @@ function CommunityPageInner() {
                   {!collapsed && courseRooms.map((room) => {
                     const isActive = activeRoom?.id === room.id
                     return (
-                      <button key={room.id} onClick={() => setActiveRoomId(room.id)}
+                      <button key={room.id} onClick={() => { setActiveRoomId(room.id); setShowRoomList(false) }}
                         className={cn('mb-0.5 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-all',
                           isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50')}>
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
@@ -817,7 +821,7 @@ function CommunityPageInner() {
                   {!collapsed && generalRooms.map((room) => {
                     const isActive = activeRoom?.id === room.id
                     return (
-                      <button key={room.id} onClick={() => setActiveRoomId(room.id)}
+                      <button key={room.id} onClick={() => { setActiveRoomId(room.id); setShowRoomList(false) }}
                         className={cn('mb-0.5 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-all',
                           isActive ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50')}>
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
@@ -889,18 +893,21 @@ function CommunityPageInner() {
         </div>
 
         {/* ── Right panel: chat area ─────────────────────────────────────────── */}
-        <div className="flex flex-1 min-w-0 flex-col bg-slate-50">
+        <div className={cn('min-w-0 flex-1 flex-col bg-slate-50 md:flex', showRoomList ? 'hidden' : 'flex')}>
           {activeRoom ? (
             <>
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-slate-100 bg-white px-5 py-3">
-                <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between border-b border-slate-100 bg-white px-3 py-3 md:px-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Button variant="ghost" size="icon-sm" className="shrink-0 md:hidden" aria-label="Show rooms" onClick={() => setShowRoomList(true)}>
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl"
                     style={{ backgroundColor: (activeRoom.color ?? '#6366f1') + '20' }}>
                     {(() => { const Icon = roomTypeIcon[activeRoom.type] ?? MessageSquare; return <Icon className="h-5 w-5" style={{ color: activeRoom.color }} /> })()}
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-slate-900">{activeRoom.name}</p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-slate-900">{activeRoom.name}</p>
                     <p className="text-xs text-slate-400">{activeRoom.memberCount} members · {activeRoom.type}</p>
                   </div>
                 </div>
@@ -911,7 +918,7 @@ function CommunityPageInner() {
                       Auto-translating to {selectedLangData.flag}
                     </Badge>
                   )}
-                  <Badge variant="secondary" className="text-[10px]">{activeRoom.courseCode ?? activeRoom.type}</Badge>
+                  <Badge variant="secondary" className="hidden text-[10px] md:inline-flex">{activeRoom.courseCode ?? activeRoom.type}</Badge>
                   <Button variant="ghost" size="icon-sm" title="Copy invite link"
                     onClick={() => handleShareRoom(activeRoom.id)}
                     className={copied ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400'}>
@@ -1221,7 +1228,7 @@ function CommunityPageInner() {
                       <Smile className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-blue-500"
-                      onClick={() => fileRef.current?.click()} title="Attach image or PDF" disabled={uploading}>
+                      onClick={() => { if (fileRef.current) { fileRef.current.accept = 'image/*,application/pdf'; fileRef.current.click() } }} title="Attach image or PDF" disabled={uploading}>
                       {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
                     </Button>
                     <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-violet-500"

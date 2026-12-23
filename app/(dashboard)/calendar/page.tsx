@@ -138,7 +138,11 @@ export default function CalendarPage() {
   const weekLabel = `${format(weekStart, 'MMM d')} – ${format(weekEnd, 'MMM d, yyyy')}`
 
   const events = useMemo(() => {
-    const existingTaskKeys = new Set(calendarEvents.map((e) => `${e.courseId ?? ''}:${e.title}:${e.startDate.toISOString()}`))
+    const existingTaskKeys = new Set(calendarEvents.map((e) => {
+      // Syllabus imports title their events "CODE – Title"; the matching task has only the title
+      const title = e.courseCode ? e.title.replace(`${e.courseCode} – `, '') : e.title
+      return `${e.courseId ?? ''}:${title}:${e.startDate.toISOString()}`
+    }))
 
     // Tasks → calendar events. allDay:true because syllabus dates have no specific time.
     const taskEvents: CalendarEvent[] = tasks.flatMap((task) => {

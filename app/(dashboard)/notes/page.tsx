@@ -178,16 +178,21 @@ export default function NotesPage() {
         body: JSON.stringify({
           messages: [{
             role: 'user',
-            content: `Please provide a concise AI summary of this note titled "${note.title}"${note.courseCode ? ` from ${note.courseCode}` : ''}. Content: ${note.content || note.excerpt || 'No content available'}. Format it with key points and main takeaways.`
+            content: `Please provide a concise AI summary of this note titled "${note.title}"${note.courseCode ? ` from ${note.courseCode}` : ''}. Content: ${(note.content || note.excerpt || 'No content available').slice(0, 3500)}. Format it with key points and main takeaways.`
           }]
         }),
       })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Failed')
-      setAiSummary({ noteId: note.id, content: data.content })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({})) as { error?: string }
+        throw new Error(data.error || 'Could not create a summary. Please try again.')
+      }
+      const content = (await res.text()).trim()
+      if (!content) throw new Error('The AI returned an empty summary. Please try again.')
+      setAiSummary({ noteId: note.id, content })
       setViewNote(note)
-    } catch {
+    } catch (error) {
       setSummaryError(note.id)
+      toast.error(error instanceof Error ? error.message : 'Could not create a summary.')
     } finally {
       setLoadingSummary(null)
     }

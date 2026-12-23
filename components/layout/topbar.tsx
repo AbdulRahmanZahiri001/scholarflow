@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { getInitials, getDueDateStatus } from '@/lib/utils'
+import { getInitials, getDueDateStatus, getEffectiveTaskStatus } from '@/lib/utils'
 import { useAuth } from '@/lib/auth-context'
 import { useAppStore } from '@/lib/app-store'
 import { format } from 'date-fns'
@@ -173,10 +173,10 @@ export function Topbar({ onMobileMenuClick }: TopbarProps) {
             <DropdownMenuSeparator />
             {urgentTasks.slice(0, 3).map((task) => (
               <DropdownMenuItem key={task.id} asChild>
-                <Link href={task.status === 'overdue' ? '/tasks?filter=overdue' : '/tasks?filter=today'} className="flex flex-col items-start">
+                <Link href={getEffectiveTaskStatus(task) === 'overdue' ? '/tasks?filter=overdue' : '/tasks'} className="flex flex-col items-start">
                   <span className="text-xs font-semibold text-slate-800">{task.title}</span>
                   <span className="text-[11px] text-slate-500">
-                    {task.status === 'overdue' ? 'Overdue' : 'Due today'} · {task.courseCode ?? 'General'}
+                    {getEffectiveTaskStatus(task) === 'overdue' ? 'Overdue' : 'Due within 24 hours'} · {task.courseCode ?? 'General'}
                   </span>
                 </Link>
               </DropdownMenuItem>

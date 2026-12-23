@@ -20,6 +20,19 @@ export function formatRelativeDate(date: Date): string {
   return format(date, 'MMM d')
 }
 
+/**
+ * Reads a syllabus date as the student's local calendar day. `new Date('2027-04-10')`
+ * is midnight UTC, which is still April 9 in the Americas. Dates without a time
+ * are due at the end of the day.
+ */
+export function parseLocalDate(value: string): Date {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/)
+  if (!match) return new Date(value)
+  const [year, month, day, hour, minute] = match.slice(1).map((part) => Number(part ?? 0))
+  const hasTime = hour > 0 || minute > 0
+  return new Date(year, month - 1, day, hasTime ? hour : 23, hasTime ? minute : 59)
+}
+
 export function getDueDateStatus(date: Date): 'overdue' | 'urgent' | 'soon' | 'upcoming' {
   if (isPast(date)) return 'overdue'
   const diff = differenceInDays(date, new Date())
