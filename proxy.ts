@@ -7,6 +7,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 const RATE_LIMIT_WINDOW_MS = 60_000  // 1 minute
 const RATE_LIMIT_MAX_API   = 30      // max 30 API calls per IP per minute
 const RATE_LIMIT_MAX_PAGE  = 200     // max 200 page loads per IP per minute
+const RATE_LIMIT_MAX_LINK  = 8_000   // max 8000 background link fetches (200 page loads x 40)
 
 interface Window { count: number; resetAt: number }
 const rateLimitStore = new Map<string, Window>()
@@ -69,9 +70,13 @@ export async function proxy(request: NextRequest) {
       )
     }
   } else {
-    // Light rate limit on page loads to blunt scraping / brute-force
-    const key = getRateLimitKey(request, 'page')
-    if (isRateLimited(key, RATE_LIMIT_MAX_PAGE)) {
+    // Light rate limit on page loads to blunt scraping / brute-force.
+    // One dashboard page makes Next.js fetch every sidebar link in the background
+    // (25 to 40 requests), so those are counted apart from real page loads.
+    // Next.js hides its own prefetch headers here; browsers mark fetches as 'empty'.
+    const isLinkFetch = request.headers.get('sec-fetch-dest') === 'empty'
+    const key = getRateLimitKey(request, isLinkFetch ? 'link' : 'page')
+    if (isRateLimited(key, isLinkFetch ? RATE_LIMIT_MAX_LINK : RATE_LIMIT_MAX_PAGE)) {
       return new NextResponse('Too many requests', { status: 429 })
     }
   }
