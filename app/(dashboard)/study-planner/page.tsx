@@ -174,7 +174,7 @@ export default function StudyPlannerPage() {
               <span className={cn('text-xs font-semibold', streak > 0 ? 'text-white/80' : 'text-slate-500')}>Study Streak</span>
             </div>
             <p className={cn('text-3xl font-black', streak > 0 ? 'text-white' : 'text-slate-800')}>{streak}</p>
-            <p className={cn('text-[11px] mt-1 leading-tight', streak > 0 ? 'text-white/70' : 'text-slate-400')}>
+            <p className={cn('text-[11px] mt-1 leading-tight', streak > 0 ? 'text-white/70' : 'text-slate-500')}>
               {streakMessage(streak)}
             </p>
           </CardContent>
@@ -187,7 +187,7 @@ export default function StudyPlannerPage() {
               <Zap className="h-5 w-5 text-emerald-500" />
               <span className="text-xs font-semibold text-slate-500">This Week&apos;s Load</span>
             </div>
-            <p className="text-3xl font-black text-slate-800">{workload}<span className="text-base font-normal text-slate-400">%</span></p>
+            <p className="text-3xl font-black text-slate-800">{workload}<span className="text-base font-normal text-slate-500">%</span></p>
             <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100">
               <div className={cn('h-full rounded-full transition-all', workload > 75 ? 'bg-red-400' : workload > 50 ? 'bg-amber-400' : 'bg-emerald-400')}
                 style={{ width: `${workload}%` }} />
@@ -199,11 +199,11 @@ export default function StudyPlannerPage() {
         <Card className={cn('border-0 shadow-sm', conflicts.length > 0 ? 'bg-red-50 border border-red-100' : 'bg-white')}>
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
-              <AlertTriangle className={cn('h-5 w-5', conflicts.length > 0 ? 'text-red-500' : 'text-slate-300')} />
+              <AlertTriangle className={cn('h-5 w-5', conflicts.length > 0 ? 'text-red-500' : 'text-slate-400')} />
               <span className="text-xs font-semibold text-slate-500">Conflicts</span>
             </div>
-            <p className={cn('text-3xl font-black', conflicts.length > 0 ? 'text-red-600' : 'text-slate-300')}>{conflicts.length}</p>
-            <p className="text-[11px] text-slate-400 mt-1">{conflicts.length > 0 ? 'Deadlines too close together' : 'No conflicts detected'}</p>
+            <p className={cn('text-3xl font-black', conflicts.length > 0 ? 'text-red-600' : 'text-slate-400')}>{conflicts.length}</p>
+            <p className="text-[11px] text-slate-500 mt-1">{conflicts.length > 0 ? 'Deadlines too close together' : 'No conflicts detected'}</p>
           </CardContent>
         </Card>
 
@@ -217,7 +217,7 @@ export default function StudyPlannerPage() {
             <p className="text-3xl font-black text-slate-800">
               {tasks.filter(t => t.status !== 'completed' && t.dueDate && daysUntil(new Date(t.dueDate)) <= 7 && daysUntil(new Date(t.dueDate)) >= 0).length}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">tasks remaining</p>
+            <p className="text-[11px] text-slate-500 mt-1">tasks remaining</p>
           </CardContent>
         </Card>
       </motion.div>
@@ -240,7 +240,7 @@ export default function StudyPlannerPage() {
                       c.severity === 'high' ? 'bg-red-100 border-red-200' : 'bg-orange-50 border-orange-200'
                     )}>
                       <span className="font-semibold text-slate-700 truncate flex-1">{c.taskA.title}</span>
-                      <span className="text-slate-400 shrink-0">⟷ {Math.round(c.gapHours)}h apart</span>
+                      <span className="text-slate-500 shrink-0">⟷ {Math.round(c.gapHours)}h apart</span>
                       <span className="font-semibold text-slate-700 truncate flex-1 text-right">{c.taskB.title}</span>
                     </div>
                   ))}
@@ -268,7 +268,7 @@ export default function StudyPlannerPage() {
                   {scheduling ? 'Scheduling...' : 'Generate My Schedule'}
                 </Button>
               </div>
-              <p className="text-xs text-slate-400 mt-1">AI analyzes your upcoming deadlines and calendar to create an optimal study plan with time blocks.</p>
+              <p className="text-xs text-slate-500 mt-1">AI analyzes your upcoming deadlines and calendar to create an optimal study plan with time blocks.</p>
             </CardHeader>
             <CardContent className="px-5 pb-5">
               {scheduleError && (
@@ -281,8 +281,8 @@ export default function StudyPlannerPage() {
               {!schedule.length && !scheduling && (
                 <div className="py-10 text-center">
                   <CalendarDays className="mx-auto mb-3 h-10 w-10 text-slate-200" />
-                  <p className="text-sm font-medium text-slate-400">No schedule yet</p>
-                  <p className="text-xs text-slate-300 mt-1">Click &quot;Generate My Schedule&quot; — AI will plan your week</p>
+                  <p className="text-sm font-medium text-slate-500">No schedule yet</p>
+                  <p className="text-xs text-slate-500 mt-1">Click &quot;Generate My Schedule&quot; — AI will plan your week</p>
                 </div>
               )}
 
@@ -291,7 +291,7 @@ export default function StudyPlannerPage() {
                   <Sparkles className="mx-auto h-8 w-8 text-emerald-400 animate-pulse" />
                   <p className="text-sm font-medium text-slate-600">{SCHED_STEPS[schedStep]}</p>
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-[10px] text-slate-400">
+                    <div className="flex justify-between text-[10px] text-slate-500">
                       <span>AI at work</span>
                       <span>{Math.round(schedProgress)}%</span>
                     </div>
@@ -310,7 +310,7 @@ export default function StudyPlannerPage() {
                   <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                     <div className="flex items-center gap-2 mb-1.5">
                       <p className="text-xs font-bold text-slate-700">{day.day}</p>
-                      {day.note && <span className="text-[10px] text-slate-400 italic">— {day.note}</span>}
+                      {day.note && <span className="text-[10px] text-slate-500 italic">— {day.note}</span>}
                     </div>
                     <div className="space-y-1.5 pl-3 border-l-2 border-emerald-100">
                       {(day.sessions ?? []).map((s, j) => (
@@ -320,11 +320,11 @@ export default function StudyPlannerPage() {
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-[10px] font-mono text-slate-400">{s.time}</span>
+                              <span className="text-[10px] font-mono text-slate-500">{s.time}</span>
                               <Badge variant="outline" className="text-[10px] px-1.5 py-0">{s.hours}h</Badge>
                             </div>
                             <p className="text-xs font-semibold text-slate-800 mt-0.5">{s.task}</p>
-                            {s.goal && <p className="text-[11px] text-slate-400 mt-0.5">{s.goal}</p>}
+                            {s.goal && <p className="text-[11px] text-slate-500 mt-0.5">{s.goal}</p>}
                           </div>
                         </div>
                       ))}
@@ -345,7 +345,7 @@ export default function StudyPlannerPage() {
             </CardHeader>
             <CardContent className="px-5 pb-5 space-y-2">
               {upcomingTasks.length === 0 && (
-                <p className="py-4 text-center text-xs text-slate-400">No upcoming tasks. Add some from the Tasks page.</p>
+                <p className="py-4 text-center text-xs text-slate-500">No upcoming tasks. Add some from the Tasks page.</p>
               )}
               {upcomingTasks.map(task => {
                 const days = task.dueDate ? daysUntil(new Date(task.dueDate)) : null
@@ -357,7 +357,7 @@ export default function StudyPlannerPage() {
                     <span className="text-base shrink-0">{TYPE_ICON[task.type] ?? '📌'}</span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-semibold text-slate-800">{task.title}</p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
+                      <p className="text-[10px] text-slate-500 mt-0.5">
                         {task.dueDate ? new Date(task.dueDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'No due date'}
                         {task.estimatedHours ? ` · ~${task.estimatedHours}h` : ''}
                       </p>
@@ -365,7 +365,7 @@ export default function StudyPlannerPage() {
                     <div className="flex items-center gap-2 shrink-0">
                       <Badge variant="outline" className={cn('text-[10px] border', PRIORITY_COLOR[task.priority])}>{task.priority}</Badge>
                       {days !== null && (
-                        <span className={cn('text-[10px] font-bold', days <= 2 ? 'text-red-600' : days <= 5 ? 'text-amber-600' : 'text-slate-400')}>
+                        <span className={cn('text-[10px] font-bold', days <= 2 ? 'text-red-600' : days <= 5 ? 'text-amber-600' : 'text-slate-500')}>
                           {days === 0 ? 'Today!' : days === 1 ? 'Tomorrow' : `${days}d`}
                         </span>
                       )}
@@ -413,7 +413,7 @@ export default function StudyPlannerPage() {
                 <Upload className="h-4 w-4 text-emerald-500" />
                 Import from LMS
               </CardTitle>
-              <p className="text-xs text-slate-400 mt-1">Import assignments from Brightspace, Canvas, or Moodle using their calendar export.</p>
+              <p className="text-xs text-slate-500 mt-1">Import assignments from Brightspace, Canvas, or Moodle using their calendar export.</p>
             </CardHeader>
             <CardContent className="px-4 pb-4">
               {/* How to get ICS */}
@@ -447,9 +447,9 @@ export default function StudyPlannerPage() {
                     {lmsFile ? (
                       <><Check className="mx-auto mb-1 h-4 w-4 text-emerald-500" />
                         <p className="text-xs font-medium text-emerald-700 truncate">{lmsFile.name}</p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">Click to change</p></>
+                        <p className="text-[10px] text-slate-500 mt-0.5">Click to change</p></>
                     ) : (
-                      <><Upload className="mx-auto mb-1 h-4 w-4 text-slate-400" />
+                      <><Upload className="mx-auto mb-1 h-4 w-4 text-slate-500" />
                         <p className="text-xs font-medium text-slate-600">Upload .ics calendar file</p></>
                     )}
                   </button>

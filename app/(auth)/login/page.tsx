@@ -13,10 +13,10 @@ import { Label } from '@/components/ui/label'
 import { isSupabaseReady, supabase } from '@/lib/supabase'
 
 const features = [
-  { icon: BookOpen,   label: 'AI Syllabus Parser',       color: 'from-emerald-400 to-purple-400' },
-  { icon: BarChart3,  label: 'Smart Grade Tracking',     color: 'from-green-400 to-blue-400'   },
-  { icon: Sparkles,   label: 'AI Study Assistant',       color: 'from-purple-400 to-pink-400'   },
-  { icon: Users,      label: 'Student Community',        color: 'from-blue-400 to-cyan-400'     },
+  { icon: BookOpen,   label: 'AI Syllabus Parser',       color: 'from-emerald-400 to-green-500' },
+  { icon: BarChart3,  label: 'Smart Grade Tracking',     color: 'from-teal-400 to-emerald-500'   },
+  { icon: Sparkles,   label: 'AI Study Assistant',       color: 'from-amber-400 to-orange-400'   },
+  { icon: Users,      label: 'Student Community',        color: 'from-cyan-400 to-teal-500'     },
 ]
 
 const stats = [
@@ -110,8 +110,8 @@ function LoginPageContent() {
       <div className="relative hidden w-[52%] overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12">
         {/* Layered gradient background */}
         <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-emerald-950/80 to-green-950" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(139,92,246,0.25),transparent_60%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(99,102,241,0.2),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(16,185,129,0.22),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(20,184,166,0.18),transparent_60%)]" />
 
         {/* Grid texture */}
         <div
@@ -137,7 +137,7 @@ function LoginPageContent() {
         <motion.div
           animate={{ x: [0, 12, 0], opacity: [0.08, 0.15, 0.08] }}
           transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut', delay: 4 }}
-          className="absolute bottom-[40%] left-[30%] h-48 w-48 rounded-full bg-purple-500/15 blur-2xl"
+          className="absolute bottom-[40%] left-[30%] h-48 w-48 rounded-full bg-teal-500/15 blur-2xl"
         />
 
         {/* Content */}
@@ -177,7 +177,7 @@ function LoginPageContent() {
             {features.map(({ icon: Icon, label, color }) => (
               <div
                 key={label}
-                className="flex items-center gap-3 rounded-xl border border-white/8 bg-white/5 px-4 py-3 backdrop-blur-sm"
+                className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-sm"
               >
                 <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${color} shadow-sm`}>
                   <Icon className="h-4 w-4 text-white" />
@@ -271,7 +271,7 @@ function LoginPageContent() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Email */}
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   Email Address
                 </Label>
                 <div className={`relative transition-all duration-200 ${focused === 'email' ? 'ring-2 ring-emerald-500/20 rounded-xl' : ''}`}>
@@ -293,7 +293,7 @@ function LoginPageContent() {
               {/* Password */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Password
                   </Label>
                   <button type="button" onClick={() => void handleForgotPassword()} className="text-xs font-semibold text-emerald-600 hover:text-emerald-700">
@@ -316,7 +316,7 @@ function LoginPageContent() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-600"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -328,7 +328,7 @@ function LoginPageContent() {
                 <button
                   type="submit"
                   disabled={loading || !form.email || !form.password}
-                  className="relative w-full overflow-hidden rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/25 transition-all duration-200 hover:shadow-emerald-500/40 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="relative w-full overflow-hidden rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/25 transition-all duration-200 hover:shadow-emerald-500/40 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
@@ -350,7 +350,7 @@ function LoginPageContent() {
             {/* Divider */}
             <div className="my-5 flex items-center gap-4">
               <div className="h-px flex-1 bg-slate-100" />
-              <span className="text-xs text-slate-400">New to ScholarFlow?</span>
+              <span className="text-xs text-slate-500">New to ScholarFlow?</span>
               <div className="h-px flex-1 bg-slate-100" />
             </div>
 
@@ -361,7 +361,7 @@ function LoginPageContent() {
               </button>
             </Link>
 
-            <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-400">
+            <p className="mt-6 text-center text-[11px] leading-relaxed text-slate-500">
               By signing in, you agree to ScholarFlow&apos;s{' '}
               <Link href="/terms" className="underline underline-offset-2 hover:text-emerald-600">Terms</Link>
               {' '}and{' '}

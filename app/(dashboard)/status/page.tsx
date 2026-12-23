@@ -224,7 +224,7 @@ export default function StatusPage() {
         <button
           onClick={runAll}
           disabled={anyLoading}
-          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {anyLoading
             ? <><Loader2 className="h-4 w-4 animate-spin" /> Testing…</>
@@ -270,16 +270,16 @@ export default function StatusPage() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-semibold text-slate-800">{label}</p>
-                  {fast && <span className="text-[10px] font-medium text-slate-400 bg-slate-100 rounded px-1.5 py-0.5">fast</span>}
+                  {fast && <span className="text-[10px] font-medium text-slate-500 bg-slate-100 rounded px-1.5 py-0.5">fast</span>}
                   {r.ms !== undefined && (
-                    <span className="text-[10px] text-slate-400">{r.ms}ms</span>
+                    <span className="text-[10px] text-slate-500">{r.ms}ms</span>
                   )}
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">{description}</p>
+                <p className="text-xs text-slate-500 mt-0.5">{description}</p>
                 {r.status !== 'idle' && (
                   <p className={`text-xs mt-1 font-mono ${
                     r.status === 'ok' ? 'text-emerald-600' :
-                    r.status === 'error' ? 'text-rose-600' : 'text-slate-400'
+                    r.status === 'error' ? 'text-rose-600' : 'text-slate-500'
                   }`}>
                     {r.message}
                   </p>
@@ -303,7 +303,7 @@ export default function StatusPage() {
         })}
       </div>
 
-      <p className="text-center text-xs text-slate-400">
+      <p className="text-center text-xs text-slate-500">
         Note: AI tests (AI, Syllabus, Schedule, Podcast) each take 5–35 seconds — that&apos;s normal.
       </p>
     </div>

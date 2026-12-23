@@ -171,7 +171,7 @@ export function Sidebar({ collapsed = false, onToggle, mobileOpen = false, onMob
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="mb-1.5 px-4 text-[10px] font-semibold uppercase tracking-widest text-white/30"
+                  className="mb-1.5 px-4 text-[10px] font-semibold uppercase tracking-widest text-white/50"
                 >
                   {group.group}
                 </motion.p>
@@ -191,7 +191,7 @@ export function Sidebar({ collapsed = false, onToggle, mobileOpen = false, onMob
                     'group relative mx-2 mb-0.5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
                     isActive
                       ? 'bg-white/10 text-white'
-                      : 'text-white/50 hover:bg-white/5 hover:text-white/90',
+                      : 'text-white/70 hover:bg-white/5 hover:text-white',
                     collapsed && 'justify-center px-0'
                   )}
                 >

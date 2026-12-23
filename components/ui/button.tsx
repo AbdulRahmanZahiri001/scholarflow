@@ -21,7 +21,7 @@ const buttonVariants = cva(
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
         gradient:
-          'bg-gradient-to-r from-emerald-600 to-green-600 text-white shadow hover:from-emerald-700 hover:to-green-700 hover:shadow-lg',
+          'bg-gradient-to-r from-emerald-700 to-emerald-600 text-white shadow hover:from-emerald-800 hover:to-emerald-700 hover:shadow-lg',
         'gradient-subtle':
           'bg-gradient-to-r from-emerald-50 to-green-50 text-emerald-700 border border-emerald-200 hover:from-emerald-100 hover:to-green-100',
       },

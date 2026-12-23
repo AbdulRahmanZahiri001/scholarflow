@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { formatRelativeDate, getDueDateStatus, getEffectiveTaskStatus, getGradeColor, cn } from '@/lib/utils'
+import { formatRelativeDate, getDueDateStatus, getEffectiveTaskStatus, getGradeColor, cn, courseTextColor } from '@/lib/utils'
 import { useAppStore } from '@/lib/app-store'
 import { useAuth } from '@/lib/auth-context'
 import { calculateStreak } from '@/lib/streak'
@@ -27,16 +27,16 @@ const fade = {
 
 
 function gradeLetterAndColor(pct: number): { letter: string; barColor: string; textColor: string } {
-  if (pct >= 90) return { letter: 'A+', barColor: '#10b981', textColor: 'text-emerald-600' }
-  if (pct >= 85) return { letter: 'A', barColor: '#10b981', textColor: 'text-emerald-600' }
-  if (pct >= 80) return { letter: 'A-', barColor: '#10b981', textColor: 'text-emerald-600' }
-  if (pct >= 75) return { letter: 'B+', barColor: '#3b82f6', textColor: 'text-blue-600' }
-  if (pct >= 70) return { letter: 'B', barColor: '#3b82f6', textColor: 'text-blue-600' }
-  if (pct >= 65) return { letter: 'B-', barColor: '#3b82f6', textColor: 'text-blue-600' }
-  if (pct >= 60) return { letter: 'C+', barColor: '#f59e0b', textColor: 'text-amber-600' }
-  if (pct >= 55) return { letter: 'C', barColor: '#f59e0b', textColor: 'text-amber-600' }
-  if (pct >= 50) return { letter: 'D', barColor: '#f97316', textColor: 'text-orange-600' }
-  return { letter: 'F', barColor: '#ef4444', textColor: 'text-rose-600' }
+  if (pct >= 90) return { letter: 'A+', barColor: '#047857', textColor: 'text-emerald-600' }
+  if (pct >= 85) return { letter: 'A', barColor: '#047857', textColor: 'text-emerald-600' }
+  if (pct >= 80) return { letter: 'A-', barColor: '#047857', textColor: 'text-emerald-600' }
+  if (pct >= 75) return { letter: 'B+', barColor: '#2563eb', textColor: 'text-blue-600' }
+  if (pct >= 70) return { letter: 'B', barColor: '#2563eb', textColor: 'text-blue-600' }
+  if (pct >= 65) return { letter: 'B-', barColor: '#2563eb', textColor: 'text-blue-600' }
+  if (pct >= 60) return { letter: 'C+', barColor: '#b45309', textColor: 'text-amber-600' }
+  if (pct >= 55) return { letter: 'C', barColor: '#b45309', textColor: 'text-amber-600' }
+  if (pct >= 50) return { letter: 'D', barColor: '#c2410c', textColor: 'text-orange-600' }
+  return { letter: 'F', barColor: '#be123c', textColor: 'text-rose-600' }
 }
 
 export default function DashboardPage() {
@@ -234,9 +234,9 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
           <motion.div key={s.title} custom={i} variants={fade} initial="hidden" animate="show">
             <Card className="border border-slate-100 shadow-sm">
               <CardContent className="p-5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{s.title}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{s.title}</p>
                 <p className="mt-2 text-3xl font-extrabold text-slate-900" style={{ fontVariantNumeric: 'tabular-nums' }}>{s.value}</p>
-                <p className="mt-2 text-[11px] text-slate-400">{s.sub}</p>
+                <p className="mt-2 text-[11px] text-slate-500">{s.sub}</p>
               </CardContent>
             </Card>
           </motion.div>
@@ -262,7 +262,7 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                 <div className="flex flex-col items-center justify-center py-8 text-center">
                   <TrendingUp className="h-8 w-8 text-slate-200 mb-2" />
                   <p className="text-xs font-medium text-slate-500">No grades recorded yet</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Enter grades in the Grade Calculator to see your snapshot here.</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Enter grades in the Grade Calculator to see your snapshot here.</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -277,9 +277,9 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                         <div className="flex-1 relative h-5 rounded-full bg-slate-100 overflow-hidden">
                           <div
                             className="absolute inset-y-0 left-0 rounded-full transition-all duration-500"
-                            style={{ width: `${pct}%`, backgroundColor: barColor + 'cc' }}
+                            style={{ width: `${pct}%`, backgroundColor: barColor }}
                           />
-                          <span className="absolute inset-0 flex items-center pl-2.5 text-[10px] font-bold text-white mix-blend-overlay">
+                          <span className="absolute inset-0 flex items-center pl-2.5 text-[10px] font-bold text-white">
                             {pct.toFixed(1)}%
                           </span>
                         </div>
@@ -290,8 +290,8 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                     )
                   })}
                   <div className="mt-2 flex items-center gap-4 pt-2 border-t border-slate-50">
-                    {[{ label: 'A', color: '#10b981' }, { label: 'B', color: '#3b82f6' }, { label: 'C', color: '#f59e0b' }, { label: 'D/F', color: '#ef4444' }].map((g) => (
-                      <span key={g.label} className="flex items-center gap-1 text-[10px] text-slate-400">
+                    {[{ label: 'A', color: '#047857' }, { label: 'B', color: '#2563eb' }, { label: 'C', color: '#b45309' }, { label: 'D/F', color: '#be123c' }].map((g) => (
+                      <span key={g.label} className="flex items-center gap-1 text-[10px] text-slate-500">
                         <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: g.color }} />
                         {g.label}
                       </span>
@@ -317,7 +317,7 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[12px] font-medium text-slate-700 leading-snug">{a.text}</p>
-                    <p className="mt-0.5 text-[10px] text-slate-400">{a.time}</p>
+                    <p className="mt-0.5 text-[10px] text-slate-500">{a.time}</p>
                   </div>
                 </div>
               ))}
@@ -344,7 +344,7 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
             <CardContent className="px-4 pb-4 space-y-3">
               {topCourses.map((course, i) => (
                 <div key={course.id} className="flex items-center gap-3">
-                  <span className="text-[11px] font-bold text-slate-400 w-4 flex-shrink-0">{i + 1}.</span>
+                  <span className="text-[11px] font-bold text-slate-500 w-4 flex-shrink-0">{i + 1}.</span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-[12px] font-semibold text-slate-700 truncate">{course.code}</span>
@@ -356,7 +356,7 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                 </div>
               ))}
               {topCourses.length === 0 && (
-                <p className="py-4 text-center text-xs text-slate-400">Add grades to see your strongest courses.</p>
+                <p className="py-4 text-center text-xs text-slate-500">Add grades to see your strongest courses.</p>
               )}
             </CardContent>
           </Card>
@@ -381,10 +381,10 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                     <div className="mt-0.5 h-4 w-4 flex-shrink-0 rounded-full border-2 border-slate-200 hover:border-emerald-400 cursor-pointer transition-colors" />
                     <div className="flex-1 min-w-0">
                       <p className="text-[12px] font-medium text-slate-700 truncate">{task.title}</p>
-                      <p className="text-[10px] text-slate-400">{task.courseCode}</p>
+                      <p className="text-[10px] text-slate-500">{task.courseCode}</p>
                     </div>
                     <span className={cn('text-[10px] font-semibold flex-shrink-0',
-                      status === 'overdue' ? 'text-rose-500' : status === 'urgent' ? 'text-amber-500' : 'text-slate-400')}>
+                      status === 'overdue' ? 'text-rose-500' : status === 'urgent' ? 'text-amber-500' : 'text-slate-500')}>
                       {task.dueDate ? formatRelativeDate(task.dueDate) : '—'}
                     </span>
                   </div>
@@ -421,13 +421,13 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
               {/* Week strip */}
               <div className="grid grid-cols-7 gap-1 mb-4">
                 {calDays.map((cd, i) => (
-                  <div key={i} className="text-center text-[10px] font-semibold text-slate-400">{format(cd.d, 'EEEEE')}</div>
+                  <div key={i} className="text-center text-[10px] font-semibold text-slate-500">{format(cd.d, 'EEEEE')}</div>
                 ))}
                 {calDays.map((cd, i) => (
                   <div key={i}
                     className={cn(
                       'relative flex flex-col items-center justify-center h-8 rounded-lg text-[11px] font-medium',
-                      cd.isToday ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-50',
+                      cd.isToday ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:bg-slate-50',
                     )}>
                     {format(cd.d, 'd')}
                     {cd.hasTasks && !cd.isToday && (
@@ -441,7 +441,7 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                 <div key={task.id} className="mb-2 flex items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
                   <div className="h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: task.courseColor }} />
                   <p className="text-[11px] font-medium text-slate-700 flex-1 truncate">{task.title}</p>
-                  <p className="text-[10px] text-slate-400 flex-shrink-0">
+                  <p className="text-[10px] text-slate-500 flex-shrink-0">
                     {task.dueDate ? format(new Date(task.dueDate), 'MMM d') : '—'}
                   </p>
                 </div>
@@ -468,9 +468,9 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                     <BookOpen className="h-6 w-6 text-emerald-500" />
                   </div>
                   <p className="text-sm font-semibold text-slate-700">No courses yet</p>
-                  <p className="mt-1 text-xs text-slate-400">Add your courses and upload your syllabus to get started.</p>
+                  <p className="mt-1 text-xs text-slate-500">Add your courses and upload your syllabus to get started.</p>
                   <Link href="/courses">
-                    <Button size="sm" className="mt-4 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700 text-xs h-8">
+                    <Button size="sm" className="mt-4 gap-1.5 bg-emerald-700 text-white hover:bg-emerald-700 text-xs h-8">
                       <PlusCircle className="h-3.5 w-3.5" /> Add Your First Course
                     </Button>
                   </Link>
@@ -483,14 +483,14 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                         style={{ borderLeftColor: course.color, borderLeftWidth: 3 }}>
                         <div className="flex items-start justify-between mb-1.5">
                           <div>
-                            <p className="text-[11px] font-bold" style={{ color: course.color }}>{course.code}</p>
+                            <p className="text-[11px] font-bold" style={{ color: courseTextColor(course.color) }}>{course.code}</p>
                             <p className="text-[12px] font-semibold text-slate-800 leading-tight mt-0.5">{course.name}</p>
                           </div>
                           {course.currentGrade !== undefined && (
                             <span className={cn('text-sm font-bold', getGradeColor(course.currentGrade))}>{course.currentGrade}%</span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-400 mb-2">{course.instructor}</p>
+                        <p className="text-[11px] text-slate-500 mb-2">{course.instructor}</p>
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {course.syllabusUploaded
                             ? <Badge variant="success" className="text-[9px] py-0">Syllabus ✓</Badge>

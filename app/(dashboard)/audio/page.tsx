@@ -470,7 +470,7 @@ export default function AudioStudyPage() {
 
       {/* Hosts banner */}
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-        className="mb-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 p-4 text-white flex items-center gap-4">
+        className="mb-6 rounded-2xl bg-gradient-to-r from-emerald-700 to-emerald-600 p-4 text-white flex items-center gap-4">
         <div className="flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-base font-bold">A</div>
           <div>
@@ -510,11 +510,11 @@ export default function AudioStudyPage() {
                   <p className="truncate text-base font-bold text-slate-900">{activeItem.title}</p>
                   <div className="mt-0.5 flex items-center gap-2">
                     {isEmpty
-                      ? <span className="text-xs text-slate-400">Generate an episode to get started</span>
+                      ? <span className="text-xs text-slate-500">Generate an episode to get started</span>
                       : activeItem.status === 'ready'
                         ? <>
                             <Badge variant="success" className="text-[10px]">Ready</Badge>
-                            <span className="text-xs text-slate-400">{fmt(activeItem.duration)} · {totalSegs} exchanges</span>
+                            <span className="text-xs text-slate-500">{fmt(activeItem.duration)} · {totalSegs} exchanges</span>
                           </>
                         : <Badge variant="error" className="text-[10px]">Failed</Badge>
                     }
@@ -535,7 +535,7 @@ export default function AudioStudyPage() {
               {/* Current speaker indicator */}
               {playing && currentSpeaker && (
                 <div className="mb-3 flex items-center gap-2">
-                  <span className="text-xs text-slate-400">Now speaking:</span>
+                  <span className="text-xs text-slate-500">Now speaking:</span>
                   <HostBadge host={currentSpeaker} active={true} />
                 </div>
               )}
@@ -561,7 +561,7 @@ export default function AudioStudyPage() {
 
               {/* Progress */}
               <div className="mb-5">
-                <div className="mb-1 flex justify-between text-[10px] text-slate-400">
+                <div className="mb-1 flex justify-between text-[10px] text-slate-500">
                   <span>Exchange {Math.min(segIndex + 1, totalSegs)} of {totalSegs || '--'}</span>
                   <span>{fmt(activeItem.duration)}</span>
                 </div>
@@ -578,7 +578,7 @@ export default function AudioStudyPage() {
                 <button
                   onClick={skipBack}
                   disabled={isEmpty || activeItem.status !== 'ready'}
-                  className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 transition-all"
+                  className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 transition-all"
                   title="Back 2 exchanges"
                 >
                   <SkipBack className="h-5 w-5" />
@@ -597,7 +597,7 @@ export default function AudioStudyPage() {
                 <button
                   onClick={skipForward}
                   disabled={isEmpty || activeItem.status !== 'ready'}
-                  className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 transition-all"
+                  className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 transition-all"
                   title="Forward 2 exchanges"
                 >
                   <SkipForward className="h-5 w-5" />
@@ -606,13 +606,13 @@ export default function AudioStudyPage() {
 
               {/* Volume */}
               <div className="mt-5 flex items-center gap-3">
-                <Volume2 className="h-4 w-4 text-slate-400 shrink-0" />
+                <Volume2 className="h-4 w-4 text-slate-500 shrink-0" />
                 <input
                   type="range" min={0} max={100} value={volume}
                   onChange={e => { setVolume(Number(e.target.value)) }}
                   className="flex-1 accent-emerald-600 cursor-pointer"
                 />
-                <span className="w-8 text-right text-xs text-slate-400">{volume}%</span>
+                <span className="w-8 text-right text-xs text-slate-500">{volume}%</span>
               </div>
             </CardContent>
           </Card>
@@ -683,13 +683,13 @@ export default function AudioStudyPage() {
                 >
                   <div className={cn(
                     'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold',
-                    item.status === 'ready' ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-400',
+                    item.status === 'ready' ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-500',
                   )}>
                     {item.status === 'generating' ? <Loader2 className="h-4 w-4 animate-spin text-amber-500" /> : 'EP'}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-semibold text-slate-700">{item.title}</p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">
+                    <p className="text-[10px] text-slate-500 mt-0.5">
                       {item.status === 'ready'
                         ? `${fmt(item.duration)} · ${item.dialogue?.length ?? 0} exchanges`
                         : item.status === 'generating' ? 'Generating...' : 'Failed'}
@@ -705,7 +705,7 @@ export default function AudioStudyPage() {
                 </button>
               ))}
               {audioItems.length === 0 && (
-                <p className="py-6 text-center text-xs text-slate-400">No episodes yet. Generate one below.</p>
+                <p className="py-6 text-center text-xs text-slate-500">No episodes yet. Generate one below.</p>
               )}
             </CardContent>
           </Card>
@@ -745,7 +745,7 @@ export default function AudioStudyPage() {
                 {tab === 'note' && (
                   <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
                     {notes.length === 0 && (
-                      <p className="rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-400">
+                      <p className="rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-500">
                         Create a note first, then come back here.
                       </p>
                     )}
@@ -793,13 +793,13 @@ export default function AudioStudyPage() {
                         <>
                           <Check className="mx-auto mb-1 h-5 w-5 text-emerald-500" />
                           <p className="text-xs font-medium text-emerald-700 truncate">{pdfFile.name}</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">{formatFileSize(pdfFile.size)} · Click to change</p>
+                          <p className="text-[10px] text-slate-500 mt-0.5">{formatFileSize(pdfFile.size)} · Click to change</p>
                         </>
                       ) : (
                         <>
-                          <Upload className="mx-auto mb-1 h-5 w-5 text-slate-400" />
+                          <Upload className="mx-auto mb-1 h-5 w-5 text-slate-500" />
                           <p className="text-xs font-medium text-slate-600">Upload PDF, DOCX, or TXT</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">Up to 10 MB</p>
+                          <p className="text-[10px] text-slate-500 mt-0.5">Up to 10 MB</p>
                         </>
                       )}
                     </button>
@@ -823,7 +823,7 @@ export default function AudioStudyPage() {
                               className={cn(
                                 'rounded-lg border px-2 py-1.5 text-[10px] font-semibold transition-colors',
                                 episodeCount === option
-                                  ? 'border-emerald-500 bg-emerald-600 text-white'
+                                  ? 'border-emerald-500 bg-emerald-700 text-white'
                                   : 'border-emerald-200 bg-white text-emerald-700 hover:border-emerald-400',
                               )}
                             >
@@ -844,7 +844,7 @@ export default function AudioStudyPage() {
                       placeholder="Paste your notes, textbook excerpts, or any text here..."
                       className="w-full h-28 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700 placeholder:text-slate-400 resize-none focus:border-emerald-300 focus:outline-none focus:bg-white transition-all"
                     />
-                    <p className="mt-1 text-right text-[10px] text-slate-400">{pasteText.length} chars</p>
+                    <p className="mt-1 text-right text-[10px] text-slate-500">{pasteText.length} chars</p>
                   </div>
                 )}
               </div>
@@ -878,7 +878,7 @@ export default function AudioStudyPage() {
                       style={{ width: `${genProgress}%` }}
                     />
                   </div>
-                  <p className="text-center text-[10px] text-slate-400">Usually takes 20–35 seconds per episode</p>
+                  <p className="text-center text-[10px] text-slate-500">Usually takes 20–35 seconds per episode</p>
                 </div>
               ) : (
                 <Button
@@ -892,7 +892,7 @@ export default function AudioStudyPage() {
               )}
 
               {!generating && (
-                <p className="mt-2 text-center text-[10px] text-slate-400">
+                <p className="mt-2 text-center text-[10px] text-slate-500">
                   AI-powered · Free · ~30 sec to generate
                 </p>
               )}

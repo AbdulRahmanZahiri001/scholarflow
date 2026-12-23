@@ -302,7 +302,7 @@ export default function CalendarPage() {
                   {/* Day headers */}
                   <div className="mb-2 grid grid-cols-7 gap-1">
                     {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-                      <div key={d} className="py-1 text-center text-[11px] font-semibold text-slate-400">
+                      <div key={d} className="py-1 text-center text-[11px] font-semibold text-slate-500">
                         {d}
                       </div>
                     ))}
@@ -323,7 +323,7 @@ export default function CalendarPage() {
                           className={cn(
                             'relative flex min-h-[56px] flex-col rounded-lg p-1 text-left transition-all',
                             !isCurrentMonth && 'opacity-30',
-                            isSelected ? 'bg-emerald-600 text-white' : today ? 'bg-emerald-50 border border-emerald-200' : 'hover:bg-slate-50',
+                            isSelected ? 'bg-emerald-700 text-white' : today ? 'bg-emerald-50 border border-emerald-200' : 'hover:bg-slate-50',
                           )}
                         >
                           <span className={cn(
@@ -348,7 +348,7 @@ export default function CalendarPage() {
                               )
                             })}
                             {dayEvents.length > 2 && (
-                              <span className={cn('text-[9px]', isSelected ? 'text-white/70' : 'text-slate-400')}>
+                              <span className={cn('text-[9px]', isSelected ? 'text-white/70' : 'text-slate-500')}>
                                 +{dayEvents.length - 2} more
                               </span>
                             )}
@@ -381,7 +381,7 @@ export default function CalendarPage() {
                         >
                           <p className={cn(
                             'text-[10px] font-semibold uppercase tracking-wide',
-                            today ? 'text-emerald-500' : 'text-slate-400'
+                            today ? 'text-emerald-700' : 'text-slate-500'
                           )}>
                             {format(day, 'EEE')}
                           </p>
@@ -395,7 +395,7 @@ export default function CalendarPage() {
                         </button>
                         <div className="flex flex-col gap-1">
                           {dayEvents.length === 0 && (
-                            <p className="text-[9px] text-slate-300 text-center mt-2">—</p>
+                            <p className="text-[9px] text-slate-500 text-center mt-2">—</p>
                           )}
                           {dayEvents.map((event) => {
                             const config = eventTypeConfig[event.type]
@@ -448,7 +448,7 @@ export default function CalendarPage() {
               {selectedEvents.length === 0 ? (
                 <div className="py-6 text-center">
                   <CalendarDays className="mx-auto mb-2 h-8 w-8 text-slate-200" />
-                  <p className="text-xs text-slate-400">No events on this day</p>
+                  <p className="text-xs text-slate-500">No events on this day</p>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -493,7 +493,7 @@ export default function CalendarPage() {
                       <div className={cn('mt-0.5 h-2 w-2 shrink-0 rounded-full', config.dot)} />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-medium text-slate-700 truncate">{event.title}</p>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-[10px] text-slate-500">
                           {format(new Date(event.startDate), 'MMM d')}
                           {event.courseCode && ` · ${event.courseCode}`}
                         </p>
@@ -501,7 +501,7 @@ export default function CalendarPage() {
                     </div>
                   )
                 })}
-                {upcomingEvents.length === 0 && <p className="py-4 text-center text-xs text-slate-400">No upcoming events.</p>}
+                {upcomingEvents.length === 0 && <p className="py-4 text-center text-xs text-slate-500">No upcoming events.</p>}
               </div>
             </CardContent>
           </Card>
@@ -518,7 +518,7 @@ export default function CalendarPage() {
               <div className="space-y-1.5"><Label>Course</Label><Select value={eventForm.courseId || 'none'} onValueChange={(courseId) => setEventForm((form) => ({ ...form, courseId: courseId === 'none' ? '' : courseId }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="none">No course</SelectItem>{courses.filter((course) => course.status === 'active').map((course) => <SelectItem key={course.id} value={course.id}>{course.code}</SelectItem>)}</SelectContent></Select></div>
             </div>
             <div className="grid grid-cols-2 gap-3"><div className="space-y-1.5"><Label>Date *</Label><Input type="date" value={eventForm.date} onChange={(event) => setEventForm((form) => ({ ...form, date: event.target.value }))} /></div><div className="space-y-1.5"><Label>Time</Label><Input type="time" value={eventForm.time} onChange={(event) => setEventForm((form) => ({ ...form, time: event.target.value }))} disabled={eventForm.allDay} /></div></div>
-            <div className="flex items-center justify-between rounded-xl border border-slate-100 p-3"><div><p className="text-sm font-medium text-slate-700">All-day event</p><p className="text-xs text-slate-400">Hide the event time</p></div><Switch checked={eventForm.allDay} onCheckedChange={(allDay) => setEventForm((form) => ({ ...form, allDay }))} /></div>
+            <div className="flex items-center justify-between rounded-xl border border-slate-100 p-3"><div><p className="text-sm font-medium text-slate-700">All-day event</p><p className="text-xs text-slate-500">Hide the event time</p></div><Switch checked={eventForm.allDay} onCheckedChange={(allDay) => setEventForm((form) => ({ ...form, allDay }))} /></div>
             <div className="space-y-1.5"><Label>Location</Label><Input value={eventForm.location} onChange={(event) => setEventForm((form) => ({ ...form, location: event.target.value }))} placeholder="Room or meeting link" /></div>
             <div className="space-y-1.5"><Label>Description</Label><Textarea value={eventForm.description} onChange={(event) => setEventForm((form) => ({ ...form, description: event.target.value }))} placeholder="Optional details" /></div>
             <div className="flex gap-2 pt-1"><Button variant="outline" size="sm" className="flex-1" onClick={() => setShowAddEvent(false)}>Cancel</Button><Button variant="gradient" size="sm" className="flex-1" onClick={createEvent} disabled={!eventForm.title.trim() || !eventForm.date}>Add Event</Button></div>

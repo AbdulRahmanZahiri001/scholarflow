@@ -268,7 +268,7 @@ function TasksManager({
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <p className="text-sm font-semibold text-slate-900">Semester Progress</p>
-                <p className="text-xs text-slate-400">{completed} of {total} tasks completed</p>
+                <p className="text-xs text-slate-500">{completed} of {total} tasks completed</p>
               </div>
               <span className="text-xl font-extrabold text-emerald-600">{progress}%</span>
             </div>
@@ -282,7 +282,7 @@ function TasksManager({
               ].map((s) => (
                 <div key={s.label} className="text-center">
                   <p className={`text-xl font-extrabold ${s.color}`}>{s.value}</p>
-                  <p className="text-[11px] text-slate-400">{s.label}</p>
+                  <p className="text-[11px] text-slate-500">{s.label}</p>
                 </div>
               ))}
             </div>
@@ -293,7 +293,7 @@ function TasksManager({
       {/* Filters + Search */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
           <Input placeholder="Search tasks..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-9 rounded-xl pl-8 text-sm" />
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -310,7 +310,7 @@ function TasksManager({
               className={cn(
                 'rounded-xl px-3 py-1.5 text-xs font-medium transition-all border',
                 filter === f.id
-                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  ? 'bg-emerald-700 text-white border-emerald-600'
                   : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300 hover:text-emerald-600'
               )}
             >
@@ -324,9 +324,9 @@ function TasksManager({
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="space-y-2.5">
         {filtered.length === 0 ? (
           <div className="rounded-2xl border border-slate-100 bg-white py-16 text-center">
-            <ListTodo className="mx-auto mb-3 h-10 w-10 text-slate-300" />
+            <ListTodo className="mx-auto mb-3 h-10 w-10 text-slate-400" />
             <p className="text-sm font-medium text-slate-600">No tasks found</p>
-            <p className="text-xs text-slate-400">Try adjusting your search or filter</p>
+            <p className="text-xs text-slate-500">Try adjusting your search or filter</p>
             <Button variant="gradient" size="sm" className="mt-4 gap-1.5" onClick={openAdd}>
               <Plus className="h-3.5 w-3.5" />Add Task
             </Button>
@@ -463,7 +463,7 @@ function TaskRow({ task, onToggle, onEdit, onDelete }: {
       {/* Info */}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 mb-0.5">
-          <p className={cn('text-sm font-medium', isCompleted ? 'line-through text-slate-400' : 'text-slate-800')}>
+          <p className={cn('text-sm font-medium', isCompleted ? 'line-through text-slate-500' : 'text-slate-800')}>
             {task.title}
           </p>
           <Badge variant={task.type === 'exam' ? 'error' : task.type === 'quiz' ? 'warning' : 'violet'} className="text-[9px] py-0 px-1.5">
@@ -471,9 +471,9 @@ function TaskRow({ task, onToggle, onEdit, onDelete }: {
           </Badge>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs text-slate-400">{task.courseCode}</span>
+          <span className="text-xs text-slate-500">{task.courseCode}</span>
           {task.estimatedHours && (
-            <span className="flex items-center gap-1 text-xs text-slate-400">
+            <span className="flex items-center gap-1 text-xs text-slate-500">
               <Clock className="h-3 w-3" />~{task.estimatedHours}h
             </span>
           )}
@@ -498,10 +498,10 @@ function TaskRow({ task, onToggle, onEdit, onDelete }: {
 
       {/* Edit / Delete — visible on hover */}
       <div className="shrink-0 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-        <button onClick={() => onEdit(task)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors">
+        <button onClick={() => onEdit(task)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors">
           <Pencil className="h-3.5 w-3.5" />
         </button>
-        <button onClick={() => onDelete(task.id)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-500 transition-colors">
+        <button onClick={() => onDelete(task.id)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-500 transition-colors">
           <Trash2 className="h-3.5 w-3.5" />
         </button>
       </div>

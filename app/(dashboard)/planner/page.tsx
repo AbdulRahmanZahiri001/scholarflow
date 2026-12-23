@@ -177,14 +177,14 @@ function PlannerWizard() {
   const TOTAL_STEPS = 6
 
   return (
-    <div className="min-h-[calc(100dvh-4rem)] flex items-start justify-center bg-gradient-to-br from-slate-50 via-emerald-50/30 to-green-50/30 p-6">
+    <div className="min-h-[calc(100dvh-4rem)] flex items-start justify-center bg-gradient-to-br from-slate-50 via-emerald-50/30 to-green-50/30 dark:bg-none p-6">
       <div className="w-full max-w-3xl">
 
         {/* Progress bar */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-slate-500">Step {step} of {TOTAL_STEPS}</span>
-            <span className="text-xs text-slate-400">{STEP_LABELS[step - 1]}</span>
+            <span className="text-xs text-slate-500">{STEP_LABELS[step - 1]}</span>
           </div>
           <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
             <div className="h-full bg-gradient-to-r from-emerald-500 to-green-500 rounded-full transition-all duration-500"
@@ -195,7 +195,7 @@ function PlannerWizard() {
             {STEP_LABELS.map((label, i) => (
               <div key={label} className="flex-1 flex flex-col items-center gap-1">
                 <div className={cn('h-1 w-full rounded-full transition-all', i + 1 <= step ? 'bg-emerald-500' : 'bg-slate-200')} />
-                <span className="hidden sm:block text-[9px] text-slate-400 truncate w-full text-center">{label}</span>
+                <span className="hidden sm:block text-[9px] text-slate-500 truncate w-full text-center">{label}</span>
               </div>
             ))}
           </div>
@@ -241,7 +241,7 @@ function PlannerWizard() {
                           )}
                         </div>
                         <p className="text-[11px] text-slate-500">{u.city} · {u.studentCount}</p>
-                        {u.tagline && <p className="mt-1 text-xs text-slate-400 leading-relaxed">{u.tagline}</p>}
+                        {u.tagline && <p className="mt-1 text-xs text-slate-500 leading-relaxed">{u.tagline}</p>}
                         <p className="mt-1 text-[10px] font-medium text-emerald-700">Catalog {u.catalogYear} · verified {u.lastVerified}</p>
                       </div>
                       {selectedUniversity === u.id && <CheckCircle2 className="h-5 w-5 text-emerald-600 flex-shrink-0" />}
@@ -283,7 +283,7 @@ function PlannerWizard() {
                       <span className="text-2xl">{f.emoji}</span>
                       <div>
                         <p className={cn('text-sm font-bold', selectedFaculty === f.id ? 'text-emerald-800' : 'text-slate-800')}>{f.shortName}</p>
-                        <p className="text-[10px] text-slate-400">{f.programs.length} programs</p>
+                        <p className="text-[10px] text-slate-500">{f.programs.length} programs</p>
                       </div>
                       {selectedFaculty === f.id && <CheckCircle2 className="ml-auto h-5 w-5 text-emerald-600" />}
                     </div>
@@ -396,8 +396,8 @@ function PlannerWizard() {
                         <div className="flex items-center gap-2 flex-wrap mb-1">
                           <span className={cn('text-sm font-bold', selectedProgram === prog.id ? 'text-emerald-800' : 'text-slate-800')}>{prog.name}</span>
                           <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">{prog.degreeType}</span>
-                          {prog.totalCreditHoursRequired !== null && <span className="text-[10px] text-slate-400">{prog.totalCreditHoursRequired} cr</span>}
-                          {prog.typicalYears !== null && <span className="text-[10px] text-slate-400">· {prog.typicalYears} yrs</span>}
+                          {prog.totalCreditHoursRequired !== null && <span className="text-[10px] text-slate-500">{prog.totalCreditHoursRequired} cr</span>}
+                          {prog.typicalYears !== null && <span className="text-[10px] text-slate-500">· {prog.typicalYears} yrs</span>}
                           <span className={cn(
                             'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
                             prog.planningMode === 'verified'
@@ -540,8 +540,8 @@ function PlannerWizard() {
                             if (planCodes.length === 0 && extras.length === 0 && !termInputs.get(termId)) {
                               return (
                                 <div key={termId} className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-3">
-                                  <p className="text-[11px] font-semibold text-slate-400 mb-2">{slot.term} {slot.year}</p>
-                                  <p className="text-[10px] text-slate-300 italic mb-2">No catalog requirement auto-placed</p>
+                                  <p className="text-[11px] font-semibold text-slate-500 mb-2">{slot.term} {slot.year}</p>
+                                  <p className="text-[10px] text-slate-500 italic mb-2">No catalog requirement auto-placed</p>
                                   <div className="flex gap-1.5">
                                     <Input value={termInputs.get(termId) ?? ''}
                                       onChange={(e) => setTermInputs((p) => new Map(p).set(termId, e.target.value))}
@@ -571,7 +571,7 @@ function PlannerWizard() {
                                         </div>
                                         <span className={cn('rounded border px-1.5 py-0.5 text-[10px] font-bold flex-shrink-0', dc(course?.department ?? code.split(' ')[0]))}>{code}</span>
                                         <span className="text-[11px] text-slate-600 flex-1 truncate">{course?.title ?? code}</span>
-                                        <span className="text-[10px] text-slate-400 flex-shrink-0">{course ? `${course.creditHours}cr` : 'credits unverified'}</span>
+                                        <span className="text-[10px] text-slate-500 flex-shrink-0">{course ? `${course.creditHours}cr` : 'credits unverified'}</span>
                                       </button>
                                     )
                                   })}
@@ -650,13 +650,13 @@ function PlannerWizard() {
                   <Sparkles className="h-4 w-4" /> {program?.planningMode === 'verified' ? 'Build Catalog Plan' : 'Create Manual Workspace'}
                 </Button>
               </div>
-              <p className="mt-3 text-center text-[11px] text-slate-400">Skip this step if you haven&apos;t taken anything yet — you can mark courses complete later.</p>
+              <p className="mt-3 text-center text-[11px] text-slate-500">Skip this step if you haven&apos;t taken anything yet — you can mark courses complete later.</p>
             </motion.div>
           )}
 
         </AnimatePresence>
 
-        <p className="mt-8 text-center text-[11px] text-slate-400">
+        <p className="mt-8 text-center text-[11px] text-slate-500">
           <Info className="inline h-3 w-3 mr-1" />
           Catalog provenance is shown for every program. Always verify the final schedule with a Memorial academic advisor.
         </p>
@@ -869,10 +869,10 @@ function PlannerMain({
             {scenarios.map((s) => (
               <button key={s.id} onClick={() => switchScenario(s.id)}
                 className={cn('rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all',
-                  s.id === activeScenarioId ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                  s.id === activeScenarioId ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:bg-slate-100'
                 )}>{s.name}</button>
             ))}
-            <button onClick={() => setAddingScenario(true)} className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-emerald-600">
+            <button onClick={() => setAddingScenario(true)} className="flex h-6 w-6 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-emerald-600">
               <Plus className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -882,7 +882,7 @@ function PlannerMain({
                 if (window.confirm(`Delete the "${activeScenario.name}" scenario?`)) deleteScenario(activeScenarioId)
               }}
               title="Delete current scenario"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 transition-colors hover:border-rose-200 hover:text-rose-500"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-rose-200 hover:text-rose-500"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -929,7 +929,7 @@ function PlannerMain({
             <CardContent className="p-3">
               <p className="text-[10px] text-slate-500 mb-0.5">{s.label}</p>
               <p className={`text-lg font-extrabold ${s.color}`}>{s.value}</p>
-              <p className="text-[10px] text-slate-400">{s.sub}</p>
+              <p className="text-[10px] text-slate-500">{s.sub}</p>
             </CardContent>
           </Card>
         ))}
@@ -947,7 +947,7 @@ function PlannerMain({
                 width: `${Math.min(100 - Math.round((totalCreditsEarned / graduationTarget) * 100), Math.round((totalCreditsPlanned / graduationTarget) * 100))}%`,
               }} />
           </div>
-          <div className="mt-1 flex items-center gap-4 text-[10px] text-slate-400">
+          <div className="mt-1 flex items-center gap-4 text-[10px] text-slate-500">
             <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Completed</span>
             <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />Planned</span>
             <span className="ml-auto">{Math.max(0, graduationTarget - totalCreds)} cr not yet placed</span>
@@ -968,7 +968,7 @@ function PlannerMain({
 
         {/* ── BOARD ──────────────────────────────────────────────────── */}
         <TabsContent value="board">
-          <p className="mb-3 text-xs text-slate-400">Drag courses from <strong>Catalog</strong> or between terms. Drop to the <strong>Completed</strong> zone to record a grade.</p>
+          <p className="mb-3 text-xs text-slate-500">Drag courses from <strong>Catalog</strong> or between terms. Drop to the <strong>Completed</strong> zone to record a grade.</p>
 
           {/* Completed pool */}
           <div className="mb-5 min-h-[56px] rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/50 p-3"
@@ -1006,13 +1006,13 @@ function PlannerMain({
                     >
                       <div className="mb-2 flex items-center justify-between">
                         <span className="text-[11px] font-semibold text-slate-700">{slot.term} {slot.year}</span>
-                        <span className={cn('text-[10px] font-bold', heavy ? 'text-rose-600' : 'text-slate-400')}>{load} cr{heavy && ' ⚠'}</span>
+                        <span className={cn('text-[10px] font-bold', heavy ? 'text-rose-600' : 'text-slate-500')}>{load} cr{heavy && ' ⚠'}</span>
                       </div>
                       <div className="flex flex-wrap gap-1">
                         {slot.courses.map((code) => (
                           <CourseChip key={code} code={code} draggable hasWarning={warningCodes.has(code)} onRemove={() => removeCourse(code, slot.id)} />
                         ))}
-                        {slot.courses.length === 0 && <p className="text-[11px] text-slate-300 italic">Drop courses here</p>}
+                        {slot.courses.length === 0 && <p className="text-[11px] text-slate-500 italic">Drop courses here</p>}
                       </div>
                       {/* Inline add course */}
                       {inlineAddTerm === slot.id ? (
@@ -1028,11 +1028,11 @@ function PlannerMain({
                             placeholder="Course code…" className="h-6 text-[11px] flex-1" />
                           <button type="submit" className="rounded-md bg-emerald-500 px-2 text-[10px] text-white hover:bg-emerald-600">Add</button>
                           <button type="button" onClick={() => { setInlineAddTerm(null); setInlineAddInput('') }}
-                            className="text-slate-300 hover:text-slate-500"><X className="h-3.5 w-3.5" /></button>
+                            className="text-slate-400 hover:text-slate-500"><X className="h-3.5 w-3.5" /></button>
                         </form>
                       ) : (
                         <button onClick={() => { setInlineAddTerm(slot.id); setInlineAddInput('') }}
-                          className="mt-1.5 text-[10px] text-slate-300 hover:text-emerald-500 flex items-center gap-0.5 transition-colors">
+                          className="mt-1.5 text-[10px] text-slate-400 hover:text-emerald-500 flex items-center gap-0.5 transition-colors">
                           <Plus className="h-3 w-3" /> add course
                         </button>
                       )}
@@ -1086,11 +1086,11 @@ function PlannerMain({
                         : sat.isPlanned ? <Clock className="h-4 w-4 text-violet-500 flex-shrink-0" />
                         : isManual ? <Info className="h-4 w-4 text-amber-500 flex-shrink-0" />
                         : sat.creditsSatisfied > 0 ? <Clock className="h-4 w-4 text-amber-500 flex-shrink-0" />
-                        : <Circle className="h-4 w-4 text-slate-300 flex-shrink-0" />}
+                        : <Circle className="h-4 w-4 text-slate-400 flex-shrink-0" />}
                       <span className={cn('text-sm font-semibold flex-1', sat.isComplete ? 'text-emerald-800' : 'text-slate-800')}>{sat.req.label}</span>
                       {isManual
                         ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Manual check</span>
-                        : <span className="text-xs text-slate-400">{sat.creditsSatisfied}/{sat.creditsRequired > 0 ? sat.creditsRequired : '?'} cr</span>}
+                        : <span className="text-xs text-slate-500">{sat.creditsSatisfied}/{sat.creditsRequired > 0 ? sat.creditsRequired : '?'} cr</span>}
                     </div>
                     {sat.creditsRequired > 0 && !isManual && (
                       <Progress value={pct} className="h-1.5 mb-2"
@@ -1105,7 +1105,7 @@ function PlannerMain({
                     {sat.req.ruleType === 'SPECIFIC_COURSES' && sat.req.courses && (
                       <div className="mt-1.5 flex flex-wrap gap-1">
                         {sat.req.courses.filter((c) => !sat.satisfiedBy.includes(c)).map((c) => (
-                          <span key={c} className="rounded border border-dashed border-slate-300 px-1.5 py-0.5 text-[10px] text-slate-400">{c}</span>
+                          <span key={c} className="rounded border border-dashed border-slate-300 px-1.5 py-0.5 text-[10px] text-slate-500">{c}</span>
                         ))}
                       </div>
                     )}
@@ -1115,7 +1115,7 @@ function PlannerMain({
               )
             })}
           </div>
-          <p className="mt-3 text-[11px] text-slate-400 flex items-center gap-1.5">
+          <p className="mt-3 text-[11px] text-slate-500 flex items-center gap-1.5">
             <Info className="h-3.5 w-3.5" /> <span>The engine avoids double-counting where the mapped rule disallows it. Manual policy requirements still require an official degree audit.</span>
           </p>
         </TabsContent>
@@ -1140,7 +1140,7 @@ function PlannerMain({
           </div>
           <div className="mb-4 flex flex-wrap gap-2">
             <div className="relative flex-1 min-w-[180px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
               <Input value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)}
                 placeholder="Search by code, title, description..." className="pl-9 h-9 text-sm" />
             </div>
@@ -1148,7 +1148,7 @@ function PlannerMain({
               {(['ALL', ...depts]).map((d) => (
                 <button key={d} onClick={() => setCatalogDept(d)}
                   className={cn('rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-all',
-                    catalogDept === d ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200'
+                    catalogDept === d ? 'bg-emerald-700 text-white border-emerald-600' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200'
                   )}>{d}</button>
               ))}
             </div>
@@ -1164,7 +1164,7 @@ function PlannerMain({
             </div>
           </div>
 
-          <p className="mb-3 text-xs text-slate-400">{filteredCourses.length} course{filteredCourses.length !== 1 ? 's' : ''}</p>
+          <p className="mb-3 text-xs text-slate-500">{filteredCourses.length} course{filteredCourses.length !== 1 ? 's' : ''}</p>
 
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {filteredCourses.map((course) => {
@@ -1183,13 +1183,13 @@ function PlannerMain({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap mb-1">
                         <span className={cn('rounded border px-1.5 py-0.5 text-[10px] font-bold', dc(course.department))}>{course.code}</span>
-                        <span className="text-[10px] text-slate-400">{course.creditHours} cr</span>
+                        <span className="text-[10px] text-slate-500">{course.creditHours} cr</span>
                         {isDone && <Badge variant="success" className="text-[9px] py-0">Done</Badge>}
                         {inPlan && !isDone && <Badge variant="info" className="text-[9px] py-0">In Plan</Badge>}
                       </div>
                       <p className="text-xs font-semibold text-slate-800 leading-tight">{course.title}</p>
                     </div>
-                    <ChevronRight className={cn('h-4 w-4 flex-shrink-0 text-slate-300 transition-transform mt-0.5', isExpanded && 'rotate-90 text-emerald-500')} />
+                    <ChevronRight className={cn('h-4 w-4 flex-shrink-0 text-slate-400 transition-transform mt-0.5', isExpanded && 'rotate-90 text-emerald-500')} />
                   </div>
 
                   {isExpanded && (
@@ -1197,14 +1197,14 @@ function PlannerMain({
                       <p className="text-[11px] leading-relaxed text-slate-600">{course.description}</p>
 
                       <div>
-                        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Prerequisites</p>
+                        <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-0.5">Prerequisites</p>
                         <p className="text-[11px] text-slate-600">{describePrereqs(course.prerequisites)}</p>
                         {course.prerequisiteNote && <p className="mt-1 text-[10px] leading-relaxed text-slate-500">{course.prerequisiteNote}</p>}
                       </div>
 
                       {(course.corequisites?.length || course.corequisiteChoices?.length) && (
                         <div>
-                          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Corequisites</p>
+                          <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-0.5">Corequisites</p>
                           {course.corequisites?.length ? <p className="text-[11px] text-slate-600">{course.corequisites.join(', ')}</p> : null}
                           {course.corequisiteChoices?.length ? (
                             <p className="text-[11px] text-slate-600">{course.corequisiteChoices.map((group) => group.join(' + ')).join(' or ')}</p>
@@ -1214,7 +1214,7 @@ function PlannerMain({
 
                       <div className="flex gap-4">
                         <div>
-                          <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5">Availability</p>
+                          <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-0.5">Availability</p>
                           {course.typicalAvailability?.length ? (
                             <div className="flex gap-1">
                               {course.typicalAvailability.map((term) => <span key={term} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">{term}</span>)}
@@ -1235,7 +1235,7 @@ function PlannerMain({
                       </a>
 
                       <div>
-                        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-1">Add to term:</p>
+                        <p className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Add to term:</p>
                         <div className="flex flex-wrap gap-1">
                           {activeScenario.termSlots.slice(0, 10).map((slot) => (
                             <button key={slot.id}
@@ -1265,7 +1265,7 @@ function PlannerMain({
                   <div key={sat.req.id}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-medium text-slate-700">{sat.req.label}</span>
-                      <span className="text-xs text-slate-400">{Math.max(0, sat.creditsRequired - sat.creditsSatisfied)} cr left</span>
+                      <span className="text-xs text-slate-500">{Math.max(0, sat.creditsRequired - sat.creditsSatisfied)} cr left</span>
                     </div>
                     <Progress value={sat.creditsRequired > 0 ? Math.min(100, Math.round((sat.creditsSatisfied / sat.creditsRequired) * 100)) : 0}
                       className="h-1.5" indicatorClassName="bg-emerald-500" />
@@ -1328,7 +1328,7 @@ function PlannerMain({
                         ? `ScholarFlow checks mapped prerequisites, corequisites, credit rules, duplicate courses, exclusions, and term load. ${lastPlannedSlot ? `The current course sequence ends in ${lastPlannedSlot.term} ${lastPlannedSlot.year}, but that is not a graduation promise.` : 'No future courses are placed yet.'}`
                         : 'ScholarFlow verifies the program name and official link, but it does not fabricate a course sequence or graduation date when detailed rules are not mapped.'}
                     </p>
-                    <p className="mt-2 text-[10px] leading-relaxed text-slate-400">Future minimum-grade prerequisites remain conditional. Live section availability, reserved-seat rules, admission decisions, transfer rulings, substitutions, and advisor approvals must be confirmed with Memorial.</p>
+                    <p className="mt-2 text-[10px] leading-relaxed text-slate-500">Future minimum-grade prerequisites remain conditional. Live section availability, reserved-seat rules, admission decisions, transfer rulings, substitutions, and advisor approvals must be confirmed with Memorial.</p>
                   </div>
                 </div>
 
@@ -1339,9 +1339,9 @@ function PlannerMain({
                         ? <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
                         : sat.isPlanned ? <Clock className="h-4 w-4 text-violet-500 flex-shrink-0" />
                         : sat.req.ruleType === 'MANUAL' ? <Info className="h-4 w-4 text-amber-500 flex-shrink-0" />
-                        : <Circle className="h-4 w-4 text-slate-300 flex-shrink-0" />}
+                        : <Circle className="h-4 w-4 text-slate-400 flex-shrink-0" />}
                       <span className={cn('text-xs flex-1', sat.isComplete ? 'text-emerald-700' : sat.isPlanned ? 'text-violet-700' : 'text-slate-700')}>{sat.req.label}</span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-slate-500">
                         {sat.isComplete ? 'completed' : sat.isPlanned ? 'covered in plan' : sat.req.ruleType === 'MANUAL' ? 'manual check' : `${Math.max(0, sat.creditsRequired - sat.creditsSatisfied)} cr unplaced`}
                       </span>
                     </div>
@@ -1399,7 +1399,7 @@ function PlannerMain({
             <p className="mb-4 text-sm text-slate-500">{markingComplete} · {getCourse(markingComplete)?.title}</p>
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-medium text-slate-700 block mb-1">Final Grade (%) <span className="font-normal text-slate-400">optional</span></label>
+                <label className="text-xs font-medium text-slate-700 block mb-1">Final Grade (%) <span className="font-normal text-slate-500">optional</span></label>
                 <Input type="number" min={0} max={100} value={completeGrade}
                   onChange={(e) => setCompleteGrade(e.target.value)} className="h-9 text-sm" />
               </div>

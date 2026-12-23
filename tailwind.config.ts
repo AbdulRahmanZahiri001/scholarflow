@@ -6,13 +6,14 @@ import typography from '@tailwindcss/typography'
 
 // The pages use light tints such as bg-emerald-50 without dark variants.
 // This gives every tint a readable dark version in one place.
-const TINTS = ['emerald', 'green', 'rose', 'red', 'amber', 'orange', 'blue', 'indigo', 'violet', 'purple', 'cyan', 'teal'] as const
+const TINTS = ['emerald', 'green', 'rose', 'red', 'amber', 'orange', 'blue', 'indigo', 'violet', 'purple', 'cyan', 'teal', 'sky', 'pink', 'yellow'] as const
 const darkTints = plugin(({ addBase }) => {
   for (const name of TINTS) {
     const shade = colors[name]
     const soft = (amount: number) => `color-mix(in srgb, ${shade[500]} ${amount}%, transparent)`
     addBase({
-      [`.dark .bg-${name}-50, .dark .bg-${name}-50\\/50, .dark .bg-${name}-50\\/30`]: { backgroundColor: soft(12) },
+      [`.dark .bg-${name}-50`]: { backgroundColor: soft(12) },
+      [`.dark .bg-${name}-50\\/50, .dark .bg-${name}-50\\/30`]: { backgroundColor: soft(5) },
       [`.dark .bg-${name}-100`]: { backgroundColor: soft(20) },
       [`.dark .hover\\:bg-${name}-50:hover, .dark .hover\\:bg-${name}-100:hover`]: { backgroundColor: soft(22) },
       [`.dark .border-${name}-100, .dark .border-${name}-200`]: { borderColor: soft(35) },

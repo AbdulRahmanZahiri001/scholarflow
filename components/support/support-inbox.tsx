@@ -61,7 +61,7 @@ export function SupportInbox({ people }: { people: Array<{ id: string; name: str
                   {unread > 0 && <span className="rounded-full bg-emerald-600 px-2 text-xs font-bold text-white" aria-label={`${unread} unread`}>{unread}</span>}
                 </span>
                 <span className="block truncate text-xs text-slate-500">{latest.from_admin && 'You: '}{latest.content}</span>
-                <span className="text-[11px] text-slate-400">{formatDistanceToNow(new Date(latest.created_at), { addSuffix: true })}</span>
+                <span className="text-[11px] text-slate-500">{formatDistanceToNow(new Date(latest.created_at), { addSuffix: true })}</span>
               </button>
             </li>
           ))}

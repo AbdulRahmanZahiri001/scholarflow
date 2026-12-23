@@ -60,7 +60,7 @@ function FlipCard({ card, isFlipped, onClick }: { card: Flashcard; isFlipped: bo
           className="absolute inset-0 rounded-2xl border border-slate-200 bg-white shadow-lg flex flex-col items-center justify-center p-8 gap-3"
           style={{ backfaceVisibility: 'hidden' }}
         >
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Question</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">Question</span>
           <p className="text-lg font-semibold text-slate-800 text-center leading-relaxed">{card.front}</p>
           {card.hint && (
             <div className="flex items-center gap-1 mt-3 text-xs text-amber-600 bg-amber-50 rounded-full px-3 py-1">
@@ -68,14 +68,14 @@ function FlipCard({ card, isFlipped, onClick }: { card: Flashcard; isFlipped: bo
               {card.hint}
             </div>
           )}
-          <span className="absolute bottom-4 text-[10px] text-slate-300 font-medium">Click to reveal answer</span>
+          <span className="absolute bottom-4 text-[10px] text-slate-500 font-medium">Click to reveal answer</span>
         </div>
         {/* Back */}
         <div
-          className="absolute inset-0 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-purple-50 shadow-lg flex flex-col items-center justify-center p-8 gap-3"
+          className="absolute inset-0 rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-green-50 shadow-lg flex flex-col items-center justify-center p-8 gap-3"
           style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
         >
-          <span className="text-[10px] font-bold uppercase tracking-widest text-indigo-400 mb-1">Answer</span>
+          <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 mb-1">Answer</span>
           <p className="text-base font-medium text-slate-800 text-center leading-relaxed">{card.back}</p>
         </div>
       </motion.div>
@@ -261,7 +261,7 @@ export default function FlashcardsPage() {
       <div className="p-4 sm:p-6 lg:p-8 max-w-2xl mx-auto">
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center space-y-6">
           <div className="flex justify-center">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-green-600 shadow-lg">
               <Trophy className="h-9 w-9 text-white" />
             </div>
           </div>
@@ -279,7 +279,7 @@ export default function FlashcardsPage() {
                 <Card key={s.label} className="border-0 bg-slate-50">
                   <CardContent className="p-4 text-center">
                     <p className={cn('text-2xl font-extrabold', s.color)}>{s.value}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">{s.label}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{s.label}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -304,7 +304,7 @@ export default function FlashcardsPage() {
             <Button variant="outline" onClick={shuffleCards} className="gap-1.5">
               <Shuffle className="h-3.5 w-3.5" /> Shuffle & Retry
             </Button>
-            <Button onClick={() => { setMode('generate'); setCards([]) }} className="gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white">
+            <Button onClick={() => { setMode('generate'); setCards([]) }} className="gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white">
               <BrainCircuit className="h-3.5 w-3.5" /> New Set
             </Button>
           </div>
@@ -320,7 +320,7 @@ export default function FlashcardsPage() {
       <div className="p-4 sm:p-6 lg:p-8">
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <BrainCircuit className="h-6 w-6 text-indigo-500" />
+            <BrainCircuit className="h-6 w-6 text-emerald-500" />
             Flashcards & Quizzes
           </h1>
           <p className="mt-1 text-sm text-slate-500">Generate AI-powered flashcards from your notes, PDFs, or any text</p>
@@ -338,7 +338,7 @@ export default function FlashcardsPage() {
 
                 <TabsContent value="note" className="mt-4">
                   {notes.length === 0 ? (
-                    <p className="text-sm text-slate-400 text-center py-6">No notes yet. Add notes first or use PDF / Paste Text.</p>
+                    <p className="text-sm text-slate-500 text-center py-6">No notes yet. Add notes first or use PDF / Paste Text.</p>
                   ) : (
                     <Select value={selectedNote ?? ''} onValueChange={setSelectedNote}>
                       <SelectTrigger><SelectValue placeholder="Choose a note…" /></SelectTrigger>
@@ -355,16 +355,16 @@ export default function FlashcardsPage() {
                   <input ref={fileRef} type="file" accept=".pdf,.txt,.docx,.md" className="hidden" onChange={(e) => setPdfFile(e.target.files?.[0] ?? null)} />
                   <button
                     onClick={() => fileRef.current?.click()}
-                    className="w-full rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 hover:border-indigo-300 hover:bg-indigo-50 transition-colors p-8 text-center"
+                    className="w-full rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 hover:border-emerald-300 hover:bg-emerald-50 transition-colors p-8 text-center"
                   >
                     {pdfFile ? (
                       <div className="flex items-center justify-center gap-2">
-                        <FileText className="h-4 w-4 text-indigo-500" />
-                        <span className="text-sm font-medium text-indigo-600">{pdfFile.name}</span>
+                        <FileText className="h-4 w-4 text-emerald-500" />
+                        <span className="text-sm font-medium text-emerald-700">{pdfFile.name}</span>
                       </div>
                     ) : (
                       <>
-                        <Upload className="h-7 w-7 text-slate-300 mx-auto mb-2" />
+                        <Upload className="h-7 w-7 text-slate-400 mx-auto mb-2" />
                         <p className="text-sm text-slate-500">Click to upload PDF, DOCX, or TXT</p>
                       </>
                     )}
@@ -378,7 +378,7 @@ export default function FlashcardsPage() {
                     value={pasteText}
                     onChange={(e) => setPasteText(e.target.value)}
                   />
-                  <p className="text-xs text-slate-400 mt-1 text-right">{pasteText.length.toLocaleString()} chars</p>
+                  <p className="text-xs text-slate-500 mt-1 text-right">{pasteText.length.toLocaleString()} chars</p>
                 </TabsContent>
               </Tabs>
 
@@ -404,7 +404,7 @@ export default function FlashcardsPage() {
               )}
 
               <Button
-                className="w-full gap-2 bg-indigo-600 hover:bg-indigo-700 text-white"
+                className="w-full gap-2 bg-emerald-700 hover:bg-emerald-800 text-white"
                 onClick={generate}
                 disabled={generating}
               >
@@ -423,10 +423,10 @@ export default function FlashcardsPage() {
                     <li key={deck.id} className="flex items-center gap-2 rounded-xl border border-slate-100 p-1.5">
                       <button type="button" onClick={() => openDeck(deck)} className="min-w-0 flex-1 rounded-lg px-2 py-1.5 text-left hover:bg-slate-50">
                         <span className="block truncate text-sm font-medium text-slate-700">{deck.title}</span>
-                        <span className="text-xs text-slate-400">{deck.cards.length} cards · {deck.createdAt.toLocaleDateString()}</span>
+                        <span className="text-xs text-slate-500">{deck.cards.length} cards · {deck.createdAt.toLocaleDateString()}</span>
                       </button>
                       <Button variant="ghost" size="icon" aria-label={`Delete ${deck.title}`} onClick={() => void removeDeck(deck)}>
-                        <Trash2 className="h-4 w-4 text-slate-400" />
+                        <Trash2 className="h-4 w-4 text-slate-500" />
                       </Button>
                     </li>
                   ))}
@@ -446,7 +446,7 @@ export default function FlashcardsPage() {
                 <CardContent className="p-3 text-center">
                   <div className="text-2xl mb-1">{f.icon}</div>
                   <p className="text-xs font-semibold text-slate-700">{f.label}</p>
-                  <p className="text-[10px] text-slate-400">{f.desc}</p>
+                  <p className="text-[10px] text-slate-500">{f.desc}</p>
                 </CardContent>
               </Card>
             ))}
@@ -480,10 +480,10 @@ export default function FlashcardsPage() {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={shuffleCards} title="Shuffle">
-            <Shuffle className="h-4 w-4 text-slate-400" />
+            <Shuffle className="h-4 w-4 text-slate-500" />
           </Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={restartStudy} title="Restart">
-            <RotateCcw className="h-4 w-4 text-slate-400" />
+            <RotateCcw className="h-4 w-4 text-slate-500" />
           </Button>
           <Tabs value={mode} onValueChange={(v) => { setMode(v as Mode); restartStudy() }}>
             <TabsList className="h-8">
@@ -498,7 +498,7 @@ export default function FlashcardsPage() {
         {/* Progress */}
         <div className="flex items-center gap-3">
           <Progress value={progress} className="flex-1 h-1.5" />
-          <span className="text-xs font-semibold text-slate-400 shrink-0">{cardIndex + 1} / {cards.length}</span>
+          <span className="text-xs font-semibold text-slate-500 shrink-0">{cardIndex + 1} / {cards.length}</span>
         </div>
 
         {/* Card */}
@@ -520,7 +520,7 @@ export default function FlashcardsPage() {
                 quizResult === 'incorrect' ? 'border-rose-300 bg-rose-50' :
                 'border-slate-200 bg-white',
               )}>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Question {cardIndex + 1}</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Question {cardIndex + 1}</span>
                 <p className="text-lg font-semibold text-slate-800 leading-relaxed">{currentCard.front}</p>
 
                 {currentCard.hint && !showQuizAnswer && (
@@ -529,8 +529,8 @@ export default function FlashcardsPage() {
                   </button>
                 )}
                 {(showQuizAnswer || quizResult) && (
-                  <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-indigo-400 mb-1">Answer</p>
+                  <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 mb-1">Answer</p>
                     <p className="text-sm text-slate-700">{currentCard.back}</p>
                   </div>
                 )}
@@ -575,13 +575,13 @@ export default function FlashcardsPage() {
                 <button
                   key={i}
                   onClick={() => { setCardIndex(i); setIsFlipped(false) }}
-                  className={cn('h-1.5 rounded-full transition-all', i === cardIndex ? 'w-5 bg-indigo-500' : 'w-1.5 bg-slate-200')}
+                  className={cn('h-1.5 rounded-full transition-all', i === cardIndex ? 'w-5 bg-emerald-500' : 'w-1.5 bg-slate-200')}
                 />
               ))}
             </div>
             <Button
               onClick={next}
-              className={cn('gap-1.5', cardIndex === cards.length - 1 ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : '')}
+              className={cn('gap-1.5', cardIndex === cards.length - 1 ? 'bg-emerald-700 hover:bg-emerald-800 text-white' : '')}
               variant={cardIndex === cards.length - 1 ? 'default' : 'outline'}
             >
               {cardIndex === cards.length - 1 ? 'Finish' : 'Next'} <ChevronRight className="h-4 w-4" />

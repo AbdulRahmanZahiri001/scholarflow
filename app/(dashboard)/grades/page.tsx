@@ -167,7 +167,7 @@ function SingleCourseCalculator() {
               {active.map((c) => (
                 <SelectItem key={c.id} value={c.id}>
                   <span className="font-semibold">{c.code}</span>
-                  <span className="ml-2 text-slate-400">{c.name}</span>
+                  <span className="ml-2 text-slate-500">{c.name}</span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -187,7 +187,7 @@ function SingleCourseCalculator() {
 
       {!course && (
         <div className="rounded-2xl border border-slate-100 bg-slate-50 py-12 text-center">
-          <BookOpen className="mx-auto mb-3 h-8 w-8 text-slate-300" />
+          <BookOpen className="mx-auto mb-3 h-8 w-8 text-slate-400" />
           <p className="text-sm text-slate-500">Select a course to start calculating</p>
         </div>
       )}
@@ -218,7 +218,7 @@ function SingleCourseCalculator() {
 
           {/* Grade entry table */}
           <div className="rounded-2xl border border-slate-100 overflow-hidden">
-            <div className="grid grid-cols-[1fr_60px_110px_80px] gap-0 border-b border-slate-100 bg-slate-50 px-4 py-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+            <div className="grid grid-cols-[1fr_60px_110px_80px] gap-0 border-b border-slate-100 bg-slate-50 px-4 py-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
               <span>Component</span>
               <span className="text-center">Weight</span>
               <span className="text-center">Your Grade (%)</span>
@@ -268,7 +268,7 @@ function SingleCourseCalculator() {
                         {contribution.toFixed(2)}
                       </span>
                     ) : (
-                      <span className="text-xs text-slate-300">—</span>
+                      <span className="text-xs text-slate-500">—</span>
                     )}
                   </div>
                 </div>
@@ -280,7 +280,7 @@ function SingleCourseCalculator() {
               <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Total</span>
               <span className="text-center text-sm font-bold text-slate-700">{totalWeightEntered}%</span>
               <div />
-              <span className={cn('text-right text-sm font-extrabold', projected !== null ? gradeColor(projected) : 'text-slate-400')}>
+              <span className={cn('text-right text-sm font-extrabold', projected !== null ? gradeColor(projected) : 'text-slate-500')}>
                 {weightedSoFar.toFixed(2)}
               </span>
             </div>
@@ -290,7 +290,7 @@ function SingleCourseCalculator() {
           <div className="grid gap-4 sm:grid-cols-3">
             {/* Grade so far */}
             <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-2">Grade So Far</p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mb-2">Grade So Far</p>
               {currentAvg !== null ? (
                 <>
                   <p className={cn('text-3xl font-extrabold', gradeColor(currentAvg))}>
@@ -299,12 +299,12 @@ function SingleCourseCalculator() {
                   <p className={cn('mt-1 text-sm font-bold', gradeColor(currentAvg))}>
                     {percentToLetter(currentAvg)}
                   </p>
-                  <p className="mt-1 text-[10px] text-slate-400">
+                  <p className="mt-1 text-[10px] text-slate-500">
                     Based on {gradedWeight}% of grade
                   </p>
                 </>
               ) : (
-                <p className="text-slate-300 text-sm">Enter grades above</p>
+                <p className="text-slate-500 text-sm">Enter grades above</p>
               )}
             </div>
 
@@ -330,7 +330,7 @@ function SingleCourseCalculator() {
 
             {/* Weighted contribution chart mini */}
             <div className="rounded-2xl border border-slate-100 bg-white p-4 text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-2">GPA Points</p>
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mb-2">GPA Points</p>
               {projected !== null ? (
                 <>
                   <p className="text-3xl font-extrabold text-green-600">
@@ -339,12 +339,12 @@ function SingleCourseCalculator() {
                   <p className="mt-1 text-sm font-medium text-slate-500">
                     Quality Points
                   </p>
-                  <p className="mt-1 text-[10px] text-slate-400">
+                  <p className="mt-1 text-[10px] text-slate-500">
                     {percentToGPA(projected).toFixed(1)} GPA × {course.credits} credits
                   </p>
                 </>
               ) : (
-                <p className="text-slate-300 text-sm">Pending grades</p>
+                <p className="text-slate-500 text-sm">Pending grades</p>
               )}
             </div>
           </div>
@@ -384,7 +384,7 @@ function SingleCourseCalculator() {
                       <p className="text-[10px] text-slate-500 mb-0.5">{item.label}</p>
                       <p className={cn(
                         'text-lg font-extrabold',
-                        item.score <= 100 ? (item.score <= 70 ? 'text-emerald-600' : item.score <= 85 ? 'text-amber-600' : 'text-rose-600') : 'text-slate-400'
+                        item.score <= 100 ? (item.score <= 70 ? 'text-emerald-600' : item.score <= 85 ? 'text-amber-600' : 'text-rose-600') : 'text-slate-500'
                       )}>
                         {item.score > 100 ? 'Not possible' : item.score < 0 ? 'Already achieved!' : `${item.score.toFixed(1)}%`}
                       </p>
@@ -579,9 +579,9 @@ function SemesterCalculator() {
             <CardContent className="p-4">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-1">{s.label}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 mb-1">{s.label}</p>
                   <p className="text-2xl font-extrabold text-slate-900">{s.value}</p>
-                  <p className="text-xs text-slate-400 mt-0.5">{s.sub}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{s.sub}</p>
                 </div>
                 <div className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br ${s.color}`}>
                   <s.icon className="h-4 w-4 text-white" />
@@ -598,7 +598,7 @@ function SemesterCalculator() {
           <CardHeader className="pb-0 pt-4 px-5">
             <div className="flex items-center justify-between">
               <CardTitle className="text-sm font-semibold text-slate-700">Grade by Course</CardTitle>
-              <div className="flex items-center gap-3 text-[10px] text-slate-400 font-medium">
+              <div className="flex items-center gap-3 text-[10px] text-slate-500 font-medium">
                 {[{ label: 'A', v: 90, color: '#10b981' }, { label: 'B', v: 80, color: '#3b82f6' }, { label: 'C', v: 70, color: '#f59e0b' }].map(t => (
                   <span key={t.label} className="flex items-center gap-1">
                     <span className="inline-block w-2 h-0.5" style={{ background: t.color }} />
@@ -645,7 +645,7 @@ function SemesterCalculator() {
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-sm font-bold text-slate-700">Course Grade Entry</h3>
-          {savingKey && <span className="flex items-center gap-1 text-[11px] text-slate-400"><Loader2 className="h-3 w-3 animate-spin" />Saving…</span>}
+          {savingKey && <span className="flex items-center gap-1 text-[11px] text-slate-500"><Loader2 className="h-3 w-3 animate-spin" />Saving…</span>}
           {!savingKey && gradeError && <span className="text-[11px] text-rose-600">{gradeError}</span>}
         </div>
         {active.map((course) => {
@@ -659,7 +659,7 @@ function SemesterCalculator() {
               <div className="flex items-center gap-3 p-4">
                 <div
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white"
-                  style={{ backgroundColor: course.color }}
+                  style={{ backgroundColor: `color-mix(in srgb, ${course.color} 75%, #0f172a)` }}
                 >
                   {row.pct !== null ? percentToLetter(row.pct) : '—'}
                 </div>
@@ -668,7 +668,7 @@ function SemesterCalculator() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-bold text-slate-900">{course.code}</span>
                     <span className="truncate text-sm text-slate-500">{course.name}</span>
-                    <span className="text-xs text-slate-400">{course.credits} cr</span>
+                    <span className="text-xs text-slate-500">{course.credits} cr</span>
                   </div>
                   {row.pct !== null && (
                     <div className="mt-1.5 flex items-center gap-2">
@@ -717,7 +717,7 @@ function SemesterCalculator() {
               {/* Expanded: component entry */}
               {isExpanded && breakdown && (
                 <div className="border-t border-slate-100 px-4 pb-4 pt-3">
-                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                     Enter grades per component — auto-calculates weighted average
                   </p>
                   <div className="space-y-2">
@@ -731,7 +731,7 @@ function SemesterCalculator() {
                         <div key={i} className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2">
                           <div className="flex-1">
                             <p className="text-sm font-medium text-slate-700">{row.name}</p>
-                            <p className="text-[10px] text-slate-400">Weight: {row.weight}%</p>
+                            <p className="text-[10px] text-slate-500">Weight: {row.weight}%</p>
                           </div>
                           <Input
                             type="number"
@@ -747,7 +747,7 @@ function SemesterCalculator() {
                             {contribution !== null ? (
                               <span className={cn('text-sm font-bold', gradeColor(score))}>{contribution.toFixed(1)}</span>
                             ) : (
-                              <span className="text-xs text-slate-300">—</span>
+                              <span className="text-xs text-slate-500">—</span>
                             )}
                           </div>
                         </div>
@@ -763,7 +763,7 @@ function SemesterCalculator() {
                       <div className="mt-3 flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-2.5">
                         <div>
                           <p className="text-xs font-semibold text-slate-600">Weighted Average</p>
-                          <p className="text-[10px] text-slate-400">GPA: {percentToGPA(computed).toFixed(1)} · Quality Points: {(percentToGPA(computed) * course.credits).toFixed(2)}</p>
+                          <p className="text-[10px] text-slate-500">GPA: {percentToGPA(computed).toFixed(1)} · Quality Points: {(percentToGPA(computed) * course.credits).toFixed(2)}</p>
                         </div>
                         <div className="text-right">
                           <p className={cn('text-xl font-extrabold', gradeColor(computed))}>{computed.toFixed(1)}%</p>
@@ -792,7 +792,7 @@ function SemesterCalculator() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                  <tr className="border-b border-slate-100 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
                     <th className="pb-2 text-left">Course</th>
                     <th className="pb-2 text-center">Credits</th>
                     <th className="pb-2 text-center">Grade %</th>
@@ -811,22 +811,22 @@ function SemesterCalculator() {
                       <td className="py-2.5 text-center">
                         {pct !== null
                           ? <span className={cn('font-bold', gradeColor(pct))}>{pct.toFixed(1)}%</span>
-                          : <span className="text-slate-300">—</span>}
+                          : <span className="text-slate-500">—</span>}
                       </td>
                       <td className="py-2.5 text-center">
                         {pct !== null
                           ? <span className={cn('rounded-md px-2 py-0.5 text-xs font-bold', gradeBg(pct))}>{percentToLetter(pct)}</span>
-                          : <span className="text-slate-300">—</span>}
+                          : <span className="text-slate-500">—</span>}
                       </td>
                       <td className="py-2.5 text-center">
                         {pct !== null
                           ? <span className="font-semibold text-slate-700">{percentToGPA(pct).toFixed(1)}</span>
-                          : <span className="text-slate-300">—</span>}
+                          : <span className="text-slate-500">—</span>}
                       </td>
                       <td className="py-2.5 text-right">
                         {pct !== null
                           ? <span className="font-bold text-green-600">{(percentToGPA(pct) * course.credits).toFixed(2)}</span>
-                          : <span className="text-slate-300">—</span>}
+                          : <span className="text-slate-500">—</span>}
                       </td>
                     </tr>
                   ))}
@@ -984,9 +984,9 @@ function SyllabusGrades() {
   if (coursesWithTasks.length === 0) {
     return (
       <div className="rounded-2xl border border-slate-100 bg-slate-50 py-16 text-center">
-        <FileText className="mx-auto mb-3 h-8 w-8 text-slate-300" />
+        <FileText className="mx-auto mb-3 h-8 w-8 text-slate-400" />
         <p className="text-sm font-medium text-slate-500">No syllabus tasks found</p>
-        <p className="mt-1 text-xs text-slate-400">Import a syllabus in the Courses page to see tasks here.</p>
+        <p className="mt-1 text-xs text-slate-500">Import a syllabus in the Courses page to see tasks here.</p>
       </div>
     )
   }
@@ -1008,7 +1008,7 @@ function SyllabusGrades() {
             >
               <div
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold text-white"
-                style={{ backgroundColor: course.color }}
+                style={{ backgroundColor: `color-mix(in srgb, ${course.color} 75%, #0f172a)` }}
               >
                 {course.code.slice(0, 2)}
               </div>
@@ -1032,7 +1032,7 @@ function SyllabusGrades() {
                   </div>
                 )}
               </div>
-              <div className="shrink-0 text-slate-400">
+              <div className="shrink-0 text-slate-500">
                 {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               </div>
             </button>
@@ -1062,7 +1062,7 @@ function SyllabusGrades() {
 
                       {/* Individual tasks */}
                       <div className="rounded-xl border border-slate-100 overflow-hidden">
-                        <div className="grid grid-cols-[1fr_auto_100px_60px] gap-0 border-b border-slate-50 bg-slate-50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        <div className="grid grid-cols-[1fr_auto_100px_60px] gap-0 border-b border-slate-50 bg-slate-50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                           <span>Task</span>
                           <span className="pr-4">Due</span>
                           <span className="text-center">Score (%)</span>
@@ -1080,7 +1080,7 @@ function SyllabusGrades() {
                                   <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-400" />
                                 )}
                               </div>
-                              <span className="pr-4 text-[11px] text-slate-400 whitespace-nowrap">
+                              <span className="pr-4 text-[11px] text-slate-500 whitespace-nowrap">
                                 {task.dueDate ? task.dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}
                               </span>
                               <div className="flex justify-center">
@@ -1104,7 +1104,7 @@ function SyllabusGrades() {
                                 {pts !== null ? (
                                   <span className={cn('text-sm font-bold', gradeColor(s!))}>{pts.toFixed(2)}</span>
                                 ) : (
-                                  <span className="text-xs text-slate-300">—</span>
+                                  <span className="text-xs text-slate-500">—</span>
                                 )}
                               </div>
                             </div>
@@ -1132,7 +1132,7 @@ function SyllabusGrades() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs font-semibold text-slate-600">Weighted Course Total</p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
+                      <p className="text-[10px] text-slate-500 mt-0.5">
                         {totalContribution.toFixed(2)} weighted points accumulated
                       </p>
                     </div>
@@ -1146,7 +1146,7 @@ function SyllabusGrades() {
                         </p>
                       </div>
                     ) : (
-                      <p className="text-slate-300 text-sm">Enter scores to calculate</p>
+                      <p className="text-slate-500 text-sm">Enter scores to calculate</p>
                     )}
                   </div>
                   {weightedAvg !== null && (

@@ -80,9 +80,9 @@ const goals = [
 
 const stepColors = [
   'from-emerald-500 to-green-500',
-  'from-green-500 to-blue-500',
-  'from-blue-500 to-cyan-500',
-  'from-purple-500 to-emerald-500',
+  'from-green-500 to-teal-500',
+  'from-teal-500 to-cyan-600',
+  'from-emerald-600 to-teal-500',
 ]
 
 export default function OnboardingPage() {
@@ -181,7 +181,7 @@ export default function OnboardingPage() {
   const currentColor = stepColors[step - 1]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-emerald-950/60 to-green-950 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-slate-950 bg-gradient-to-br from-slate-950 via-emerald-950/60 to-green-950 flex items-center justify-center p-4">
       {/* Background orbs */}
       <motion.div
         animate={{ scale: [1, 1.1, 1], opacity: [0.15, 0.25, 0.15] }}
@@ -420,7 +420,7 @@ export default function OnboardingPage() {
                           'flex items-center gap-3 rounded-xl border p-3 text-left text-sm font-medium transition-all duration-150',
                           form.goals.includes(g.id)
                             ? 'border-emerald-400/50 bg-emerald-500/20 text-white'
-                            : 'border-white/10 bg-white/5 text-white/60 hover:border-emerald-400/30 hover:bg-white/8'
+                            : 'border-white/10 bg-white/5 text-white/60 hover:border-emerald-400/30 hover:bg-white/10'
                         )}
                       >
                         <span className="text-lg">{g.icon}</span>
@@ -437,7 +437,7 @@ export default function OnboardingPage() {
           </AnimatePresence>
 
           {/* Footer nav */}
-          <div className="flex items-center justify-between border-t border-white/8 px-8 py-4">
+          <div className="flex items-center justify-between border-t border-white/10 px-8 py-4">
             <button
               onClick={() => { setStep((s) => Math.max(1, s - 1)); setError(null) }}
               disabled={step === 1}

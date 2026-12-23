@@ -704,14 +704,14 @@ function CommunityPageInner() {
               </Button>
             </div>
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
               <Input placeholder="Search rooms..." value={search} onChange={(e) => setSearch(e.target.value)}
                 className="h-8 rounded-lg border-slate-100 bg-slate-50 pl-8 text-xs" />
             </div>
             {loadingRooms && (
               <div className="mt-2 flex items-center gap-1.5">
                 <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                <span className="text-[10px] text-slate-400">Connecting...</span>
+                <span className="text-[10px] text-slate-500">Connecting...</span>
               </div>
             )}
             {chatError && <p className="mt-2 text-[11px] text-rose-500 leading-tight">{chatError}</p>}
@@ -719,7 +719,7 @@ function CommunityPageInner() {
 
           <ScrollArea className="flex-1 px-2 py-2">
             <div className="flex items-center justify-between px-2 pb-1">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">My Rooms</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">My Rooms</p>
               <button onClick={() => setShowBrowse(true)}
                 className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-emerald-600 hover:bg-emerald-50 transition-colors">
                 <Search className="h-3 w-3" />
@@ -735,7 +735,7 @@ function CommunityPageInner() {
               return (
                 <div className="mb-1">
                   <button onClick={() => toggleSection('faculty')}
-                    className="flex w-full items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-500 hover:text-indigo-700 transition-colors">
+                    className="flex w-full items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 hover:text-emerald-800 transition-colors">
                     {collapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                     <GraduationCap className="h-3 w-3 mr-0.5" />
                     Faculty Groups
@@ -745,17 +745,17 @@ function CommunityPageInner() {
                     return (
                       <button key={room.id} onClick={() => { setActiveRoomId(room.id); setShowRoomList(false) }}
                         className={cn('mb-0.5 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-all',
-                          isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-50')}>
+                          isActive ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50')}>
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
                           style={{ backgroundColor: (room.color ?? '#6366f1') + '25' }}>
                           <GraduationCap className="h-3.5 w-3.5" style={{ color: room.color ?? '#6366f1' }} />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-semibold">{room.name}</p>
-                          <p className="truncate text-[10px] text-slate-400">{room.university ?? room.type} · {room.memberCount}</p>
+                          <p className="truncate text-[10px] text-slate-500">{room.university ?? room.type} · {room.memberCount}</p>
                         </div>
                         {(room.unreadCount ?? 0) > 0 && (
-                          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-indigo-500 px-1 text-[9px] font-bold text-white">
+                          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-700 px-1 text-[9px] font-bold text-white">
                             {room.unreadCount}
                           </span>
                         )}
@@ -774,7 +774,7 @@ function CommunityPageInner() {
               return (
                 <div className="mb-1">
                   <button onClick={() => toggleSection('course')}
-                    className="flex w-full items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-500 hover:text-blue-700 transition-colors">
+                    className="flex w-full items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700 hover:text-emerald-800 transition-colors">
                     {collapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                     <Hash className="h-3 w-3 mr-0.5" />
                     Course Rooms
@@ -784,17 +784,17 @@ function CommunityPageInner() {
                     return (
                       <button key={room.id} onClick={() => { setActiveRoomId(room.id); setShowRoomList(false) }}
                         className={cn('mb-0.5 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-all',
-                          isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50')}>
+                          isActive ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50')}>
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
                           style={{ backgroundColor: (room.color ?? '#3b82f6') + '25' }}>
                           <Hash className="h-3.5 w-3.5" style={{ color: room.color ?? '#3b82f6' }} />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-semibold">{room.name}</p>
-                          <p className="truncate text-[10px] text-slate-400">{room.courseCode ?? 'Course'} · {room.memberCount}</p>
+                          <p className="truncate text-[10px] text-slate-500">{room.courseCode ?? 'Course'} · {room.memberCount}</p>
                         </div>
                         {(room.unreadCount ?? 0) > 0 && (
-                          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-500 px-1 text-[9px] font-bold text-white">
+                          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-700 px-1 text-[9px] font-bold text-white">
                             {room.unreadCount}
                           </span>
                         )}
@@ -813,7 +813,7 @@ function CommunityPageInner() {
               return (
                 <div className="mb-1">
                   <button onClick={() => toggleSection('general')}
-                    className="flex w-full items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition-colors">
+                    className="flex w-full items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-600 transition-colors">
                     {collapsed ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                     <MessageSquare className="h-3 w-3 mr-0.5" />
                     General
@@ -830,10 +830,10 @@ function CommunityPageInner() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-semibold">{room.name}</p>
-                          <p className="truncate text-[10px] text-slate-400">{room.memberCount} members</p>
+                          <p className="truncate text-[10px] text-slate-500">{room.memberCount} members</p>
                         </div>
                         {(room.unreadCount ?? 0) > 0 && (
-                          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[9px] font-bold text-white">
+                          <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-700 px-1 text-[9px] font-bold text-white">
                             {room.unreadCount}
                           </span>
                         )}
@@ -846,7 +846,7 @@ function CommunityPageInner() {
 
             {!loadingRooms && filteredRooms.length === 0 && (
               <div className="px-3 py-4 text-center">
-                <p className="text-xs text-slate-400">No rooms joined yet</p>
+                <p className="text-xs text-slate-500">No rooms joined yet</p>
                 <button onClick={() => setShowBrowse(true)}
                   className="mt-1.5 text-[11px] font-medium text-emerald-600 hover:underline">
                   Browse all rooms →
@@ -859,7 +859,7 @@ function CommunityPageInner() {
           <div className="border-t border-slate-100 p-3 space-y-2">
             {/* Language picker */}
             <div className="flex items-center gap-2">
-              <Globe className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+              <Globe className="h-3.5 w-3.5 shrink-0 text-slate-500" />
               <Select value={selectedLang} onValueChange={setSelectedLang}>
                 <SelectTrigger className="h-7 flex-1 rounded-lg border-slate-100 bg-slate-50 text-[11px] px-2">
                   <SelectValue>
@@ -885,7 +885,7 @@ function CommunityPageInner() {
                 <p className="truncate text-xs font-semibold text-slate-700">{currentUser.name}</p>
                 <div className="flex items-center gap-1">
                   <div className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span className="text-[10px] text-slate-400">Online</span>
+                  <span className="text-[10px] text-slate-500">Online</span>
                 </div>
               </div>
             </div>
@@ -908,7 +908,7 @@ function CommunityPageInner() {
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold text-slate-900">{activeRoom.name}</p>
-                    <p className="text-xs text-slate-400">{activeRoom.memberCount} members · {activeRoom.type}</p>
+                    <p className="text-xs text-slate-500">{activeRoom.memberCount} members · {activeRoom.type}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -921,15 +921,15 @@ function CommunityPageInner() {
                   <Badge variant="secondary" className="hidden text-[10px] md:inline-flex">{activeRoom.courseCode ?? activeRoom.type}</Badge>
                   <Button variant="ghost" size="icon-sm" title="Copy invite link"
                     onClick={() => handleShareRoom(activeRoom.id)}
-                    className={copied ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400'}>
+                    className={copied ? 'text-emerald-600 bg-emerald-50' : 'text-slate-500'}>
                     {copied ? <Check className="h-4 w-4" /> : <Link className="h-4 w-4" />}
                   </Button>
                   <Button variant="ghost" size="icon-sm" title="Members" onClick={() => setShowMembers((v) => !v)}
-                    className={cn('hidden md:inline-flex', showMembers ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400')}>
+                    className={cn('hidden md:inline-flex', showMembers ? 'text-emerald-600 bg-emerald-50' : 'text-slate-500')}>
                     <Users className="h-4 w-4" />
                   </Button>
                   <Button variant="ghost" size="icon-sm" onClick={() => setShowRoomInfo(true)}>
-                    <MoreVertical className="h-4 w-4 text-slate-400" />
+                    <MoreVertical className="h-4 w-4 text-slate-500" />
                   </Button>
                 </div>
               </div>
@@ -941,7 +941,7 @@ function CommunityPageInner() {
                   <div className="flex flex-col items-center justify-center py-16 text-center">
                     <MessageSquare className="mb-3 h-10 w-10 text-slate-200" />
                     <p className="text-sm font-medium text-slate-500">No messages yet</p>
-                    <p className="text-xs text-slate-400">Be the first to say something!</p>
+                    <p className="text-xs text-slate-500">Be the first to say something!</p>
                   </div>
                 ) : (
                   <div className="space-y-1">
@@ -963,7 +963,7 @@ function CommunityPageInner() {
                         {showDateSeparator && (
                           <div className="flex items-center gap-3 my-4">
                             <div className="flex-1 h-px bg-slate-200" />
-                            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2">
+                            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider px-2">
                               {formatDateSep(new Date(msg.createdAt))}
                             </span>
                             <div className="flex-1 h-px bg-slate-200" />
@@ -974,7 +974,7 @@ function CommunityPageInner() {
                             initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                             className="flex items-center gap-3 py-1 my-1">
                             <div className="flex-1 h-px bg-slate-100" />
-                            <span className="text-[11px] text-slate-400 px-2 whitespace-nowrap">{msg.content}</span>
+                            <span className="text-[11px] text-slate-500 px-2 whitespace-nowrap">{msg.content}</span>
                             <div className="flex-1 h-px bg-slate-100" />
                           </motion.div>
                         ) : (
@@ -1014,13 +1014,13 @@ function CommunityPageInner() {
                               {isFile && (
                                 <a href={msg.fileUrl ?? '#'} target="_blank" rel="noopener noreferrer"
                                   className={cn('flex items-center gap-3 rounded-2xl px-4 py-3',
-                                    isMe ? 'bg-gradient-to-br from-emerald-600 to-green-600 text-white' : 'bg-white border border-slate-100 shadow-sm text-slate-800')}>
+                                    isMe ? 'bg-gradient-to-br from-emerald-700 to-emerald-600 text-white' : 'bg-white border border-slate-100 shadow-sm text-slate-800')}>
                                   <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', isMe ? 'bg-white/20' : 'bg-slate-100')}>
                                     <FileText className="h-5 w-5" />
                                   </div>
                                   <div className="min-w-0 flex-1">
                                     <p className="truncate text-xs font-semibold">{msg.fileName ?? msg.content}</p>
-                                    {msg.fileSize && <p className={cn('text-[10px]', isMe ? 'text-white/70' : 'text-slate-400')}>{formatBytes(msg.fileSize)}</p>}
+                                    {msg.fileSize && <p className={cn('text-[10px]', isMe ? 'text-white/70' : 'text-slate-500')}>{formatBytes(msg.fileSize)}</p>}
                                   </div>
                                   <Download className="h-4 w-4 shrink-0 opacity-60" />
                                 </a>
@@ -1029,7 +1029,7 @@ function CommunityPageInner() {
                               {/* Text / Question message */}
                               {!isImage && !isFile && !isQuestion && (
                                 <div className={cn('rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
-                                  isMe ? 'rounded-br-sm bg-gradient-to-br from-emerald-600 to-green-600 text-white'
+                                  isMe ? 'rounded-br-sm bg-gradient-to-br from-emerald-700 to-emerald-600 text-white'
                                     : 'rounded-bl-sm border border-slate-100 bg-white text-slate-800 shadow-sm')}>
                                   {msg.content}
                                 </div>
@@ -1039,7 +1039,7 @@ function CommunityPageInner() {
                               {isQuestion && (
                                 <div className={cn('rounded-2xl px-4 py-3 text-sm leading-relaxed border-2',
                                   isMe
-                                    ? 'rounded-br-sm bg-gradient-to-br from-violet-600 to-indigo-600 text-white border-violet-400'
+                                    ? 'rounded-br-sm bg-gradient-to-br from-violet-600 to-violet-700 text-white border-violet-400'
                                     : 'rounded-bl-sm bg-violet-50 border-violet-200 text-slate-800')}>
                                   <div className={cn('flex items-center gap-1.5 mb-1.5 text-[11px] font-bold uppercase tracking-wider',
                                     isMe ? 'text-violet-200' : 'text-violet-500')}>
@@ -1064,7 +1064,7 @@ function CommunityPageInner() {
                                   onClick={() => void handleTranslate(msg.id, msg.content)}
                                   className={cn(
                                     'mt-0.5 flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] opacity-0 group-hover:opacity-100 transition-opacity',
-                                    isMe ? 'text-slate-400 hover:text-slate-600' : 'text-slate-400 hover:text-slate-600',
+                                    isMe ? 'text-slate-500 hover:text-slate-600' : 'text-slate-500 hover:text-slate-600',
                                     (isTranslating || selectedLang === 'en') && 'pointer-events-none'
                                   )}
                                   disabled={selectedLang === 'en'}
@@ -1078,7 +1078,7 @@ function CommunityPageInner() {
                               )}
                             </div>
 
-                            <p className={cn('px-1 text-[10px] text-slate-400', isMe && 'text-right')}>
+                            <p className={cn('px-1 text-[10px] text-slate-500', isMe && 'text-right')}>
                               {format(new Date(msg.createdAt), 'h:mm a')}
                             </p>
                           </div>
@@ -1096,7 +1096,7 @@ function CommunityPageInner() {
               {showMembers && (
                 <div className="hidden md:flex w-56 shrink-0 flex-col border-l border-slate-100 bg-white overflow-y-auto">
                   <div className="px-3 pt-4 pb-2">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
                       Members — {roomMembersList.length}
                     </p>
                   </div>
@@ -1125,7 +1125,7 @@ function CommunityPageInner() {
                   {/* Members */}
                   {roomMembersList.filter((m) => m.role !== 'owner').length > 0 && (
                     <>
-                      <p className="px-3 py-1 mt-2 text-[9px] font-bold uppercase tracking-widest text-slate-400">Members</p>
+                      <p className="px-3 py-1 mt-2 text-[9px] font-bold uppercase tracking-widest text-slate-500">Members</p>
                       {roomMembersList.filter((m) => m.role !== 'owner').map((m) => (
                         <div key={m.id} className="group flex items-center gap-2 px-3 py-1.5 hover:bg-slate-50">
                           <div className="relative shrink-0">
@@ -1149,7 +1149,7 @@ function CommunityPageInner() {
                     </>
                   )}
                   {roomMembersList.length === 0 && (
-                    <p className="px-3 py-2 text-[11px] text-slate-400">No members loaded</p>
+                    <p className="px-3 py-2 text-[11px] text-slate-500">No members loaded</p>
                   )}
                 </div>
               )}
@@ -1164,7 +1164,7 @@ function CommunityPageInner() {
                       <button key={emoji} onClick={() => setInput((prev) => prev + emoji)}
                         className="text-xl transition-transform hover:scale-125">{emoji}</button>
                     ))}
-                    <button onClick={() => setShowEmoji(false)} className="ml-auto text-slate-400 hover:text-slate-600">
+                    <button onClick={() => setShowEmoji(false)} className="ml-auto text-slate-500 hover:text-slate-600">
                       <X className="h-4 w-4" />
                     </button>
                   </motion.div>
@@ -1174,7 +1174,7 @@ function CommunityPageInner() {
               {/* Input bar */}
               <div className="border-t border-slate-100 bg-white p-4">
                 {typingUsers.length > 0 && (
-                  <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-slate-400">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-slate-500">
                     <span className="flex gap-0.5">
                       {[0,1,2].map((k) => (
                         <span key={k} className="inline-block h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce"
@@ -1219,31 +1219,31 @@ function CommunityPageInner() {
                     rows={1}
                   />
                   <div className="flex shrink-0 items-center gap-1.5">
-                    <Button variant="ghost" size="icon" className={cn('h-8 w-8', isAskingQuestion ? 'text-violet-500 bg-violet-100' : 'text-slate-400 hover:text-violet-500')}
+                    <Button variant="ghost" size="icon" className={cn('h-8 w-8', isAskingQuestion ? 'text-violet-500 bg-violet-100' : 'text-slate-500 hover:text-violet-500')}
                       onClick={() => setIsAskingQuestion((v) => !v)} title="Ask a question">
                       <HelpCircle className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-amber-500"
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 hover:text-amber-500"
                       onClick={() => setShowEmoji((v) => !v)} title="Emoji">
                       <Smile className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-blue-500"
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 hover:text-blue-500"
                       onClick={() => { if (fileRef.current) { fileRef.current.accept = 'image/*,application/pdf'; fileRef.current.click() } }} title="Attach image or PDF" disabled={uploading}>
                       {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-violet-500"
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 hover:text-violet-500"
                       onClick={() => { if (fileRef.current) { fileRef.current.accept = 'image/*'; fileRef.current.click() } }} title="Send image">
                       <ImageIcon className="h-4 w-4" />
                     </Button>
                     <Button size="icon" className={cn('h-8 w-8 rounded-xl text-white',
-                      isAskingQuestion ? 'bg-gradient-to-br from-violet-500 to-indigo-500' : 'bg-gradient-to-br from-emerald-500 to-green-500')}
+                      isAskingQuestion ? 'bg-gradient-to-br from-violet-600 to-violet-700' : 'bg-gradient-to-br from-emerald-500 to-green-500')}
                       onClick={() => { void sendMessage(input, isAskingQuestion ? 'question' : 'text'); setIsAskingQuestion(false) }}
                       disabled={!input.trim() || uploading}>
                       {isAskingQuestion ? <HelpCircle className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
                     </Button>
                   </div>
                 </div>
-                <p className="mt-1.5 text-center text-[10px] text-slate-300">
+                <p className="mt-1.5 text-center text-[10px] text-slate-500">
                   {isAskingQuestion ? 'Press Enter or the ? button to post your question' : `Share images & PDFs · ${selectedLang !== 'en' ? `Hover a message → translate to ${selectedLangData.flag}` : 'Pick a language in the sidebar to translate'}`}
                 </p>
               </div>
@@ -1251,9 +1251,9 @@ function CommunityPageInner() {
           ) : (
             <div className="flex h-full flex-1 items-center justify-center">
               <div className="text-center">
-                <MessageSquare className="mx-auto mb-3 h-10 w-10 text-slate-300" />
+                <MessageSquare className="mx-auto mb-3 h-10 w-10 text-slate-400" />
                 <p className="text-sm font-medium text-slate-600">Join a room to start chatting</p>
-                <p className="text-xs text-slate-400 mb-4">Browse public rooms or create your own.</p>
+                <p className="text-xs text-slate-500 mb-4">Browse public rooms or create your own.</p>
                 <div className="flex gap-2 justify-center">
                   <Button size="sm" variant="outline" onClick={() => setShowBrowse(true)}>
                     <Search className="h-3.5 w-3.5 mr-1.5" />
@@ -1347,7 +1347,7 @@ function CommunityPageInner() {
           <DialogHeader><DialogTitle>Browse Rooms</DialogTitle></DialogHeader>
           <div className="mt-2 space-y-3">
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
               <Input placeholder="Search rooms, courses, faculties..." value={browseSearch}
                 onChange={(e) => { setBrowseSearch(e.target.value); setFacultyFilter(null) }}
                 className="pl-8" autoFocus />
@@ -1391,7 +1391,7 @@ function CommunityPageInner() {
                   }
                   if (displayRooms.length === 0) {
                     return browseQuery
-                      ? <p className="py-6 text-center text-sm text-slate-400">No rooms found for &quot;{browseSearch}&quot;</p>
+                      ? <p className="py-6 text-center text-sm text-slate-500">No rooms found for &quot;{browseSearch}&quot;</p>
                       : (
                         <div className="flex flex-col items-center justify-center py-8 text-center">
                           <Search className="mb-2 h-8 w-8 text-slate-200" />
@@ -1414,7 +1414,7 @@ function CommunityPageInner() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-semibold text-slate-800">{room.name}</p>
-                          {room.description && <p className="truncate text-[10px] text-slate-400">{room.description}</p>}
+                          {room.description && <p className="truncate text-[10px] text-slate-500">{room.description}</p>}
                           <div className="flex items-center gap-1.5 mt-0.5">
                             {facultyLabel && (
                               <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
@@ -1422,7 +1422,7 @@ function CommunityPageInner() {
                                 {facultyLabel}
                               </span>
                             )}
-                            <p className="text-[10px] text-slate-400">{room.memberCount} members</p>
+                            <p className="text-[10px] text-slate-500">{room.memberCount} members</p>
                           </div>
                         </div>
                         {isMember ? (
@@ -1463,7 +1463,7 @@ function CommunityPageInner() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-800">{activeRoom.name}</p>
-                  <p className="text-xs text-slate-400">{activeRoom.memberCount} members · {activeRoom.type}</p>
+                  <p className="text-xs text-slate-500">{activeRoom.memberCount} members · {activeRoom.type}</p>
                 </div>
               </div>
               {activeRoom.description && <p className="text-sm text-slate-600">{activeRoom.description}</p>}
@@ -1473,10 +1473,10 @@ function CommunityPageInner() {
               <button
                 onClick={() => handleShareRoom(activeRoom.id)}
                 className="flex w-full items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-700 hover:bg-slate-100 transition-colors">
-                {copied ? <Check className="h-4 w-4 text-emerald-500 shrink-0" /> : <Copy className="h-4 w-4 text-slate-400 shrink-0" />}
+                {copied ? <Check className="h-4 w-4 text-emerald-500 shrink-0" /> : <Copy className="h-4 w-4 text-slate-500 shrink-0" />}
                 <div className="text-left">
                   <p className="font-medium text-xs">{copied ? 'Link copied!' : 'Copy invite link'}</p>
-                  <p className="text-[10px] text-slate-400 truncate">{typeof window !== 'undefined' ? `${window.location.origin}/community?join=${activeRoom.id}` : ''}</p>
+                  <p className="text-[10px] text-slate-500 truncate">{typeof window !== 'undefined' ? `${window.location.origin}/community?join=${activeRoom.id}` : ''}</p>
                 </div>
               </button>
               {activeRoom.createdBy === authUserId && (

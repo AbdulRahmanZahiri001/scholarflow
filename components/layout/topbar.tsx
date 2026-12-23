@@ -105,13 +105,13 @@ export function Topbar({ onMobileMenuClick }: TopbarProps) {
       </button>
 
       <div className="hidden xl:block">
-        <p className="text-xs font-medium text-slate-400">
+        <p className="text-xs font-medium text-slate-500">
           {format(now, 'EEEE, MMMM d, yyyy')}
         </p>
       </div>
 
       <div ref={searchContainerRef} className="relative mx-auto flex min-w-0 max-w-sm flex-1">
-        <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+        <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
         <Input
           ref={searchInputRef}
           value={query}
@@ -127,7 +127,7 @@ export function Topbar({ onMobileMenuClick }: TopbarProps) {
           aria-label="Search courses, tasks and notes"
           className="h-9 rounded-xl border-slate-200 bg-slate-50 pl-8 text-xs focus-visible:ring-emerald-500/30"
         />
-        <kbd className="hidden lg:block absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
+        <kbd className="hidden lg:block absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
           ⌘K
         </kbd>
         {searchOpen && query.trim() && (
@@ -140,10 +140,10 @@ export function Topbar({ onMobileMenuClick }: TopbarProps) {
                 className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-slate-50"
               >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600"><result.icon className="h-3.5 w-3.5" /></span>
-                <span className="min-w-0"><span className="block truncate text-xs font-semibold text-slate-700">{result.title}</span><span className="block truncate text-[10px] text-slate-400">{result.subtitle}</span></span>
+                <span className="min-w-0"><span className="block truncate text-xs font-semibold text-slate-700">{result.title}</span><span className="block truncate text-[10px] text-slate-500">{result.subtitle}</span></span>
               </button>
             ))}
-            {searchResults.length === 0 && <p className="px-3 py-4 text-center text-xs text-slate-400">No matching courses, tasks, or notes.</p>}
+            {searchResults.length === 0 && <p className="px-3 py-4 text-center text-xs text-slate-500">No matching courses, tasks, or notes.</p>}
           </div>
         )}
       </div>
@@ -206,11 +206,11 @@ export function Topbar({ onMobileMenuClick }: TopbarProps) {
               </Avatar>
               <div className="hidden text-left sm:block">
                 <p className="text-xs font-semibold text-slate-700">{displayName}</p>
-                <p className="text-[10px] text-slate-400">
+                <p className="text-[10px] text-slate-500">
                   {[displayYear, displayMajor].filter(Boolean).join(' · ') || 'Student'}
                 </p>
               </div>
-              <ChevronDown className="hidden h-3 w-3 text-slate-400 sm:block" />
+              <ChevronDown className="hidden h-3 w-3 text-slate-500 sm:block" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">

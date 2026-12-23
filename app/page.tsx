@@ -47,8 +47,8 @@ const features = [
   },
   {
     icon: Headphones,
-    color: 'from-purple-400 to-emerald-500',
-    bg: 'bg-purple-50',
+    color: 'from-teal-500 to-emerald-600',
+    bg: 'bg-teal-50',
     title: 'Audio Study Mode',
     description: 'Turn your notes into podcast-style summaries you can listen to anywhere.',
   },
@@ -99,7 +99,7 @@ export default function LandingPage() {
         {/* Background */}
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute inset-0 bg-gradient-to-b from-emerald-50/80 via-white to-white dark:from-slate-900 dark:via-slate-900 dark:to-slate-900" />
-          <div className="absolute left-1/2 top-0 h-[800px] w-[1200px] -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-400/10 via-green-400/10 to-purple-400/10 blur-3xl" />
+          <div className="absolute left-1/2 top-0 h-[800px] w-[1200px] -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-400/10 via-green-400/10 to-teal-400/10 blur-3xl" />
           {/* Grid pattern */}
           <div
             className="absolute inset-0 opacity-30"
@@ -179,7 +179,7 @@ export default function LandingPage() {
               <div className="h-2.5 w-2.5 rounded-full bg-rose-400" />
               <div className="h-2.5 w-2.5 rounded-full bg-amber-400" />
               <div className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-              <div className="mx-auto rounded-md bg-white px-16 py-1 text-[10px] text-slate-400">
+              <div className="mx-auto rounded-md bg-white px-16 py-1 text-[10px] text-slate-500">
                 scholarflow.app/dashboard
               </div>
             </div>
@@ -307,7 +307,7 @@ export default function LandingPage() {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="mx-auto max-w-4xl overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-green-600 to-purple-700 p-12 text-center shadow-2xl shadow-emerald-500/25"
+          className="mx-auto max-w-4xl overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 p-12 text-center shadow-2xl shadow-emerald-500/25"
         >
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.1),transparent_60%)]" />
           <div className="relative">
@@ -341,8 +341,8 @@ export default function LandingPage() {
               Scholar<span className="text-emerald-600">Flow</span>
             </span>
           </div>
-          <p className="text-xs text-slate-400">© 2026 ScholarFlow. Built for students, by students.</p>
-          <div className="flex gap-4 text-xs text-slate-400">
+          <p className="text-xs text-slate-500">© 2026 ScholarFlow. Built for students, by students.</p>
+          <div className="flex gap-4 text-xs text-slate-500">
             <Link href="/privacy" className="hover:text-slate-600">Privacy</Link>
             <Link href="/terms" className="hover:text-slate-600">Terms</Link>
             <a href="mailto:support@scholarflow.app" className="hover:text-slate-600">Contact</a>

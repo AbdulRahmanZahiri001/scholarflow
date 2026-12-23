@@ -62,7 +62,7 @@ export function SupportThread({ studentId, asAdmin = false }: { studentId: strin
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
-        {messages === null && <Loader2 className="mx-auto mt-8 h-5 w-5 animate-spin text-slate-400" />}
+        {messages === null && <Loader2 className="mx-auto mt-8 h-5 w-5 animate-spin text-slate-500" />}
         {messages?.length === 0 && (
           <p className="mx-auto mt-8 max-w-xs text-center text-sm text-slate-500">
             {asAdmin ? 'No messages yet.' : 'Ask a question or report a problem. Your messages are private between you and the ScholarFlow team.'}
@@ -74,11 +74,11 @@ export function SupportThread({ studentId, asAdmin = false }: { studentId: strin
             <div key={message.id} className={cn('flex flex-col', mine ? 'items-end' : 'items-start')}>
               <p className={cn(
                 'max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm sm:max-w-[70%]',
-                mine ? 'rounded-br-sm bg-emerald-600 text-white' : 'rounded-bl-sm bg-slate-100 text-slate-800',
+                mine ? 'rounded-br-sm bg-emerald-700 text-white' : 'rounded-bl-sm bg-slate-100 text-slate-800',
               )}>
                 {message.content}
               </p>
-              <span className="mt-1 px-1 text-[11px] text-slate-400">
+              <span className="mt-1 px-1 text-[11px] text-slate-500">
                 {!mine && (asAdmin ? 'Student · ' : 'ScholarFlow support · ')}
                 {format(new Date(message.created_at), 'MMM d, h:mm a')}
               </span>

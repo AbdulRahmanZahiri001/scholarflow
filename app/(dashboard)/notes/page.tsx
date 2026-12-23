@@ -221,7 +221,7 @@ export default function NotesPage() {
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
           <Input placeholder="Search notes, courses, tags..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-9 rounded-xl pl-8 text-sm" />
         </div>
         <Tabs value={tab} onValueChange={setTab}>
@@ -246,7 +246,7 @@ export default function NotesPage() {
             <Plus className="h-6 w-6 text-emerald-600" />
           </div>
           <p className="text-sm font-semibold text-emerald-700">Add New Note</p>
-          <p className="mt-1 text-xs text-emerald-500">Create or upload a note</p>
+          <p className="mt-1 text-xs text-emerald-700">Create or upload a note</p>
         </motion.div>
 
         {filtered.map((note, i) => (
@@ -273,7 +273,7 @@ export default function NotesPage() {
         <div className="mt-8 rounded-2xl border border-slate-100 bg-white py-16 text-center">
           <FileText className="mx-auto mb-3 h-10 w-10 text-slate-200" />
           <p className="text-sm font-medium text-slate-600">No notes found</p>
-          <p className="text-xs text-slate-400">Try a different search or create your first note</p>
+          <p className="text-xs text-slate-500">Try a different search or create your first note</p>
         </div>
       )}
 
@@ -428,13 +428,13 @@ export default function NotesPage() {
                 <>
                   <Check className="h-8 w-8 text-emerald-500 mb-2" />
                   <p className="text-sm font-semibold text-emerald-700">{uploadFile.name}</p>
-                  <p className="text-xs text-emerald-500 mt-1">{(uploadFile.size / 1024).toFixed(1)} KB</p>
+                  <p className="text-xs text-emerald-700 mt-1">{(uploadFile.size / 1024).toFixed(1)} KB</p>
                 </>
               ) : (
                 <>
-                  <Upload className="h-8 w-8 text-slate-400 mb-2" />
+                  <Upload className="h-8 w-8 text-slate-500 mb-2" />
                   <p className="text-sm font-semibold text-slate-600">Click to select file</p>
-                  <p className="text-xs text-slate-400 mt-1">PDF, DOCX, TXT, MD</p>
+                  <p className="text-xs text-slate-500 mt-1">PDF, DOCX, TXT, MD</p>
                 </>
               )}
             </div>
@@ -508,10 +508,10 @@ function NoteCard({ note, currentUserId, onView, onEdit, onDelete, onAISummary, 
             <Avatar className="h-5 w-5">
               <AvatarFallback className="text-[8px] bg-gradient-to-br from-emerald-400 to-green-400 text-white">{getInitials(note.authorName)}</AvatarFallback>
             </Avatar>
-            <span className="text-[10px] text-slate-400">{note.authorName}</span>
+            <span className="text-[10px] text-slate-500">{note.authorName}</span>
           </div>
           <div className="flex items-center gap-2">
-            {note.viewCount !== undefined && <span className="flex items-center gap-0.5 text-[10px] text-slate-400"><Eye className="h-3 w-3" />{note.viewCount}</span>}
+            {note.viewCount !== undefined && <span className="flex items-center gap-0.5 text-[10px] text-slate-500"><Eye className="h-3 w-3" />{note.viewCount}</span>}
           </div>
         </div>
         <div className={cn('mt-3 gap-2', isOwner ? 'grid grid-cols-4' : 'grid grid-cols-2')}>

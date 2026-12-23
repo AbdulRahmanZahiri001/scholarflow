@@ -202,7 +202,7 @@ export default function AIAssistantPage() {
           </div>
           <div>
             <h1 className="text-base font-bold text-slate-900">AI Academic Assistant</h1>
-            <p className="text-xs text-slate-400">AI-powered · Fast streaming responses</p>
+            <p className="text-xs text-slate-500">AI-powered · Fast streaming responses</p>
           </div>
           <div className="ml-auto flex items-center gap-1.5">
             <div className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -218,7 +218,7 @@ export default function AIAssistantPage() {
           {/* Quick prompts — only when first message */}
           {messages.length <= 1 && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Quick Actions</p>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Quick Actions</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {quickPrompts.map((p) => (
                   <button
@@ -248,7 +248,7 @@ export default function AIAssistantPage() {
                   'text-[10px]',
                   msg.role === 'user'
                     ? 'bg-gradient-to-br from-emerald-500 to-green-500 text-white'
-                    : 'bg-gradient-to-br from-amber-400 to-orange-500 text-white'
+                    : 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white'
                 )}>
                   {msg.role === 'user' ? getInitials(profile?.name || 'Student') : 'AI'}
                 </AvatarFallback>
@@ -258,7 +258,7 @@ export default function AIAssistantPage() {
                 <div className={cn(
                   'rounded-2xl px-4 py-3 text-sm leading-relaxed',
                   msg.role === 'user'
-                    ? 'bg-gradient-to-br from-emerald-600 to-green-600 text-white rounded-tr-sm'
+                    ? 'bg-gradient-to-br from-emerald-700 to-emerald-600 text-white rounded-tr-sm'
                     : 'bg-white border border-slate-100 text-slate-800 shadow-sm rounded-tl-sm'
                 )}>
                   {msg.role === 'assistant'
@@ -268,17 +268,17 @@ export default function AIAssistantPage() {
                 </div>
 
                 <div className={cn('flex items-center gap-2', msg.role === 'user' ? 'flex-row-reverse' : 'flex-row')}>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-slate-500">
                     {msg.id === 'welcome'
                       ? 'Ready'
                       : msg.timestamp.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                   </span>
                   {msg.role === 'assistant' && msg.id !== 'welcome' && (
                     <div className="flex items-center gap-1">
-                      <button onClick={() => copyMessage(msg.content, msg.id)} className="rounded p-0.5 text-slate-300 hover:text-slate-500" title="Copy">
+                      <button onClick={() => copyMessage(msg.content, msg.id)} className="rounded p-0.5 text-slate-400 hover:text-slate-500" title="Copy">
                         <Copy className="h-3 w-3" />
                       </button>
-                      {copied === msg.id && <span className="text-[10px] text-emerald-500">Copied!</span>}
+                      {copied === msg.id && <span className="text-[10px] text-emerald-700">Copied!</span>}
                       <button
                         onClick={() => setLikedMessages((current) => {
                           const next = new Set(current)
@@ -286,7 +286,7 @@ export default function AIAssistantPage() {
                           else next.add(msg.id)
                           return next
                         })}
-                        className={cn('rounded p-0.5 hover:text-emerald-500', likedMessages.has(msg.id) ? 'text-emerald-500' : 'text-slate-300')}
+                        className={cn('rounded p-0.5 hover:text-emerald-500', likedMessages.has(msg.id) ? 'text-emerald-500' : 'text-slate-400')}
                         aria-label={likedMessages.has(msg.id) ? 'Remove positive feedback' : 'Mark response helpful'}
                       >
                         <ThumbsUp className="h-3 w-3" />
@@ -302,7 +302,7 @@ export default function AIAssistantPage() {
           {loading && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3">
               <Avatar className="h-8 w-8 shrink-0">
-                <AvatarFallback className="bg-gradient-to-br from-amber-400 to-orange-500 text-white text-[10px]">AI</AvatarFallback>
+                <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white text-[10px]">AI</AvatarFallback>
               </Avatar>
               <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-sm bg-white border border-slate-100 px-4 py-3 shadow-sm">
                 <div className="h-2 w-2 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: '0ms' }} />
@@ -349,7 +349,7 @@ export default function AIAssistantPage() {
               <Send className="h-3.5 w-3.5" />
             </Button>
           </div>
-          <p className="mt-2 text-center text-[10px] text-slate-300">
+          <p className="mt-2 text-center text-[10px] text-slate-500">
             AI-powered · Always verify important info with your instructor
           </p>
         </div>

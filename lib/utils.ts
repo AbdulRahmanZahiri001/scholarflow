@@ -105,6 +105,11 @@ export function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
+/** A course color that stays readable as text on light and dark pages. */
+export function courseTextColor(color?: string): string {
+  return `color-mix(in srgb, ${color ?? '#059669'} 65%, var(--course-ink))`
+}
+
 export function getInitials(name: string): string {
   return name
     .split(' ')

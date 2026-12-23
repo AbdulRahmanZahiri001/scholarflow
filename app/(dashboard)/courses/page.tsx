@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { cn, parseLocalDate } from '@/lib/utils'
+import { cn, parseLocalDate, courseTextColor } from '@/lib/utils'
 import { useAppStore } from '@/lib/app-store'
 import { useAuth } from '@/lib/auth-context'
 import { extractDocumentText } from '@/lib/client-document-extractor'
@@ -549,8 +549,8 @@ function CoursesPageInner() {
                         <Upload className="h-6 w-6 text-emerald-600" />
                       </div>
                       <p className="text-sm font-semibold text-slate-700">Drop your syllabus here</p>
-                      <p className="mt-1 text-xs text-slate-400">or click to browse</p>
-                      <p className="mt-3 text-[11px] text-slate-300">PDF, DOCX, TXT, or Markdown · Max 10 MB</p>
+                      <p className="mt-1 text-xs text-slate-500">or click to browse</p>
+                      <p className="mt-3 text-[11px] text-slate-500">PDF, DOCX, TXT, or Markdown · Max 10 MB</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -593,7 +593,7 @@ function CoursesPageInner() {
                     </div>
                   </div>
                   <p className="text-sm font-semibold text-slate-800">{freeUploadState === 'reading' ? 'Reading file...' : 'Parsing your syllabus...'}</p>
-                  {freeFileName && <p className="mt-1 text-xs text-slate-400 truncate max-w-xs">{freeFileName}</p>}
+                  {freeFileName && <p className="mt-1 text-xs text-slate-500 truncate max-w-xs">{freeFileName}</p>}
                   {freeUploadState === 'parsing' && (
                     <div className="mt-4 w-full max-w-xs space-y-2 text-left">
                       {[
@@ -604,7 +604,7 @@ function CoursesPageInner() {
                       ].map((step, i) => (
                         <div key={i} className="flex items-center gap-2 text-xs">
                           {step.done ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> : <div className="h-3.5 w-3.5 rounded-full border-2 border-slate-300 border-t-emerald-500 animate-spin" />}
-                          <span className={step.done ? 'text-slate-600' : 'text-slate-400'}>{step.label}</span>
+                          <span className={step.done ? 'text-slate-600' : 'text-slate-500'}>{step.label}</span>
                         </div>
                       ))}
                     </div>
@@ -704,7 +704,7 @@ function CoursesPageInner() {
                           return (
                             <div key={i} className="flex items-center justify-between py-1 border-b border-slate-50 last:border-0">
                               <span className={cn('text-sm flex-1 min-w-0 truncate pr-2', isExam ? 'text-rose-600 font-semibold' : isQuiz ? 'text-amber-600 font-medium' : 'text-slate-700')}>{d.title}</span>
-                              <span className="text-xs text-slate-400 shrink-0">{parseLocalDate(d.date).toLocaleDateString()}</span>
+                              <span className="text-xs text-slate-500 shrink-0">{parseLocalDate(d.date).toLocaleDateString()}</span>
                             </div>
                           )
                         })}
@@ -787,8 +787,8 @@ function CoursesPageInner() {
                     <Upload className="h-6 w-6 text-emerald-600" />
                   </div>
                   <p className="text-sm font-semibold text-slate-700">Drop your syllabus here</p>
-                  <p className="mt-1 text-xs text-slate-400">or click to browse</p>
-                  <p className="mt-3 text-[11px] text-slate-300">PDF, DOCX, TXT, or Markdown · Max 10 MB</p>
+                  <p className="mt-1 text-xs text-slate-500">or click to browse</p>
+                  <p className="mt-3 text-[11px] text-slate-500">PDF, DOCX, TXT, or Markdown · Max 10 MB</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -842,7 +842,7 @@ function CoursesPageInner() {
               <p className="text-sm font-semibold text-slate-800">
                 {uploadState === 'reading' ? 'Reading file...' : 'Parsing your syllabus...'}
               </p>
-              {fileName && <p className="mt-1 text-xs text-slate-400 truncate max-w-xs">{fileName}</p>}
+              {fileName && <p className="mt-1 text-xs text-slate-500 truncate max-w-xs">{fileName}</p>}
               {uploadState === 'parsing' && (
                 <div className="mt-4 w-full max-w-xs space-y-2 text-left">
                   {[
@@ -856,7 +856,7 @@ function CoursesPageInner() {
                         ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
                         : <div className="h-3.5 w-3.5 rounded-full border-2 border-slate-300 border-t-emerald-500 animate-spin" />
                       }
-                      <span className={step.done ? 'text-slate-600' : 'text-slate-400'}>{step.label}</span>
+                      <span className={step.done ? 'text-slate-600' : 'text-slate-500'}>{step.label}</span>
                     </div>
                   ))}
                 </div>
@@ -967,7 +967,7 @@ function CoursesPageInner() {
                                 'text-sm flex-1 min-w-0 truncate pr-2',
                                 isExam ? 'text-rose-600 font-semibold' : isQuiz ? 'text-amber-600 font-medium' : 'text-slate-700'
                               )}>{d.title}</span>
-                              <span className="text-xs text-slate-400 shrink-0">{parseLocalDate(d.date).toLocaleDateString()}</span>
+                              <span className="text-xs text-slate-500 shrink-0">{parseLocalDate(d.date).toLocaleDateString()}</span>
                             </div>
                           )
                         })}
@@ -1059,22 +1059,22 @@ function CourseCard({ course, onUploadSyllabus, onDelete }: { course: Course; on
         <div className="flex items-start justify-between mb-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-sm font-extrabold" style={{ color: course.color }}>{course.code}</span>
+              <span className="text-sm font-extrabold" style={{ color: courseTextColor(course.color) }}>{course.code}</span>
               <Badge variant="secondary" className="text-[9px]">{course.credits} cr</Badge>
             </div>
             <h3 className="text-base font-semibold text-slate-900 leading-tight">{course.name}</h3>
-            {course.instructor && <p className="mt-0.5 text-xs text-slate-400">{course.instructor}</p>}
+            {course.instructor && <p className="mt-0.5 text-xs text-slate-500">{course.instructor}</p>}
           </div>
           <div className="flex items-start gap-2 ml-2">
             {course.currentGrade !== undefined && (
               <div className="text-right">
-                <p className="text-xl font-extrabold" style={{ color: course.color }}>{course.currentGrade}%</p>
+                <p className="text-xl font-extrabold" style={{ color: courseTextColor(course.color) }}>{course.currentGrade}%</p>
                 <p className="text-xs font-semibold text-slate-500">{course.letterGrade}</p>
               </div>
             )}
             <button
               onClick={onDelete}
-              className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-rose-50 text-slate-300 hover:text-rose-500"
+              className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-500"
               title="Delete course"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -1083,10 +1083,10 @@ function CourseCard({ course, onUploadSyllabus, onDelete }: { course: Course; on
         </div>
 
         {course.schedule && (
-          <div className="flex items-center gap-1.5 mb-3 text-xs text-slate-400">
+          <div className="flex items-center gap-1.5 mb-3 text-xs text-slate-500">
             <Clock className="h-3 w-3" />
             {course.schedule}
-            {course.room && <><span className="text-slate-300">·</span><span>{course.room}</span></>}
+            {course.room && <><span className="text-slate-500">·</span><span>{course.room}</span></>}
           </div>
         )}
 
@@ -1118,7 +1118,7 @@ function CourseCard({ course, onUploadSyllabus, onDelete }: { course: Course; on
             </Button>
           )}
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onUploadSyllabus} title={course.syllabusUploaded ? 'Replace syllabus' : 'Upload syllabus'}>
-            <ChevronRight className="h-4 w-4 text-slate-400" />
+            <ChevronRight className="h-4 w-4 text-slate-500" />
           </Button>
         </div>
       </CardContent>

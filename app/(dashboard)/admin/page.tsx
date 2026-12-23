@@ -66,7 +66,7 @@ function StatCard({
           <div>
             <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
             <p className={`text-3xl font-bold mt-0.5 ${textColor}`}>{value}</p>
-            {sub && <p className="text-xs text-slate-400 mt-1">{sub}</p>}
+            {sub && <p className="text-xs text-slate-500 mt-1">{sub}</p>}
           </div>
         </CardContent>
       </Card>
@@ -243,7 +243,7 @@ export default function AdminPage() {
                 )}
               </CardTitle>
               <div className="relative w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                 <Input
                   placeholder="Search name, email, university…"
                   value={search}
@@ -256,12 +256,12 @@ export default function AdminPage() {
 
           <CardContent className="p-0">
             {loading ? (
-              <div className="flex items-center justify-center py-16 text-slate-400 gap-2">
+              <div className="flex items-center justify-center py-16 text-slate-500 gap-2">
                 <RefreshCw className="h-5 w-5 animate-spin" />
                 <span className="text-sm">Loading users…</span>
               </div>
             ) : filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+              <div className="flex flex-col items-center justify-center py-16 text-slate-500">
                 <Users className="h-10 w-10 mb-3 opacity-40" />
                 <p className="text-sm">{search ? 'No users match your search.' : 'No users yet.'}</p>
               </div>
@@ -293,13 +293,13 @@ export default function AdminPage() {
                           {user.email}
                         </td>
                         <td className="px-4 py-3 text-slate-600 dark:text-slate-300 max-w-[180px] truncate">
-                          {user.university_name || <span className="text-slate-300 dark:text-slate-600">—</span>}
+                          {user.university_name || <span className="text-slate-500 dark:text-slate-600">—</span>}
                         </td>
                         <td className="px-4 py-3 text-slate-600 dark:text-slate-300 max-w-[140px] truncate">
-                          {user.major || <span className="text-slate-300 dark:text-slate-600">—</span>}
+                          {user.major || <span className="text-slate-500 dark:text-slate-600">—</span>}
                         </td>
                         <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                          {user.year_of_study ? `Year ${user.year_of_study}` : <span className="text-slate-300 dark:text-slate-600">—</span>}
+                          {user.year_of_study ? `Year ${user.year_of_study}` : <span className="text-slate-500 dark:text-slate-600">—</span>}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           {user.gpa != null ? (
@@ -311,10 +311,10 @@ export default function AdminPage() {
                               {user.gpa.toFixed(2)}
                             </span>
                           ) : (
-                            <span className="text-slate-300 dark:text-slate-600">—</span>
+                            <span className="text-slate-500 dark:text-slate-600">—</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-slate-400 dark:text-slate-500 whitespace-nowrap text-xs">
+                        <td className="px-4 py-3 text-slate-500 dark:text-slate-500 whitespace-nowrap text-xs">
                           {new Date(user.created_at).toLocaleDateString('en-US', {
                             month: 'short', day: 'numeric', year: 'numeric',
                           })}
