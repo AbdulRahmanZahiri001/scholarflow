@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/lib/app-store'
+import { useFocus } from '@/lib/focus'
 import { useAuth } from '@/lib/auth-context'
 import { calculateStreak, streakMessage } from '@/lib/streak'
 import { detectConflicts, workloadScore } from '@/lib/conflicts'
@@ -34,7 +35,8 @@ export default function StudyPlannerPage() {
   const { tasks, calendarEvents, addTasks } = useAppStore()
   const { user } = useAuth()
 
-  const streak = calculateStreak(tasks)
+  const { sessions } = useFocus()
+  const streak = calculateStreak(tasks, sessions)
   const conflicts = detectConflicts(tasks)
   const workload = workloadScore(tasks)
 

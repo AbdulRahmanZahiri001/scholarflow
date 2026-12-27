@@ -16,7 +16,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAppStore } from '@/lib/app-store'
 import { useAuth } from '@/lib/auth-context'
-import { createFlashcardDeck, deleteFlashcardDeck, loadFlashcardDecks } from '@/lib/supabase-data'
+import { dueCards, knownCards, reviewCard } from '@/lib/flashcard-review'
+import { createFlashcardDeck, deleteFlashcardDeck, loadFlashcardDecks, saveDeckReviews } from '@/lib/supabase-data'
 import type { Flashcard, FlashcardDeck } from '@/lib/types'
 import { toast } from 'sonner'
 import { extractDocumentText } from '@/lib/client-document-extractor'
@@ -129,18 +130,22 @@ export default function FlashcardsPage() {
   const [quizResult, setQuizResult] = useState<QuizResult>(null)
   const [showQuizAnswer, setShowQuizAnswer] = useState(false)
   const [sessionDone, setSessionDone] = useState(false)
+  const [showHint, setShowHint] = useState(false)
+  const [activeDeckId, setActiveDeckId] = useState<string | null>(null)
 
   const currentCard = cards[cardIndex]
 
-  function openDeck(deck: FlashcardDeck) {
-    setCards(deck.cards)
+  function openDeck(deck: FlashcardDeck, startMode: Mode = 'study', positions?: number[]) {
+    setActiveDeckId(deck.id)
+    setCards(positions ? positions.map((position) => deck.cards[position]) : deck.cards)
     setCardIndex(0)
     setIsFlipped(false)
     setResults([])
     setQuizResult(null)
     setShowQuizAnswer(false)
+    setShowHint(false)
     setSessionDone(false)
-    setMode('study')
+    setMode(startMode)
   }
 
   // ── Generate ───────────────────────────────────────────────────────────────
@@ -187,7 +192,7 @@ export default function FlashcardsPage() {
       if (generatedCards.length === 0) {
         throw new Error('No flashcards were generated. Try providing more detailed content.')
       }
-      const deck: FlashcardDeck = { id: crypto.randomUUID(), title, cards: generatedCards, createdAt: new Date() }
+      const deck: FlashcardDeck = { id: crypto.randomUUID(), title, cards: generatedCards, reviews: {}, createdAt: new Date() }
       openDeck(deck)
       setDecks((previous) => [deck, ...previous])
       if (userId) {
@@ -222,12 +227,23 @@ export default function FlashcardsPage() {
 
   // ── Quiz mode ──────────────────────────────────────────────────────────────
 
+  function saveReview(remembered: boolean) {
+    const deck = decks.find((item) => item.id === activeDeckId)
+    const position = deck ? deck.cards.indexOf(currentCard) : -1
+    if (!deck || position < 0) return
+    const updated = { ...deck, reviews: { ...deck.reviews, [position]: reviewCard(deck.reviews[position], remembered) } }
+    setDecks((previous) => previous.map((item) => item.id === deck.id ? updated : item))
+    if (userId) saveDeckReviews(updated).catch((error) => toast.error(error instanceof Error ? error.message : 'Could not save your review'))
+  }
+
   function markQuiz(result: 'correct' | 'incorrect') {
+    saveReview(result === 'correct')
     setQuizResult(result)
     setResults(r => [...r, { card: currentCard, result }])
     setTimeout(() => {
       setQuizResult(null)
       setShowQuizAnswer(false)
+      setShowHint(false)
       if (cardIndex < cards.length - 1) {
         setCardIndex(i => i + 1)
       } else {
@@ -417,19 +433,26 @@ export default function FlashcardsPage() {
           {decks.length > 0 && (
             <Card>
               <CardContent className="p-5">
-                <p className="mb-3 text-sm font-semibold text-slate-800">Your flashcards</p>
+                <p className="text-sm font-semibold text-slate-800">Your flashcards</p>
+                <p className="mb-3 mt-0.5 text-xs text-slate-500">Cards you know come back after 1, 3, 7, 14 and 30 days. Cards you miss come back right away.</p>
                 <ul className="space-y-2">
-                  {decks.map((deck) => (
+                  {decks.map((deck) => {
+                    const due = dueCards(deck)
+                    return (
                     <li key={deck.id} className="flex items-center gap-2 rounded-xl border border-slate-100 p-1.5">
                       <button type="button" onClick={() => openDeck(deck)} className="min-w-0 flex-1 rounded-lg px-2 py-1.5 text-left hover:bg-slate-50">
                         <span className="block truncate text-sm font-medium text-slate-700">{deck.title}</span>
-                        <span className="text-xs text-slate-500">{deck.cards.length} cards · {deck.createdAt.toLocaleDateString()}</span>
+                        <span className="text-xs text-slate-500">{deck.cards.length} cards · {knownCards(deck)} well known</span>
                       </button>
+                      {due.length > 0
+                        ? <Button variant="gradient" size="sm" onClick={() => openDeck(deck, 'quiz', due)}>Review {due.length}</Button>
+                        : <span className="shrink-0 px-2 text-xs font-medium text-emerald-700">Done for now</span>}
                       <Button variant="ghost" size="icon" aria-label={`Delete ${deck.title}`} onClick={() => void removeDeck(deck)}>
                         <Trash2 className="h-4 w-4 text-slate-500" />
                       </Button>
                     </li>
-                  ))}
+                    )
+                  })}
                 </ul>
               </CardContent>
             </Card>
@@ -523,8 +546,11 @@ export default function FlashcardsPage() {
                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Question {cardIndex + 1}</span>
                 <p className="text-lg font-semibold text-slate-800 leading-relaxed">{currentCard.front}</p>
 
-                {currentCard.hint && !showQuizAnswer && (
-                  <button onClick={() => setShowQuizAnswer(true)} className="flex items-center gap-1.5 text-xs text-amber-600 hover:text-amber-700">
+                {currentCard.hint && showHint && !showQuizAnswer && (
+                  <p className="flex items-start gap-1.5 text-sm text-amber-700"><Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" />{currentCard.hint}</p>
+                )}
+                {currentCard.hint && !showHint && !showQuizAnswer && (
+                  <button onClick={() => setShowHint(true)} className="flex items-center gap-1.5 text-xs text-amber-600 hover:text-amber-700">
                     <Lightbulb className="h-3.5 w-3.5" /> Show hint
                   </button>
                 )}

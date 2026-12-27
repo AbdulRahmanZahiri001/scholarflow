@@ -9,7 +9,7 @@ import {
   addDays, startOfDay, max,
 } from 'date-fns'
 import {
-  ChevronLeft, ChevronRight, CalendarDays, Clock, Plus, Trash2,
+  ChevronLeft, ChevronRight, CalendarDays, Clock, Download, Plus, Trash2,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -22,7 +22,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch'
 import { useAppStore } from '@/lib/app-store'
 import { useAuth } from '@/lib/auth-context'
+import { buildICS } from '@/lib/ics-export'
 import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
 import type { CalendarEvent } from '@/lib/types'
 
 // Maps day abbreviations to JS getDay() values (0=Sun … 6=Sat).
@@ -187,6 +189,24 @@ export default function CalendarPage() {
     )
   }
 
+  function exportCalendar() {
+    const today = startOfDay(new Date())
+    const classes = makeClassEvents(courses, today, addDays(today, 120), user?.id ?? '')
+    const upcoming = events.filter((event) => event.type !== 'class' || !event.id.startsWith('class-'))
+    const all = [...upcoming, ...classes]
+    if (all.length === 0) {
+      toast.error('There is nothing in your calendar to export yet.')
+      return
+    }
+    const url = URL.createObjectURL(new Blob([buildICS(all)], { type: 'text/calendar;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'scholarflow.ics'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    toast.success(`${all.length} events exported. Import the file in Google Calendar, or open it in Apple Calendar or Outlook.`)
+  }
+
   function getEventsForDay(date: Date) {
     return events.filter((event) => isSameDay(new Date(event.startDate), date))
   }
@@ -235,7 +255,8 @@ export default function CalendarPage() {
           <h1 className="text-2xl font-bold text-slate-900">Calendar</h1>
           <p className="mt-1 text-sm text-slate-500">Track deadlines, exams, and important dates</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={exportCalendar}><Download className="h-3.5 w-3.5" />Export</Button>
           <Button variant="gradient" size="sm" className="gap-1.5 text-xs" onClick={() => openAddEvent()}><Plus className="h-3.5 w-3.5" />Add Event</Button>
           <Button
             variant={view === 'month' ? 'default' : 'outline'}

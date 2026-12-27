@@ -119,7 +119,28 @@ export interface FlashcardDeck {
   id: string
   title: string
   cards: Flashcard[]
+  /** Review state by card position; a missing card has never been reviewed */
+  reviews: Record<string, CardReview>
   createdAt: Date
+}
+
+export interface CardReview {
+  /** 0 is new or forgotten, 5 is well known */
+  box: number
+  due: string
+}
+
+export interface StudySession {
+  id: string
+  courseId?: string
+  minutes: number
+  startedAt: Date
+}
+
+export interface SavedChat {
+  id: string
+  title: string
+  updatedAt: Date
 }
 
 export interface GradeEntry {

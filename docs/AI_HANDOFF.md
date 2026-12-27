@@ -20,6 +20,12 @@ live chat or a lock service.
 
 ## Completed Work
 
+- 2026-12-27: Claude Code added saved AI chats, spaced flashcard reviews, a focus
+  timer (`/focus`), and calendar export, plus one green color system. Run
+  `202612270001_study_features.sql` before deploying. Also fixed the study streak
+  around the 10th of a month, flashcard hints, long AI chats, and doubled
+  pop-up messages. Lint, TypeScript, build and audit pass; features were tested
+  on a local Supabase with a stand-in for Groq.
 - 2026-12-23: Claude Code prepared ScholarFlow for release: database rules
   (`202612230001_security_hardening.sql`, run it before deploying), password
   reset, reliable syllabus imports with local dates, saved task scores and

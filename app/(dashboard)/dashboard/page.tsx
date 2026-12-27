@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { formatRelativeDate, getDueDateStatus, getEffectiveTaskStatus, getGradeColor, cn, courseTextColor } from '@/lib/utils'
 import { useAppStore } from '@/lib/app-store'
+import { useFocus } from '@/lib/focus'
 import { useAuth } from '@/lib/auth-context'
 import { calculateStreak } from '@/lib/streak'
 import { detectConflicts } from '@/lib/conflicts'
@@ -42,7 +43,8 @@ function gradeLetterAndColor(pct: number): { letter: string; barColor: string; t
 export default function DashboardPage() {
   const { tasks, courses } = useAppStore()
   const { profile } = useAuth()
-  const streak = calculateStreak(tasks)
+  const { sessions } = useFocus()
+  const streak = calculateStreak(tasks, sessions)
   const conflicts = detectConflicts(tasks)
   const now = new Date()
   const hour = now.getHours()
@@ -206,7 +208,7 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
             <Flame className="h-5 w-5 text-yellow-200 shrink-0" />
             <div className="flex-1 min-w-0">
               <span className="text-sm font-bold">{streak} day streak!</span>
-              <span className="ml-2 text-xs text-white/70">Keep completing tasks daily to maintain it.</span>
+              <span className="ml-2 text-xs text-white/70">Finish a task or a focus session every day to keep it.</span>
             </div>
             <Link href="/study-planner" className="shrink-0 flex items-center gap-1 rounded-lg bg-white/20 px-2.5 py-1 text-xs font-semibold hover:bg-white/30 transition-colors">
               View Planner <CalendarRange className="h-3 w-3" />

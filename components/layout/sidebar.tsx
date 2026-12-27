@@ -20,7 +20,7 @@ import {
   Zap,
   X,
   CalendarRange,
-  BrainCircuit, LifeBuoy, ShieldCheck
+  BrainCircuit, LifeBuoy, ShieldCheck, Timer
 } from 'lucide-react'
 import { cn, getEffectiveTaskStatus, getInitials } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -53,6 +53,7 @@ const baseNavItems: Array<{ group: string; items: NavItem[] }> = [
     items: [
       { href: '/ai-assistant', label: 'AI Assistant', icon: Sparkles, highlight: true },
       { href: '/study-planner', label: 'Study Planner', icon: CalendarRange },
+      { href: '/focus', label: 'Focus Timer', icon: Timer },
       { href: '/notes', label: 'Notes & Resources', icon: FileText },
       { href: '/community', label: 'Community', icon: MessageSquare },
       { href: '/planner', label: 'Academic Planner', icon: GraduationCap },

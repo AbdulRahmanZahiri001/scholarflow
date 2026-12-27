@@ -1,7 +1,7 @@
 'use client'
 
 import { supabase } from './supabase'
-import type { Flashcard, FlashcardDeck,
+import type { AIMessage, Flashcard, FlashcardDeck, SavedChat, StudySession,
   AudioStudyItem,
   CalendarEvent,
   Course,
@@ -582,7 +582,7 @@ export async function deleteNoteRecord(note: Note): Promise<void> {
 export async function loadFlashcardDecks(): Promise<FlashcardDeck[]> {
   const { data, error } = await supabase
     .from('flashcard_decks')
-    .select('id, title, cards, created_at')
+    .select('*')
     .order('created_at', { ascending: false })
     .limit(50)
   if (error) dataError('Could not load your flashcards', error)
@@ -590,6 +590,7 @@ export async function loadFlashcardDecks(): Promise<FlashcardDeck[]> {
     id: String(row.id),
     title: String(row.title ?? ''),
     cards: Array.isArray(row.cards) ? row.cards as Flashcard[] : [],
+    reviews: row.reviews && typeof row.reviews === 'object' ? row.reviews as FlashcardDeck['reviews'] : {},
     createdAt: dateOrUndefined(row.created_at) ?? new Date(),
   }))
 }
@@ -602,6 +603,81 @@ export async function createFlashcardDeck(deck: FlashcardDeck, userId: string): 
     cards: deck.cards,
   })
   if (error) dataError('Could not save these flashcards', error)
+}
+
+export async function saveDeckReviews(deck: FlashcardDeck): Promise<void> {
+  const { error } = await supabase.from('flashcard_decks').update({ reviews: deck.reviews }).eq('id', deck.id)
+  if (error) dataError('Could not save your review', error)
+}
+
+export async function loadStudySessions(since: Date): Promise<StudySession[]> {
+  const { data, error } = await supabase
+    .from('study_sessions')
+    .select('id, course_id, minutes, started_at')
+    .gte('started_at', since.toISOString())
+    .order('started_at', { ascending: false })
+    .limit(1000)
+  if (error) dataError('Could not load study time', error)
+  return ((data ?? []) as JsonObject[]).map((row) => ({
+    id: String(row.id),
+    courseId: typeof row.course_id === 'string' ? row.course_id : undefined,
+    minutes: numberOrUndefined(row.minutes) ?? 0,
+    startedAt: dateOrUndefined(row.started_at) ?? new Date(),
+  }))
+}
+
+export async function createStudySession(session: StudySession, userId: string): Promise<void> {
+  // Two open tabs finish the same timer, so a repeated id is ignored
+  const { error } = await supabase.from('study_sessions').upsert({
+    id: session.id,
+    student_id: userId,
+    course_id: session.courseId ?? null,
+    minutes: session.minutes,
+    started_at: session.startedAt.toISOString(),
+  }, { onConflict: 'id', ignoreDuplicates: true })
+  if (error) dataError('Could not save your study time', error)
+}
+
+export async function loadSavedChats(): Promise<SavedChat[]> {
+  const { data, error } = await supabase
+    .from('ai_chats')
+    .select('id, title, updated_at')
+    .order('updated_at', { ascending: false })
+    .limit(100)
+  if (error) dataError('Could not load your chats', error)
+  return ((data ?? []) as JsonObject[]).map((row) => ({
+    id: String(row.id),
+    title: String(row.title ?? 'Chat'),
+    updatedAt: dateOrUndefined(row.updated_at) ?? new Date(),
+  }))
+}
+
+export async function loadChatMessages(id: string): Promise<AIMessage[] | null> {
+  const { data, error } = await supabase.from('ai_chats').select('messages').eq('id', id).maybeSingle()
+  if (error) dataError('Could not open this chat', error)
+  if (!Array.isArray(data?.messages)) return null
+  return (data.messages as JsonObject[]).map((row) => ({
+    id: String(row.id),
+    role: row.role === 'user' ? 'user' : 'assistant',
+    content: String(row.content ?? ''),
+    timestamp: dateOrUndefined(row.timestamp) ?? new Date(),
+  }))
+}
+
+export async function saveChat(id: string, title: string, messages: AIMessage[], userId: string): Promise<void> {
+  const { error } = await supabase.from('ai_chats').upsert({
+    id,
+    student_id: userId,
+    title,
+    messages: messages.map(({ id: messageId, role, content, timestamp }) => ({ id: messageId, role, content, timestamp })),
+    updated_at: new Date().toISOString(),
+  })
+  if (error) dataError('Could not save this chat', error)
+}
+
+export async function deleteChat(id: string): Promise<void> {
+  const { error } = await supabase.from('ai_chats').delete().eq('id', id)
+  if (error) dataError('Could not delete this chat', error)
 }
 
 export async function deleteFlashcardDeck(id: string): Promise<void> {

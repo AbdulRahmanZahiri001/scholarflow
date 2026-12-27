@@ -179,14 +179,14 @@ export default function LandingPage() {
               <div className="h-2.5 w-2.5 rounded-full bg-rose-400" />
               <div className="h-2.5 w-2.5 rounded-full bg-amber-400" />
               <div className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-              <div className="mx-auto rounded-md bg-white px-16 py-1 text-[10px] text-slate-500">
+              <div className="mx-auto rounded-md bg-white px-4 py-1 sm:px-16 text-[10px] text-slate-500">
                 scholarflow.app/dashboard
               </div>
             </div>
             {/* Mock dashboard screenshot */}
-            <div className="grid grid-cols-[220px_1fr] bg-slate-50 min-h-[360px]">
+            <div className="grid grid-cols-1 bg-slate-50 sm:min-h-[360px] sm:grid-cols-[220px_1fr]">
               {/* Mini sidebar */}
-              <div className="bg-slate-950 p-4 flex flex-col gap-3">
+              <div className="hidden flex-col gap-3 bg-slate-950 p-4 sm:flex">
                 <div className="flex items-center gap-2 mb-4">
                   <div className="h-6 w-6 rounded-lg bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center">
                     <Zap className="h-3 w-3 text-white" />
@@ -307,14 +307,14 @@ export default function LandingPage() {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="mx-auto max-w-4xl overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 p-12 text-center shadow-2xl shadow-emerald-500/25"
+          className="mx-auto max-w-4xl overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-700 p-6 text-center sm:p-12 shadow-2xl shadow-emerald-500/25"
         >
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.1),transparent_60%)]" />
           <div className="relative">
             <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10">
               <Brain className="h-7 w-7 text-white" />
             </div>
-            <h2 className="mb-4 text-4xl font-extrabold text-white">
+            <h2 className="mb-4 text-3xl font-extrabold text-white sm:text-4xl">
               Ready to transform your academic life?
             </h2>
             <p className="mb-8 text-lg text-white/70">

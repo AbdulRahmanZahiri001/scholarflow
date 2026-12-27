@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { Sidebar } from '@/components/layout/sidebar'
 import { Topbar } from '@/components/layout/topbar'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Toaster } from 'sonner'
 import { AppProvider } from '@/lib/app-store'
 import { useAppStore } from '@/lib/app-store'
 import { PlannerProvider } from '@/lib/planner-store'
+import { FocusProvider } from '@/lib/focus'
 import { AlertCircle, Database, X } from 'lucide-react'
 
 function DataStatus() {
@@ -43,6 +43,7 @@ export default function DashboardLayout({
   return (
     <AppProvider>
       <PlannerProvider>
+      <FocusProvider>
       <div className="flex h-dvh overflow-hidden bg-slate-50">
         {/* Mobile backdrop */}
         <AnimatePresence>
@@ -80,7 +81,7 @@ export default function DashboardLayout({
           </motion.main>
         </div>
       </div>
-      <Toaster position="top-right" richColors closeButton />
+      </FocusProvider>
       </PlannerProvider>
     </AppProvider>
   )

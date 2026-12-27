@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { Suspense, useCallback, useState, useRef, useEffect, useMemo } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
   Sparkles, Send, BookOpen, FileText, BrainCircuit,
-  ListChecks, Zap, Copy, ThumbsUp, AlertCircle,
+  ListChecks, Zap, Copy, ThumbsUp, AlertCircle, History, SquarePen, Trash2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -13,7 +14,13 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { getInitials, cn } from '@/lib/utils'
 import { useAuth } from '@/lib/auth-context'
 import { useAppStore } from '@/lib/app-store'
-import type { AIMessage } from '@/lib/types'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { deleteChat, loadChatMessages, loadSavedChats, saveChat } from '@/lib/supabase-data'
+import type { AIMessage, SavedChat } from '@/lib/types'
+import { toast } from 'sonner'
+
+// Older messages stay visible, but the AI only needs the recent ones
+const MAX_SENT_MESSAGES = 20
 
 const STATIC_PROMPTS = [
   { icon: BrainCircuit, label: 'Create a study plan for finals', color: 'text-green-600' },
@@ -92,7 +99,16 @@ function renderBold(text: string): React.ReactNode {
 }
 
 export default function AIAssistantPage() {
-  const { profile } = useAuth()
+  return <Suspense><AIAssistant /></Suspense>
+}
+
+function AIAssistant() {
+  const { user, profile, loading: authLoading } = useAuth()
+  const userId = user?.id
+  const linkedChatId = useSearchParams().get('chat')
+  const chatIdRef = useRef<string | null>(null)
+  const [chats, setChats] = useState<SavedChat[]>([])
+  const [showChats, setShowChats] = useState(false)
   const { courses } = useAppStore()
 
   const quickPrompts = useMemo(() => {
@@ -115,10 +131,81 @@ export default function AIAssistantPage() {
   const [messages, setMessages] = useState<AIMessage[]>([WELCOME])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  // Also true while the answer is still being written
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
   const [likedMessages, setLikedMessages] = useState<Set<string>>(() => new Set())
   const bottomRef = useRef<HTMLDivElement>(null)
+
+  // The address keeps the open chat, so a refresh or a bookmark brings it back
+  const showChatInAddress = useCallback((id: string | null) => {
+    window.history.replaceState(null, '', id ? `/ai-assistant?chat=${id}` : '/ai-assistant')
+  }, [])
+
+  const openChat = useCallback(async (id: string) => {
+    try {
+      const saved = await loadChatMessages(id)
+      if (!saved) throw new Error('This chat no longer exists.')
+      chatIdRef.current = id
+      setMessages([WELCOME, ...saved])
+      setError(null)
+      setShowChats(false)
+      showChatInAddress(id)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not open this chat')
+      if (!chatIdRef.current) showChatInAddress(null)
+    }
+  }, [showChatInAddress])
+
+  useEffect(() => {
+    if (authLoading || !userId) return
+    let cancelled = false
+    loadSavedChats()
+      .then((saved) => { if (!cancelled) setChats(saved) })
+      .catch((err) => console.error(err))
+    return () => { cancelled = true }
+  }, [authLoading, userId])
+
+  useEffect(() => {
+    if (!userId || !linkedChatId || linkedChatId === chatIdRef.current) return
+    const timer = window.setTimeout(() => { void openChat(linkedChatId) }, 0)
+    return () => window.clearTimeout(timer)
+  }, [linkedChatId, openChat, userId])
+
+  function newChat() {
+    chatIdRef.current = null
+    setMessages([WELCOME])
+    setError(null)
+    setShowChats(false)
+    showChatInAddress(null)
+  }
+
+  async function removeChat(chat: SavedChat) {
+    if (!window.confirm(`Delete "${chat.title}"? This cannot be undone.`)) return
+    try {
+      await deleteChat(chat.id)
+      setChats((previous) => previous.filter((item) => item.id !== chat.id))
+      if (chatIdRef.current === chat.id) newChat()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not delete this chat')
+    }
+  }
+
+  async function persist(conversation: AIMessage[]) {
+    if (!userId) return
+    const id = chatIdRef.current ?? crypto.randomUUID()
+    const firstQuestion = conversation.find((message) => message.role === 'user')?.content ?? 'Chat'
+    const title = firstQuestion.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Chat'
+    try {
+      await saveChat(id, title, conversation, userId)
+      chatIdRef.current = id
+      showChatInAddress(id)
+      setChats((previous) => [{ id, title, updatedAt: new Date() }, ...previous.filter((item) => item.id !== id)])
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not save this chat')
+    }
+  }
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -126,7 +213,7 @@ export default function AIAssistantPage() {
 
   async function sendMessage(text?: string) {
     const content = text || input.trim()
-    if (!content || loading) return
+    if (!content || busy) return
 
     const userMsg: AIMessage = {
       id: `msg-${crypto.randomUUID()}`,
@@ -137,12 +224,14 @@ export default function AIAssistantPage() {
 
     setMessages((prev) => [...prev, userMsg])
     setInput('')
+    setBusy(true)
     setLoading(true)
     setError(null)
 
     try {
-      const history = [...messages, userMsg]
-        .filter((m) => m.id !== 'welcome')
+      const conversation = [...messages, userMsg].filter((m) => m.id !== 'welcome' && m.content.trim())
+      const history = conversation
+        .slice(-MAX_SENT_MESSAGES)
         .map((m) => ({ role: m.role, content: m.content }))
 
       const res = await fetch('/api/ai', {
@@ -176,6 +265,8 @@ export default function AIAssistantPage() {
           prev.map((m) => (m.id === aiMsgId ? { ...m, content: snapshot } : m))
         )
       }
+      if (!buf.text.trim()) throw new Error('The AI did not answer. Please try again.')
+      await persist([...conversation, { id: aiMsgId, role: 'assistant', content: buf.text, timestamp: new Date() }])
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Something went wrong'
       setError(msg === 'AI service not configured'
@@ -183,6 +274,8 @@ export default function AIAssistantPage() {
         : msg
       )
       setLoading(false)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -204,12 +297,46 @@ export default function AIAssistantPage() {
             <h1 className="text-base font-bold text-slate-900">AI Academic Assistant</h1>
             <p className="text-xs text-slate-500">AI-powered · Fast streaming responses</p>
           </div>
-          <div className="ml-auto flex items-center gap-1.5">
-            <div className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs text-emerald-600 font-medium">Online</span>
+          <div className="ml-auto flex items-center gap-2">
+            {userId && (
+              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setShowChats(true)} disabled={busy}>
+                <History className="h-3.5 w-3.5" /><span className="hidden sm:inline">History</span><span className="sr-only sm:hidden">History</span>
+              </Button>
+            )}
+            {messages.length > 1 && (
+              <Button variant="gradient" size="sm" className="gap-1.5" onClick={newChat} disabled={busy}>
+                <SquarePen className="h-3.5 w-3.5" />New chat
+              </Button>
+            )}
           </div>
         </div>
       </div>
+
+      <Dialog open={showChats} onOpenChange={setShowChats}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Your chats</DialogTitle>
+            <DialogDescription>Saved in your account. Only you can see them.</DialogDescription>
+          </DialogHeader>
+          {chats.length === 0 ? (
+            <p className="py-6 text-center text-sm text-slate-500">Your chats will appear here after the first answer.</p>
+          ) : (
+            <ul className="max-h-[60dvh] space-y-1 overflow-y-auto">
+              {chats.map((chat) => (
+                <li key={chat.id} className="flex items-center gap-1">
+                  <button type="button" onClick={() => void openChat(chat.id)} className="min-w-0 flex-1 rounded-lg px-3 py-2 text-left hover:bg-slate-50">
+                    <span className="block truncate text-sm font-medium text-slate-700">{chat.title}</span>
+                    <span className="text-xs text-slate-500">{chat.updatedAt.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                  </button>
+                  <Button variant="ghost" size="icon" aria-label={`Delete ${chat.title}`} onClick={() => void removeChat(chat)}>
+                    <Trash2 className="h-4 w-4 text-slate-500" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Messages */}
       <ScrollArea className="flex-1 px-4 py-4 md:px-8">
@@ -224,7 +351,7 @@ export default function AIAssistantPage() {
                   <button
                     key={p.label}
                     onClick={() => sendMessage(p.label)}
-                    disabled={loading}
+                    disabled={busy}
                     className="flex items-center gap-2 rounded-xl border border-slate-100 bg-white p-3 text-left text-xs font-medium text-slate-600 shadow-sm transition-all hover:border-emerald-200 hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50"
                   >
                     <p.icon className={`h-4 w-4 shrink-0 ${p.color}`} />
@@ -344,7 +471,7 @@ export default function AIAssistantPage() {
               size="icon"
               className="h-8 w-8 rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 text-white hover:from-emerald-600 hover:to-green-600"
               onClick={() => sendMessage()}
-              disabled={!input.trim() || loading}
+              disabled={!input.trim() || busy}
             >
               <Send className="h-3.5 w-3.5" />
             </Button>

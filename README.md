@@ -1,7 +1,7 @@
 # ScholarFlow
 
 ScholarFlow is a Next.js student portal for courses, syllabus imports, deadlines,
-grades, notes, calendars, community chat, degree planning, and AI study help.
+grades, notes, calendars, a focus timer, flashcard reviews, community chat, degree planning, and AI study help.
 
 ## Current Stack
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Bell, Search, Plus, ChevronDown, Menu, BookOpen, CheckSquare, FileText } from 'lucide-react'
+import { Bell, Search, Plus, ChevronDown, Menu, BookOpen, CheckSquare, FileText, Timer } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,9 +14,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { getInitials, getDueDateStatus, getEffectiveTaskStatus } from '@/lib/utils'
+import { cn, getInitials, getDueDateStatus, getEffectiveTaskStatus } from '@/lib/utils'
 import { useAuth } from '@/lib/auth-context'
 import { useAppStore } from '@/lib/app-store'
+import { formatClock, useFocus } from '@/lib/focus'
 import { format } from 'date-fns'
 import Link from 'next/link'
 
@@ -28,6 +29,7 @@ export function Topbar({ onMobileMenuClick }: TopbarProps) {
   const router = useRouter()
   const { profile, signOut } = useAuth()
   const { tasks, courses, notes } = useAppStore()
+  const { timer, secondsLeft } = useFocus()
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -149,6 +151,16 @@ export function Topbar({ onMobileMenuClick }: TopbarProps) {
       </div>
 
       <div className="ml-auto flex items-center gap-2">
+        {timer && (
+          <Link
+            href="/focus"
+            aria-label={`${timer.kind === 'focus' ? 'Focus' : 'Break'} timer, ${formatClock(secondsLeft)} left`}
+            className="flex h-9 items-center gap-1.5 rounded-full bg-emerald-50 px-3 text-xs font-bold tabular-nums text-emerald-700"
+          >
+            <Timer className={cn('h-3.5 w-3.5', timer.endsAt === undefined && 'opacity-50')} />
+            {formatClock(secondsLeft)}
+          </Link>
+        )}
         <Button
           variant="gradient"
           size="sm"
