@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { PodcastLine } from '@/lib/types'
-import { requireApiUser } from '@/lib/api-auth'
+import { requireAiUser } from '@/lib/api-auth'
 import { groqChat, GROQ_MODEL } from '@/lib/groq-client'
 
 export const runtime = 'nodejs'
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'AI service not configured' }, { status: 503 })
   }
 
-  const access = await requireApiUser()
+  const access = await requireAiUser()
   if (!access.ok) return access.response
 
   let body: unknown

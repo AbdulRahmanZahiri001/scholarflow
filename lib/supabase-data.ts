@@ -147,6 +147,15 @@ function mapNote(row: JsonObject, currentUserId: string, currentUserName: string
   }
 }
 
+const SHARED_NOTE_COLUMNS = 'id, author_id, course_id, course_code, title, excerpt, type, tags, subject, semester, year, university_name, status, is_verified, view_count, download_count, file_url, file_type, created_at, updated_at'
+
+export async function loadNoteContent(noteId: string): Promise<string> {
+  const { data, error } = await supabase.from('notes').select('content').eq('id', noteId).maybeSingle()
+  if (error) dataError('Could not open this note', error)
+  if (!data) throw new Error('This note is no longer shared.')
+  return String(data.content ?? '')
+}
+
 export async function loadUserAppData(userId: string, currentUserName: string): Promise<UserAppData> {
   const [
     coursesResult,
@@ -154,15 +163,18 @@ export async function loadUserAppData(userId: string, currentUserName: string): 
     categoriesResult,
     tasksResult,
     notesResult,
+    sharedNotesResult,
     eventsResult,
     gradesResult,
     audioResult,
   ] = await Promise.all([
     supabase.from('courses').select('*').eq('student_id', userId).order('created_at'),
-    supabase.from('syllabi').select('id, course_id, parse_status, extracted_data, uploaded_at').order('uploaded_at', { ascending: false }),
-    supabase.from('grade_categories').select('*').order('created_at'),
+    supabase.from('syllabi').select('id, course_id, parse_status, uploaded_at, courses!inner(student_id)').eq('courses.student_id', userId).order('uploaded_at', { ascending: false }),
+    supabase.from('grade_categories').select('*, courses!inner(student_id)').eq('courses.student_id', userId).order('created_at'),
     supabase.from('tasks').select('*').eq('student_id', userId).order('due_date', { ascending: true, nullsFirst: false }),
-    supabase.from('notes').select('*').order('updated_at', { ascending: false }),
+    supabase.from('notes').select('*').eq('author_id', userId).order('updated_at', { ascending: false }),
+    // Other students' shared notes come without their text, which can be very large
+    supabase.from('notes').select(SHARED_NOTE_COLUMNS).eq('type', 'shared').neq('author_id', userId).order('updated_at', { ascending: false }).limit(100),
     supabase.from('calendar_events').select('*').eq('student_id', userId).order('start_date'),
     supabase.from('grade_entries').select('*').eq('student_id', userId).order('created_at'),
     supabase.from('audio_study_items').select('*').eq('student_id', userId).order('created_at', { ascending: false }),
@@ -173,6 +185,7 @@ export async function loadUserAppData(userId: string, currentUserName: string): 
   if (categoriesResult.error) dataError('Could not load grade categories', categoriesResult.error)
   if (tasksResult.error) dataError('Could not load tasks', tasksResult.error)
   if (notesResult.error) dataError('Could not load notes', notesResult.error)
+  if (sharedNotesResult.error) dataError('Could not load shared notes', sharedNotesResult.error)
   if (eventsResult.error) dataError('Could not load calendar events', eventsResult.error)
   if (gradesResult.error) dataError('Could not load grades', gradesResult.error)
   if (audioResult.error) dataError('Could not load audio items', audioResult.error)
@@ -263,7 +276,10 @@ export async function loadUserAppData(userId: string, currentUserName: string): 
 
   const courseById = new Map(courses.map((course) => [course.id, course]))
   const tasks = ((tasksResult.data ?? []) as JsonObject[]).map((row) => mapTask(row, courseById))
-  const notes = ((notesResult.data ?? []) as JsonObject[]).map((row) => mapNote(row, userId, currentUserName))
+  const notes = [
+    ...((notesResult.data ?? []) as JsonObject[]).map((row) => mapNote(row, userId, currentUserName)),
+    ...((sharedNotesResult.data ?? []) as JsonObject[]).map((row) => ({ ...mapNote(row, userId, currentUserName), contentPending: true })),
+  ].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
   const calendarEvents: CalendarEvent[] = ((eventsResult.data ?? []) as JsonObject[]).map((row) => {
     const courseId = typeof row.course_id === 'string' ? row.course_id : undefined
     return {

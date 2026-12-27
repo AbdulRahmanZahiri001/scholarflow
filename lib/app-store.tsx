@@ -16,6 +16,7 @@ import {
   updateNoteRecord,
   deleteCalendarEventRecord,
   deleteTaskRecord,
+  loadNoteContent,
   loadUserAppData,
   saveGradeScore,
   saveSyllabusImport as persistSyllabusImport,
@@ -111,6 +112,8 @@ interface AppStore {
   addNote: (note: Note, file?: File) => void
   updateNote: (id: string, patch: Partial<Pick<Note, 'title' | 'content' | 'courseId' | 'courseCode' | 'tags' | 'excerpt'>>) => void
   deleteNote: (id: string) => void
+  /** The full text of a note, loading it first when needed. */
+  getNoteContent: (note: Note) => Promise<string>
   addAudioItem: (item: AudioStudyItem) => void
   addAudioItems: (items: AudioStudyItem[]) => Promise<void>
   saveSyllabusImport: (input: SyllabusImportInput) => Promise<void>
@@ -348,6 +351,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (user && note) void deleteNoteRecord(note).catch(handlePersistenceError)
   }, [handlePersistenceError, notes, user])
 
+  const getNoteContent = useCallback(async (note: Note) => {
+    if (!note.contentPending) return note.content || note.excerpt || ''
+    const content = await loadNoteContent(note.id)
+    setNotes((previous) => previous.map((item) => item.id === note.id ? { ...item, content, contentPending: false } : item))
+    return content
+  }, [])
+
   const addAudioItem = useCallback((incoming: AudioStudyItem) => {
     const item = { ...incoming, id: isUuid(incoming.id) ? incoming.id : uuid() }
     setAudioItems((previous) => [item, ...previous])
@@ -445,6 +455,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addNote,
       updateNote,
       deleteNote,
+      getNoteContent,
       addAudioItem,
       addAudioItems,
       saveSyllabusImport,

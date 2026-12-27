@@ -1,0 +1,46 @@
+name: Checks
+
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Start a local Supabase with every migration
+        run: |
+          cp supabase/schema.sql supabase/migrations/202601010001_schema.sql
+          npx --yes supabase@3.8.0 start -x studio,postgres-meta,edge-runtime,logflare,vector,imgproxy,supavisor
+      - name: Test the database rules
+        run: |
+          export TEST_SUPABASE_ANON_KEY="$(npx supabase@3.8.0 status -o env | grep '^ANON_KEY=' | cut -d'"' -f2)"
+          npm run test:db

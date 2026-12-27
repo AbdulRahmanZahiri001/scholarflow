@@ -32,7 +32,7 @@ const labelConfig = {
 }
 
 export default function NotesPage() {
-  const { notes, courses, addNote, updateNote, deleteNote } = useAppStore()
+  const { notes, courses, addNote, updateNote, deleteNote, getNoteContent } = useAppStore()
   const { user, profile } = useAuth()
   const [search, setSearch] = useState('')
   const [tab, setTab] = useState('all')
@@ -49,6 +49,18 @@ export default function NotesPage() {
   const [uploadFile, setUploadFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+
+  async function openNote(note: Note) {
+    setViewNote(note)
+    setAiSummary(null)
+    if (!note.contentPending) return
+    try {
+      const content = await getNoteContent(note)
+      setViewNote((current) => current?.id === note.id ? { ...note, content, contentPending: false } : current)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not open this note')
+    }
+  }
 
   function openEdit(note: Note) {
     setEditNote(note)
@@ -159,7 +171,12 @@ export default function NotesPage() {
       return
     }
 
-    const blob = new Blob([note.content], { type: 'text/plain;charset=utf-8' })
+    const text = await getNoteContent(note).catch(() => null)
+    if (text === null) {
+      toast.error('Could not download this note')
+      return
+    }
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = url
@@ -172,13 +189,14 @@ export default function NotesPage() {
     setLoadingSummary(note.id)
     setSummaryError(null)
     try {
+      const text = await getNoteContent(note)
       const res = await fetch('/api/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           messages: [{
             role: 'user',
-            content: `Please provide a concise AI summary of this note titled "${note.title}"${note.courseCode ? ` from ${note.courseCode}` : ''}. Content: ${(note.content || note.excerpt || 'No content available').slice(0, 3500)}. Format it with key points and main takeaways.`
+            content: `Please provide a concise AI summary of this note titled "${note.title}"${note.courseCode ? ` from ${note.courseCode}` : ''}. Content: ${(text || 'No content available').slice(0, 3500)}. Format it with key points and main takeaways.`
           }]
         }),
       })
@@ -254,7 +272,7 @@ export default function NotesPage() {
             <NoteCard
               note={note}
               currentUserId={user?.id ?? 'student-001'}
-              onView={() => { setViewNote(note); setAiSummary(null) }}
+              onView={() => void openNote(note)}
               onEdit={() => openEdit(note)}
               onDelete={() => {
                 if (!window.confirm(`Delete "${note.title}"? This cannot be undone.`)) return
@@ -296,7 +314,7 @@ export default function NotesPage() {
                   </div>
                 )}
                 <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-                  {viewNote.content || viewNote.excerpt || 'No content available.'}
+                  {viewNote.contentPending ? 'Loading...' : viewNote.content || viewNote.excerpt || 'No content available.'}
                 </div>
 
                 {/* AI Summary section */}

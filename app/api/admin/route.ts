@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
@@ -6,7 +6,7 @@ import { cookies } from 'next/headers'
 // The page has a client-side guard; this independent server check ensures a
 // direct API call from a non-admin is rejected before data is returned.
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const cookieStore = await cookies()
 
   const supabase = createServerClient(
@@ -37,30 +37,24 @@ export async function GET() {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  // ─── Fetch all users (RLS "Admin reads all profiles" policy allows this) ───
-  const { data: users, error: usersError } = await supabase
+  // Quotes and separators have a meaning in the filter, so only plain text is allowed
+  const search = (req.nextUrl.searchParams.get('q') ?? '').replace(/[^\p{L}\p{N}@._\- ]/gu, '').trim().slice(0, 80)
+  let list = supabase
     .from('student_profiles')
     .select('id, name, email, university_name, major, year_of_study, gpa, is_admin, created_at')
     .order('created_at', { ascending: false })
+    .limit(100)
+  if (search) {
+    list = list.or(['name', 'email', 'university_name', 'major'].map((column) => `${column}.ilike."%${search}%"`).join(','))
+  }
 
-  if (usersError) {
+  const [{ data: users, error: usersError }, { data: stats, error: statsError }] = await Promise.all([
+    list,
+    supabase.rpc('admin_overview'),
+  ])
+  if (usersError || statsError) {
     return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 })
   }
 
-  const now = new Date()
-  const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
-
-  const universities = new Set(
-    (users ?? []).map(u => u.university_name).filter(Boolean)
-  )
-
-  return NextResponse.json({
-    users: users ?? [],
-    stats: {
-      total:       users?.length ?? 0,
-      newThisWeek: (users ?? []).filter(u => new Date(u.created_at) > oneWeekAgo).length,
-      universities: universities.size,
-      admins:      (users ?? []).filter(u => u.is_admin).length,
-    },
-  })
+  return NextResponse.json({ users: users ?? [], stats })
 }

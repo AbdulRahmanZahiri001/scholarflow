@@ -5,9 +5,12 @@ import { NextResponse, type NextRequest } from 'next/server'
 // Rate limiter — in-memory sliding-window (resets on cold start / redeploy)
 // ---------------------------------------------------------------------------
 const RATE_LIMIT_WINDOW_MS = 60_000  // 1 minute
-const RATE_LIMIT_MAX_API   = 30      // max 30 API calls per IP per minute
-const RATE_LIMIT_MAX_PAGE  = 200     // max 200 page loads per IP per minute
-const RATE_LIMIT_MAX_LINK  = 8_000   // max 8000 background link fetches (200 page loads x 40)
+// A whole campus can share one IP address, so these only stop floods. AI requests
+// are limited per student in lib/api-auth.ts.
+const RATE_LIMIT_MAX_API    = 600     // API calls per IP per minute
+const RATE_LIMIT_MAX_SIGNUP = 60      // new accounts per IP per minute
+const RATE_LIMIT_MAX_PAGE   = 1_500   // page loads per IP per minute
+const RATE_LIMIT_MAX_LINK   = 60_000  // background link fetches (1500 page loads x 40)
 
 interface Window { count: number; resetAt: number }
 const rateLimitStore = new Map<string, Window>()
@@ -56,8 +59,9 @@ export async function proxy(request: NextRequest) {
 
   // Rate-limit API routes more aggressively
   if (pathname.startsWith('/api/')) {
-    const key = getRateLimitKey(request, 'api')
-    if (isRateLimited(key, RATE_LIMIT_MAX_API)) {
+    const isSignup = pathname === '/api/auth/signup'
+    const key = getRateLimitKey(request, isSignup ? 'signup' : 'api')
+    if (isRateLimited(key, isSignup ? RATE_LIMIT_MAX_SIGNUP : RATE_LIMIT_MAX_API)) {
       return new NextResponse(
         JSON.stringify({ error: 'Too many requests. Please slow down.' }),
         {

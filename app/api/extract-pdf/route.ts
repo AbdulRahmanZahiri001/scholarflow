@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireApiUser } from '@/lib/api-auth'
+import { isSupabaseReady } from '@/lib/supabase'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -77,6 +79,12 @@ function extractionFailure(error: unknown): NextResponse {
 }
 
 export async function POST(req: NextRequest) {
+  // Reading files is heavy work, so only the keyless local demo may do it without an account
+  if (isSupabaseReady()) {
+    const access = await requireApiUser()
+    if (!access.ok) return access.response
+  }
+
   try {
     const contentLength = Number(req.headers.get('content-length') ?? 0)
     if (contentLength > (MAX_FILE_SIZE + 65_536)) {

@@ -91,9 +91,20 @@ Scanned image-only PDFs need OCR before import. Files are limited to 10 MB.
 ```bash
 npm run lint
 npx tsc --noEmit
+npm test
 npm run build
 npm audit --omit=dev
 ```
+
+GitHub runs these checks on every push, plus `npm run test:db`, which tests the
+database rules on a local Supabase (see `.github/workflows/checks.yml`).
+
+## Limits
+
+- AI: 10 requests per minute and 150 per day for each student, set in
+  `use_ai_request()` in `supabase/migrations/202612280001_scale_and_limits.sql`.
+- Chat: 30 messages per minute for each student.
+- `proxy.ts` stops floods per IP address. It allows a whole campus behind one address.
 
 ## AI-Agent Coordination
 

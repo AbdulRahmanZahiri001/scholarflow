@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { isSupabaseReady, supabase } from './supabase'
 
 export const MAX_SUPPORT_LENGTH = 2000
+const UNREAD_CHECK_MS = 2 * 60_000
 
 export interface SupportMessage {
   id: string
@@ -12,6 +13,10 @@ export interface SupportMessage {
   content: string
   created_at: string
   read_at: string | null
+}
+
+export interface InboxMessage extends SupportMessage {
+  student_profiles: { name: string; email: string } | null
 }
 
 const COLUMNS = 'id, student_id, from_admin, content, created_at, read_at'
@@ -28,14 +33,14 @@ export async function loadSupportThread(studentId: string): Promise<SupportMessa
 }
 
 /** Newest messages of every student. The database only answers this for admins. */
-export async function loadSupportInbox(): Promise<SupportMessage[]> {
+export async function loadSupportInbox(): Promise<InboxMessage[]> {
   const { data, error } = await supabase
     .from('support_messages')
-    .select(COLUMNS)
+    .select(`${COLUMNS}, student_profiles(name, email)`)
     .order('created_at', { ascending: false })
     .limit(1000)
   if (error) throw new Error(error.message)
-  return (data ?? []) as SupportMessage[]
+  return (data ?? []) as unknown as InboxMessage[]
 }
 
 export async function sendSupportMessage(studentId: string, content: string, fromAdmin: boolean): Promise<SupportMessage> {
@@ -88,8 +93,25 @@ export function useUnreadSupport(userId: string | undefined, isAdmin: boolean): 
       if (!cancelled && !error) setUnread(total ?? 0)
     }
     void count()
-    const stop = subscribeToSupport(() => { void count() })
-    return () => { cancelled = true; stop() }
+    if (isAdmin) {
+      const stop = subscribeToSupport(() => { void count() })
+      return () => { cancelled = true; stop() }
+    }
+    // Students check when they come back to the tab and every few minutes. A live
+    // connection for every open tab would use up the project's connection limit.
+    let last = Date.now()
+    function check() {
+      if (document.hidden || Date.now() - last < UNREAD_CHECK_MS) return
+      last = Date.now()
+      void count()
+    }
+    const interval = window.setInterval(check, UNREAD_CHECK_MS)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      cancelled = true
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', check)
+    }
   }, [isAdmin, userId])
 
   return userId ? unread : 0

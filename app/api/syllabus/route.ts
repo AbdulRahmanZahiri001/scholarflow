@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requireApiUser } from '@/lib/api-auth'
+import { requireAiUser } from '@/lib/api-auth'
 import { parseSyllabusLocally, type ParsedSyllabusData } from '@/lib/basic-syllabus-parser'
 import { groqChat, GROQ_MODEL } from '@/lib/groq-client'
 
@@ -130,11 +130,13 @@ export async function POST(req: NextRequest) {
     return basicResponse(basicData, 'Basic parser used in demo mode. Sign in for AI-enhanced extraction.')
   }
 
-  const access = await requireApiUser()
+  const access = await requireAiUser()
   if (!access.ok) {
     return basicResponse(
       basicData,
-      'Basic parser used because account verification is currently unavailable.',
+      access.response.status === 429
+        ? 'Basic parser used because you reached your AI limit for now.'
+        : 'Basic parser used because account verification is currently unavailable.',
     )
   }
 

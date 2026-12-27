@@ -1,7 +1,7 @@
 import Groq, { APIError } from 'groq-sdk'
 import type { ChatCompletionCreateParamsStreaming } from 'groq-sdk/resources/chat/completions'
 import { NextRequest, NextResponse } from 'next/server'
-import { requireApiUser } from '@/lib/api-auth'
+import { requireAiUser } from '@/lib/api-auth'
 import { GROQ_MODEL } from '@/lib/groq-client'
 
 export const maxDuration = 60
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'AI service not configured' }, { status: 503 })
     }
 
-    const access = await requireApiUser()
+    const access = await requireAiUser()
     if (!access.ok) return access.response
 
     let body: unknown

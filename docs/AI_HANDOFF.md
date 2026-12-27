@@ -20,6 +20,10 @@ live chat or a lock service.
 
 ## Completed Work
 
+- 2026-12-27: Claude Code prepared for 1,000+ students and tested with 1,500 on a
+  local Supabase: smaller data loads, paged chat, AI limits per student, stricter
+  rules, automatic tests (`npm test`, `npm run test:db`) and GitHub checks. Run
+  `202612280001_scale_and_limits.sql` before deploying.
 - 2026-12-27: Claude Code added saved AI chats, spaced flashcard reviews, a focus
   timer (`/focus`), and calendar export, plus one green color system. Run
   `202612270001_study_features.sql` before deploying. Also fixed the study streak

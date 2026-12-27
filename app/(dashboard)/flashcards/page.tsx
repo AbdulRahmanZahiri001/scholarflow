@@ -87,7 +87,7 @@ function FlipCard({ card, isFlipped, onClick }: { card: Flashcard; isFlipped: bo
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function FlashcardsPage() {
-  const { notes } = useAppStore()
+  const { notes, getNoteContent } = useAppStore()
   const { user } = useAuth()
   const userId = user?.id
   const [decks, setDecks] = useState<FlashcardDeck[]>([])
@@ -161,7 +161,7 @@ export default function FlashcardsPage() {
       if (tab === 'note') {
         const note = notes.find(n => n.id === selectedNote)
         if (!note) throw new Error('Select a note first')
-        source = note.content || note.excerpt || ''
+        source = await getNoteContent(note)
         title = note.title
       } else if (tab === 'pdf') {
         if (!pdfFile) throw new Error('Upload a PDF first')

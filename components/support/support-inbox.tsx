@@ -6,11 +6,11 @@ import { ChevronLeft, LifeBuoy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
-import { loadSupportInbox, subscribeToSupport, type SupportMessage } from '@/lib/support'
+import { loadSupportInbox, subscribeToSupport, type InboxMessage } from '@/lib/support'
 import { SupportThread } from './support-thread'
 
-export function SupportInbox({ people }: { people: Array<{ id: string; name: string; email: string }> }) {
-  const [messages, setMessages] = useState<SupportMessage[]>([])
+export function SupportInbox() {
+  const [messages, setMessages] = useState<InboxMessage[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [error, setError] = useState(false)
 
@@ -30,13 +30,13 @@ export function SupportInbox({ people }: { people: Array<{ id: string; name: str
   }, [refresh])
 
   // Messages arrive newest first, so the first one of each student is the latest
-  const threads = new Map<string, { latest: SupportMessage; unread: number }>()
+  const threads = new Map<string, { latest: InboxMessage; unread: number }>()
   for (const message of messages) {
     const thread = threads.get(message.student_id) ?? { latest: message, unread: 0 }
     if (!message.from_admin && !message.read_at) thread.unread += 1
     threads.set(message.student_id, thread)
   }
-  const personOf = (id: string) => people.find((person) => person.id === id)
+  const personOf = (id: string) => threads.get(id)?.latest.student_profiles
   const current = selected ? personOf(selected) : undefined
 
   return (

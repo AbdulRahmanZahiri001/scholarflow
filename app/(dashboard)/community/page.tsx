@@ -153,6 +153,9 @@ async function translateText(text: string, targetLang: string): Promise<string> 
 
 // ── Component ────────────────────────────────────────────────────────────────
 
+const MESSAGE_PAGE = 100
+const MEMBER_PAGE = 200
+
 function CommunityPageInner() {
   const [rooms, setRooms] = useState<ChatRoom[]>([])
   const [myRoomIds, setMyRoomIds] = useState<Set<string>>(new Set())
@@ -165,6 +168,8 @@ function CommunityPageInner() {
   const [joiningRoomId, setJoiningRoomId] = useState<string | null>(null)
   const searchParams = useSearchParams()
   const [showMembers, setShowMembers] = useState(true)
+  const [hasOlder, setHasOlder] = useState<Record<string, boolean>>({})
+  const [loadingOlder, setLoadingOlder] = useState(false)
   // Phones show either the room list or the chat
   const [showRoomList, setShowRoomList] = useState(false)
   const [roomMembersList, setRoomMembersList] = useState<MemberInfo[]>([])
@@ -212,7 +217,9 @@ function CommunityPageInner() {
   const selectedLangData = LANGUAGES.find((l) => l.code === selectedLang) ?? LANGUAGES[0]
 
   useEffect(() => { activeRoomRef.current = activeRoomId }, [activeRoomId])
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [roomMessages, activeRoomId])
+  // Follow new messages, but stay in place when older ones are loaded above
+  const newestMessageId = roomMessages.at(-1)?.id
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [newestMessageId, activeRoomId])
 
   // ── Deep-link: ?join=<roomId> ─────────────────────────────────────────────
   useEffect(() => {
@@ -260,6 +267,7 @@ function CommunityPageInner() {
   const fetchRoomMembers = useCallback(async (roomId: string) => {
     const { data } = await supabase
       .from('room_members').select('student_id,role,member_name').eq('room_id', roomId)
+      .order('role', { ascending: false }).order('joined_at').limit(MEMBER_PAGE)
     setRoomMembersList(
       (data ?? []).map((m) => {
         const row = m as MemberRow
@@ -268,15 +276,21 @@ function CommunityPageInner() {
     )
   }, [])
 
-  const fetchMessages = useCallback(async (roomId: string) => {
-    const { data, error } = await supabase
+  // Newest messages first, so busy rooms stay fast and never miss the latest ones
+  const fetchMessages = useCallback(async (roomId: string, before?: Date) => {
+    let query = supabase
       .from('chat_messages')
       .select('id,room_id,sender_id,sender_name,content,type,file_url,file_name,file_size,file_mime,created_at')
       .eq('room_id', roomId)
-      .order('created_at', { ascending: true })
+      .order('created_at', { ascending: false })
+      .limit(MESSAGE_PAGE)
+    if (before) query = query.lt('created_at', before.toISOString())
+    const { data, error } = await query
     if (error) throw error
     const mapped = (data ?? []).map((row) => mapMessage(row as MessageRow))
-    setAllMessages((prev) => [...prev.filter((m) => m.roomId !== roomId), ...mapped])
+    const received = new Set(mapped.map((message) => message.id))
+    setAllMessages((prev) => [...prev.filter((m) => before ? !received.has(m.id) : m.roomId !== roomId), ...mapped])
+    setHasOlder((prev) => ({ ...prev, [roomId]: mapped.length === MESSAGE_PAGE }))
   }, [])
 
   const refreshRooms = useCallback(async (userId: string, preserveActive = true) => {
@@ -289,9 +303,10 @@ function CommunityPageInner() {
     const roomRows = (roomData ?? []) as RoomRow[]
     if (roomRows.length === 0) { setRooms([]); setMyRoomIds(new Set()); setActiveRoomId(null); setAllMessages([]); return }
 
-    // Use simple select (no new columns) so this works even before the roles migration is applied
-    const { data: memberData, error: memberError } = await supabase
-      .from('room_members').select('room_id,student_id').in('room_id', roomRows.map((r) => r.id))
+    const [{ data: memberData, error: memberError }, { data: countData }] = await Promise.all([
+      supabase.from('room_members').select('room_id').eq('student_id', userId),
+      supabase.rpc('room_member_counts'),
+    ])
 
     // If the query failed for any reason, preserve existing myRoomIds rather than wiping them
     if (memberError) {
@@ -300,15 +315,10 @@ function CommunityPageInner() {
       return
     }
 
-    const counts = (memberData ?? []).reduce<Record<string, number>>((acc, item) => {
-      const row = item as { room_id: string; student_id: string }
-      acc[row.room_id] = (acc[row.room_id] ?? 0) + 1
-      return acc
-    }, {})
-
-    const joinedIds = (memberData ?? [])
-      .filter((item) => (item as { room_id: string; student_id: string }).student_id === userId)
-      .map((item) => (item as { room_id: string; student_id: string }).room_id)
+    const counts = Object.fromEntries(
+      ((countData ?? []) as Array<{ room_id: string; members: number }>).map((row) => [row.room_id, Number(row.members)]),
+    )
+    const joinedIds = ((memberData ?? []) as Array<{ room_id: string }>).map((row) => row.room_id)
 
     const joined = new Set(joinedIds)
     setMyRoomIds(joined)
@@ -372,7 +382,8 @@ function CommunityPageInner() {
     if (chatMode !== 'realtime' || !authUserId) return
     const channel = supabase.channel(`rooms-${authUserId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_rooms' }, () => { void refreshRooms(authUserId, true) })
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_members' }, () => { void refreshRooms(authUserId, true) })
+      // Only this student's own memberships: listening to everyone's would reload every open app on each join
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_members', filter: `student_id=eq.${authUserId}` }, () => { void refreshRooms(authUserId, true) })
       .subscribe()
     return () => { void supabase.removeChannel(channel) }
   }, [authUserId, chatMode, refreshRooms])
@@ -385,10 +396,12 @@ function CommunityPageInner() {
         (payload) => {
           const incoming = mapMessage(payload.new as MessageRow)
           setAllMessages((prev) => prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming])
+          // Joins and leaves are announced with a system message
+          if (incoming.type === 'system') void fetchRoomMembers(activeRoomId)
         })
       .subscribe()
     return () => { void supabase.removeChannel(channel) }
-  }, [activeRoomId, chatMode])
+  }, [activeRoomId, chatMode, fetchRoomMembers])
 
   // ── Switch room ────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -450,6 +463,15 @@ function CommunityPageInner() {
       room_id: roomId, sender_id: authUserId, sender_name: 'System',
       content, type: 'system',
     })
+  }
+
+  async function loadOlderMessages() {
+    const oldest = roomMessages[0]
+    if (!activeRoomId || !oldest || loadingOlder) return
+    setLoadingOlder(true)
+    try { await fetchMessages(activeRoomId, oldest.createdAt) }
+    catch (err) { setChatError(getErrorMessage(err)) }
+    finally { setLoadingOlder(false) }
   }
 
   // ── Typing indicator ──────────────────────────────────────────────────────
@@ -945,6 +967,13 @@ function CommunityPageInner() {
                   </div>
                 ) : (
                   <div className="space-y-1">
+                    {activeRoomId && hasOlder[activeRoomId] && (
+                      <div className="flex justify-center pb-2">
+                        <Button variant="outline" size="sm" onClick={() => void loadOlderMessages()} disabled={loadingOlder}>
+                          {loadingOlder ? 'Loading...' : 'Show older messages'}
+                        </Button>
+                      </div>
+                    )}
                     {roomMessages.map((msg, i) => {
                       const isMe = msg.senderId === currentUser.id
                       const isSystem = msg.type === 'system'

@@ -110,7 +110,7 @@ function HostBadge({ host, active }: { host: 'HOST_1' | 'HOST_2'; active: boolea
 
 // ─── Main component ──────────────────────────────────────────────────────────
 export default function AudioStudyPage() {
-  const { notes, audioItems, addAudioItems, dataMode } = useAppStore()
+  const { notes, audioItems, addAudioItems, getNoteContent, dataMode } = useAppStore()
 
   // Player state
   const [activeId, setActiveId] = useState<string>('')
@@ -333,7 +333,7 @@ export default function AudioStudyPage() {
       if (tab === 'note') {
         const note = notes.find(n => n.id === selectedNote)
         if (!note) throw new Error('Select a note first')
-        source = note.content || note.excerpt || ''
+        source = await getNoteContent(note)
         title = note.title
       } else if (tab === 'pdf') {
         if (!pdfFile) throw new Error('Upload a PDF first')

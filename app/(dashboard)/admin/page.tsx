@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Users, ShieldCheck, Building2, UserPlus,
@@ -85,6 +85,13 @@ export default function AdminPage() {
   const [error,   setError]   = useState<string | null>(null)
   const [search,  setSearch]  = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
+  const [query, setQuery] = useState('')
+
+  // The server searches every account, so wait until typing stops
+  useEffect(() => {
+    const timer = window.setTimeout(() => setQuery(search.trim()), 300)
+    return () => window.clearTimeout(timer)
+  }, [search])
 
   // ── Client-side guard (Layer 3) ─────────────────────────────────────────────
   useEffect(() => {
@@ -100,7 +107,7 @@ export default function AdminPage() {
     if (authLoading || !profile?.is_admin) return
     let cancelled = false
 
-    fetch('/api/admin')
+    fetch(`/api/admin?q=${encodeURIComponent(query)}`)
       .then(async res => {
         if (!res.ok) {
           const body = await res.json().catch(() => ({}))
@@ -118,19 +125,7 @@ export default function AdminPage() {
       .finally(() => { if (!cancelled) setLoading(false) })
 
     return () => { cancelled = true }
-  }, [authLoading, profile?.is_admin, refreshKey])
-
-  // ── Filtered users ──────────────────────────────────────────────────────────
-  const filtered = useMemo(() => {
-    const q = search.toLowerCase()
-    if (!q) return users
-    return users.filter(u =>
-      u.name?.toLowerCase().includes(q) ||
-      u.email?.toLowerCase().includes(q) ||
-      u.university_name?.toLowerCase().includes(q) ||
-      u.major?.toLowerCase().includes(q)
-    )
-  }, [users, search])
+  }, [authLoading, profile?.is_admin, query, refreshKey])
 
   // ── Loading / guard states ──────────────────────────────────────────────────
   if (authLoading || !authUser || !profile) {
@@ -181,7 +176,7 @@ export default function AdminPage() {
         </div>
       )}
 
-      <SupportInbox people={users} />
+      <SupportInbox />
 
       {/* Stats */}
       <motion.div
@@ -238,7 +233,7 @@ export default function AdminPage() {
                 All Users
                 {!loading && (
                   <Badge variant="secondary" className="text-xs font-normal">
-                    {filtered.length} {search ? 'found' : 'total'}
+                    {query ? `${users.length} found` : `newest ${users.length} of ${stats?.total ?? users.length}`}
                   </Badge>
                 )}
               </CardTitle>
@@ -260,7 +255,7 @@ export default function AdminPage() {
                 <RefreshCw className="h-5 w-5 animate-spin" />
                 <span className="text-sm">Loading users…</span>
               </div>
-            ) : filtered.length === 0 ? (
+            ) : users.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-slate-500">
                 <Users className="h-10 w-10 mb-3 opacity-40" />
                 <p className="text-sm">{search ? 'No users match your search.' : 'No users yet.'}</p>
@@ -278,7 +273,7 @@ export default function AdminPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {filtered.map(user => (
+                    {users.map(user => (
                       <tr
                         key={user.id}
                         className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"

@@ -186,6 +186,8 @@ export interface CalendarEvent {
 }
 
 export interface Note {
+  /** Shared notes load their text only when they are opened */
+  contentPending?: boolean
   id: string
   authorId: string
   authorName: string
