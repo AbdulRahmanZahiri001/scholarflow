@@ -1,11 +1,13 @@
 'use client'
 
 import { Suspense, useCallback, useState, useRef, useEffect, useMemo } from 'react'
+import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
   Sparkles, Send, BookOpen, FileText, BrainCircuit,
-  ListChecks, Zap, Copy, ThumbsUp, AlertCircle, History, SquarePen, Trash2,
+  ListChecks, Zap, Copy, AlertCircle, History, SquarePen, Trash2,
+  Brain, FilePlus2, Layers, Paperclip, RotateCcw, Square, X, Loader2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -15,8 +17,11 @@ import { getInitials, cn } from '@/lib/utils'
 import { useAuth } from '@/lib/auth-context'
 import { useAppStore } from '@/lib/app-store'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { deleteChat, loadChatMessages, loadSavedChats, saveChat } from '@/lib/supabase-data'
-import type { AIMessage, SavedChat } from '@/lib/types'
+import { ProposedTasks } from '@/components/ai/proposed-tasks'
+import { readProposedTasks } from '@/lib/ai-text'
+import { extractDocumentText } from '@/lib/client-document-extractor'
+import { createFlashcardDeck, deleteChat, loadChatMessages, loadSavedChats, saveChat } from '@/lib/supabase-data'
+import type { AIMessage, Flashcard, SavedChat } from '@/lib/types'
 import { toast } from 'sonner'
 
 // Older messages stay visible, but the AI only needs the recent ones
@@ -32,70 +37,18 @@ const STATIC_PROMPTS = [
 const WELCOME: AIMessage = {
   id: 'welcome',
   role: 'assistant',
-  content: `Hi! I'm your AI academic assistant. I'm here to help with your courses, assignments, and study sessions.\n\nI can summarize topics, generate practice questions, create flashcards, build study plans, and explain concepts simply.\n\nWhat would you like help with today?`,
+  content: `Hi! I'm your study assistant. I know your courses, deadlines and grades, and I can read your notes.\n\nAsk me to explain something, quiz you, or plan your week. You can also attach a PDF or Word file and ask about it.`,
   timestamp: new Date(),
 }
 
-function MessageContent({ text }: { text: string }) {
-  const lines = text.split('\n')
-  const elements: React.ReactNode[] = []
-  let listBuffer: string[] = []
+// The formatter with math support is large, so it loads after the page is ready
+const Answer = dynamic(() => import('@/components/ai/answer'), {
+  loading: () => <p className="text-slate-500">Loading...</p>,
+})
 
-  function flushList() {
-    if (listBuffer.length === 0) return
-    elements.push(
-      <ul key={`ul-${elements.length}`} className="my-1 space-y-0.5 pl-4">
-        {listBuffer.map((item, i) => (
-          <li key={i} className="list-disc text-slate-700">{renderBold(item)}</li>
-        ))}
-      </ul>
-    )
-    listBuffer = []
-  }
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]
-
-    if (line.startsWith('- ') || line.startsWith('* ')) {
-      listBuffer.push(line.slice(2))
-      continue
-    }
-
-    flushList()
-
-    if (line === '') {
-      elements.push(<br key={`br-${i}`} />)
-    } else if (line.startsWith('### ')) {
-      elements.push(<p key={i} className="font-bold text-slate-900 mt-1">{line.slice(4)}</p>)
-    } else if (line.startsWith('## ') || line.startsWith('# ')) {
-      elements.push(<p key={i} className="font-bold text-slate-900 text-base mt-1">{line.replace(/^#+\s/, '')}</p>)
-    } else if (line.startsWith('> ')) {
-      elements.push(<p key={i} className="border-l-2 border-emerald-300 pl-3 text-slate-500 italic my-0.5">{line.slice(2)}</p>)
-    } else if (line === '---') {
-      elements.push(<hr key={i} className="border-slate-100 my-2" />)
-    } else if (/^\d+\. /.test(line)) {
-      elements.push(<p key={i} className="text-slate-700 my-0.5">{renderBold(line)}</p>)
-    } else {
-      elements.push(<p key={i} className="text-slate-800 my-0.5">{renderBold(line)}</p>)
-    }
-  }
-
-  flushList()
-  return <div className="space-y-0">{elements}</div>
-}
-
-function renderBold(text: string): React.ReactNode {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g)
-  if (parts.length === 1) return text
-  return (
-    <>
-      {parts.map((part, i) =>
-        part.startsWith('**') && part.endsWith('**')
-          ? <strong key={i} className="font-semibold text-slate-900">{part.slice(2, -2)}</strong>
-          : <span key={i}>{part}</span>
-      )}
-    </>
-  )
+interface AttachedFile {
+  name: string
+  text: string
 }
 
 export default function AIAssistantPage() {
@@ -109,7 +62,7 @@ function AIAssistant() {
   const chatIdRef = useRef<string | null>(null)
   const [chats, setChats] = useState<SavedChat[]>([])
   const [showChats, setShowChats] = useState(false)
-  const { courses } = useAppStore()
+  const { courses, addNote } = useAppStore()
 
   const quickPrompts = useMemo(() => {
     const activeCourses = courses.filter((c) => c.status === 'active')
@@ -119,11 +72,11 @@ function AIAssistant() {
     const c2 = activeCourses[n > 1 ? 1 : 0]
     const c3 = activeCourses[n > 2 ? 2 : 0]
     return [
-      { icon: FileText, label: `Summarize ${c1.code || c1.name} notes`, color: 'text-emerald-600' },
-      { icon: BrainCircuit, label: 'Create a study plan for finals', color: 'text-green-600' },
-      { icon: ListChecks, label: `Generate quiz questions for ${c2.code || c2.name}`, color: 'text-blue-600' },
-      { icon: BookOpen, label: 'Explain a concept I find difficult', color: 'text-sky-600' },
-      { icon: Zap, label: `Create ${c3.code || c3.name} flashcards`, color: 'text-amber-600' },
+      { icon: ListChecks, label: 'What should I work on first this week?', color: 'text-emerald-600' },
+      { icon: BrainCircuit, label: 'Make a study plan for my next exam and add it to my tasks', color: 'text-green-600' },
+      { icon: FileText, label: `Summarize my ${c1.code || c1.name} notes`, color: 'text-blue-600' },
+      { icon: Zap, label: `Quiz me on ${c2.code || c2.name}, one question at a time`, color: 'text-amber-600' },
+      { icon: BookOpen, label: `Explain a hard idea from ${c3.code || c3.name} in simple words`, color: 'text-sky-600' },
       { icon: Sparkles, label: 'Help me outline an essay', color: 'text-emerald-600' },
     ]
   }, [courses])
@@ -135,7 +88,16 @@ function AIAssistant() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
-  const [likedMessages, setLikedMessages] = useState<Set<string>>(() => new Set())
+  const [think, setThink] = useState(false)
+  const [file, setFile] = useState<AttachedFile | null>(null)
+  const [readingFile, setReadingFile] = useState(false)
+  const [workingOn, setWorkingOn] = useState<string | null>(null)
+  const [unanswered, setUnanswered] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const abortRef = useRef<AbortController | null>(null)
+
+  // Leaving the page stops the answer, so it does not use up the daily limit for nothing
+  useEffect(() => () => abortRef.current?.abort(), [])
   const bottomRef = useRef<HTMLDivElement>(null)
 
   // The address keeps the open chat, so a refresh or a bookmark brings it back
@@ -174,6 +136,8 @@ function AIAssistant() {
   }, [linkedChatId, openChat, userId])
 
   function newChat() {
+    setFile(null)
+    setUnanswered(null)
     chatIdRef.current = null
     setMessages([WELCOME])
     setError(null)
@@ -211,71 +175,120 @@ function AIAssistant() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, loading])
 
-  async function sendMessage(text?: string) {
-    const content = text || input.trim()
-    if (!content || busy) return
+  async function sendMessage(text?: string, previous: AIMessage[] = messages) {
+    const content = (text ?? input).trim()
+    if (!content || busy || readingFile) return
 
-    const userMsg: AIMessage = {
-      id: `msg-${crypto.randomUUID()}`,
-      role: 'user',
-      content,
-      timestamp: new Date(),
-    }
+    const userMsg: AIMessage = { id: `msg-${crypto.randomUUID()}`, role: 'user', content, timestamp: new Date() }
+    const conversation = [...previous, userMsg].filter((message) => message.id !== 'welcome' && message.content.trim())
+    const aiMsgId = `msg-${crypto.randomUUID()}-ai`
+    const abort = new AbortController()
+    abortRef.current = abort
+    let answer = ''
 
-    setMessages((prev) => [...prev, userMsg])
-    setInput('')
+    setMessages([...previous, userMsg])
+    if (text === undefined) setInput('')
     setBusy(true)
     setLoading(true)
     setError(null)
+    setUnanswered(null)
 
     try {
-      const conversation = [...messages, userMsg].filter((m) => m.id !== 'welcome' && m.content.trim())
-      const history = conversation
-        .slice(-MAX_SENT_MESSAGES)
-        .map((m) => ({ role: m.role, content: m.content }))
-
       const res = await fetch('/api/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history }),
+        signal: abort.signal,
+        body: JSON.stringify({
+          messages: conversation.slice(-MAX_SENT_MESSAGES).map((message) => ({ role: message.role, content: message.content })),
+          document: file ?? undefined,
+          think,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
       })
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({ error: 'Failed to get response' }))
-        throw new Error(data.error || 'Failed to get response')
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => ({})) as { error?: string }
+        throw new Error(data.error || 'The AI is not available right now. Please try again soon.')
       }
 
-      // Stream the response — add an empty AI message and fill it in
-      const aiMsgId = `msg-${crypto.randomUUID()}-ai`
-      setMessages((prev) => [
-        ...prev,
-        { id: aiMsgId, role: 'assistant' as const, content: '', timestamp: new Date() },
-      ])
-      setLoading(false)
-
-      const reader = res.body!.getReader()
+      const reader = res.body.getReader()
       const decoder = new TextDecoder()
-      const buf = { text: '' }
       while (true) {
         const { done, value } = await reader.read()
         if (done) break
-        buf.text += decoder.decode(value, { stream: true })
-        const snapshot = buf.text
-        setMessages((prev) =>
-          prev.map((m) => (m.id === aiMsgId ? { ...m, content: snapshot } : m))
-        )
+        answer += decoder.decode(value, { stream: true })
+        if (!answer.trim()) continue
+        setLoading(false)
+        const snapshot = answer
+        setMessages([...previous, userMsg, { id: aiMsgId, role: 'assistant', content: snapshot, timestamp: new Date() }])
       }
-      if (!buf.text.trim()) throw new Error('The AI did not answer. Please try again.')
-      await persist([...conversation, { id: aiMsgId, role: 'assistant', content: buf.text, timestamp: new Date() }])
+      if (!answer.trim()) throw new Error('The AI did not answer. Please try again.')
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Something went wrong'
-      setError(msg === 'AI service not configured'
-        ? 'Add your GROQ_API_KEY to .env.local to enable AI responses.'
-        : msg
-      )
-      setLoading(false)
+      if (!abort.signal.aborted) {
+        const message = err instanceof Error ? err.message : ''
+        setError(answer.trim()
+          ? 'The connection stopped before the answer was finished.'
+          : message === 'Failed to fetch' || !message ? 'Cannot reach the server. Check your internet connection.' : message)
+        setUnanswered(content)
+      }
     } finally {
+      setLoading(false)
       setBusy(false)
+      if (abortRef.current === abort) abortRef.current = null
+    }
+    if (answer.trim()) await persist([...conversation, { id: aiMsgId, role: 'assistant', content: answer, timestamp: new Date() }])
+  }
+
+  /** Asks the last question again, without the old answer. */
+  function retry() {
+    const index = messages.findLastIndex((message) => message.role === 'user')
+    if (index >= 0) void sendMessage(messages[index].content, messages.slice(0, index))
+  }
+
+  async function attach(selected: File | undefined) {
+    if (!selected) return
+    setReadingFile(true)
+    setError(null)
+    try {
+      const { text } = await extractDocumentText(selected)
+      setFile({ name: selected.name, text: text.slice(0, 200_000) })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'This file could not be read.')
+    } finally {
+      setReadingFile(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  function saveAsNote(message: AIMessage) {
+    const { text } = readProposedTasks(message.content)
+    const question = messages[messages.findIndex((item) => item.id === message.id) - 1]?.content ?? 'AI answer'
+    addNote({
+      id: crypto.randomUUID(), authorId: user?.id ?? 'student-001', authorName: profile?.name ?? 'Student',
+      title: question.replace(/\s+/g, ' ').slice(0, 100), content: text, excerpt: text.slice(0, 160),
+      type: 'personal', tags: ['ai'], status: 'draft', isVerified: false, viewCount: 0, downloadCount: 0,
+      createdAt: new Date(), updatedAt: new Date(),
+    })
+    toast.success('Saved to your notes')
+  }
+
+  async function makeFlashcards(message: AIMessage) {
+    if (!userId) return
+    setWorkingOn(message.id)
+    try {
+      const title = (messages[messages.findIndex((item) => item.id === message.id) - 1]?.content ?? 'AI answer').replace(/\s+/g, ' ').slice(0, 80)
+      const res = await fetch('/api/flashcards', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: readProposedTasks(message.content).text, title, count: 8 }),
+      })
+      const data = await res.json().catch(() => ({})) as { cards?: Flashcard[]; error?: string }
+      if (!res.ok || !data.cards?.length) throw new Error(data.error || 'Could not make flashcards. Please try again.')
+      await createFlashcardDeck({ id: crypto.randomUUID(), title, cards: data.cards, reviews: {}, createdAt: new Date() }, userId)
+      toast.success(`${data.cards.length} flashcards saved. Find them in Flashcards & Quiz.`)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not make flashcards')
+    } finally {
+      setWorkingOn(null)
     }
   }
 
@@ -288,16 +301,16 @@ function AIAssistant() {
   return (
     <div className="flex h-[calc(100dvh-64px)] flex-col">
       {/* Header */}
-      <div className="shrink-0 border-b border-slate-100 bg-white px-6 py-4">
+      <div className="shrink-0 border-b border-slate-100 bg-white px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 shadow-md">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 shadow-md">
             <Sparkles className="h-5 w-5 text-white" />
           </div>
-          <div>
-            <h1 className="text-base font-bold text-slate-900">AI Academic Assistant</h1>
-            <p className="text-xs text-slate-500">AI-powered · Fast streaming responses</p>
+          <div className="min-w-0">
+            <h1 className="truncate text-base font-bold text-slate-900">AI Assistant</h1>
+            <p className="hidden text-xs text-slate-500 sm:block">Knows your courses, deadlines and notes</p>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             {userId && (
               <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setShowChats(true)} disabled={busy}>
                 <History className="h-3.5 w-3.5" /><span className="hidden sm:inline">History</span><span className="sr-only sm:hidden">History</span>
@@ -363,67 +376,59 @@ function AIAssistant() {
           )}
 
           {/* Messages */}
-          {messages.map((msg) => (
-            <motion.div
-              key={msg.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={cn('flex gap-3', msg.role === 'user' ? 'flex-row-reverse' : 'flex-row')}
-            >
-              <Avatar className="h-8 w-8 shrink-0">
-                <AvatarFallback className={cn(
-                  'text-[10px]',
-                  msg.role === 'user'
-                    ? 'bg-gradient-to-br from-emerald-500 to-green-500 text-white'
-                    : 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white'
-                )}>
-                  {msg.role === 'user' ? getInitials(profile?.name || 'Student') : 'AI'}
-                </AvatarFallback>
-              </Avatar>
+          {messages.map((msg, index) => {
+            const mine = msg.role === 'user'
+            const writing = busy && index === messages.length - 1
+            const { text, tasks, unfinished } = mine ? { text: msg.content, tasks: [], unfinished: false } : readProposedTasks(msg.content)
+            return (
+              <motion.div
+                key={msg.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={cn('flex gap-3', mine ? 'flex-row-reverse' : 'flex-row')}
+              >
+                <Avatar className="hidden h-8 w-8 shrink-0 sm:block">
+                  <AvatarFallback className="bg-gradient-to-br from-emerald-600 to-emerald-700 text-[10px] text-white">
+                    {mine ? getInitials(profile?.name || 'Student') : 'AI'}
+                  </AvatarFallback>
+                </Avatar>
 
-              <div className={cn('max-w-[75%] flex flex-col gap-1', msg.role === 'user' ? 'items-end' : 'items-start')}>
-                <div className={cn(
-                  'rounded-2xl px-4 py-3 text-sm leading-relaxed',
-                  msg.role === 'user'
-                    ? 'bg-gradient-to-br from-emerald-700 to-emerald-600 text-white rounded-tr-sm'
-                    : 'bg-white border border-slate-100 text-slate-800 shadow-sm rounded-tl-sm'
-                )}>
-                  {msg.role === 'assistant'
-                    ? <MessageContent text={msg.content} />
-                    : <span>{msg.content}</span>
-                  }
-                </div>
+                <div className={cn('flex min-w-0 flex-col gap-1', mine ? 'max-w-[85%] items-end' : 'w-full max-w-full items-start sm:max-w-[85%]')}>
+                  <div className={cn(
+                    'min-w-0 max-w-full rounded-2xl px-4 py-3 text-sm leading-relaxed',
+                    mine
+                      ? 'whitespace-pre-wrap break-words rounded-tr-sm bg-gradient-to-br from-emerald-700 to-emerald-600 text-white'
+                      : 'rounded-tl-sm border border-slate-100 bg-white shadow-sm',
+                  )}>
+                    {mine ? msg.content : <Answer text={text} />}
+                    {writing && unfinished && <p className="mt-2 text-slate-500">Preparing tasks...</p>}
+                  </div>
+                  {tasks.length > 0 && !writing && <ProposedTasks tasks={tasks} />}
 
-                <div className={cn('flex items-center gap-2', msg.role === 'user' ? 'flex-row-reverse' : 'flex-row')}>
-                  <span className="text-[10px] text-slate-500">
-                    {msg.id === 'welcome'
-                      ? 'Ready'
-                      : msg.timestamp.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                  {msg.role === 'assistant' && msg.id !== 'welcome' && (
-                    <div className="flex items-center gap-1">
-                      <button onClick={() => copyMessage(msg.content, msg.id)} className="rounded p-0.5 text-slate-400 hover:text-slate-500" title="Copy">
-                        <Copy className="h-3 w-3" />
-                      </button>
-                      {copied === msg.id && <span className="text-[10px] text-emerald-700">Copied!</span>}
-                      <button
-                        onClick={() => setLikedMessages((current) => {
-                          const next = new Set(current)
-                          if (next.has(msg.id)) next.delete(msg.id)
-                          else next.add(msg.id)
-                          return next
-                        })}
-                        className={cn('rounded p-0.5 hover:text-emerald-500', likedMessages.has(msg.id) ? 'text-emerald-500' : 'text-slate-400')}
-                        aria-label={likedMessages.has(msg.id) ? 'Remove positive feedback' : 'Mark response helpful'}
-                      >
-                        <ThumbsUp className="h-3 w-3" />
-                      </button>
+                  {!mine && msg.id !== 'welcome' && !writing && (
+                    <div className="flex flex-wrap items-center gap-1">
+                      <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-slate-500" onClick={() => void copyMessage(text, msg.id)}>
+                        <Copy className="h-3.5 w-3.5" />{copied === msg.id ? 'Copied' : 'Copy'}
+                      </Button>
+                      <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-slate-500" onClick={() => saveAsNote(msg)}>
+                        <FilePlus2 className="h-3.5 w-3.5" />Save as note
+                      </Button>
+                      {userId && text.length > 80 && (
+                        <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-slate-500" onClick={() => void makeFlashcards(msg)} disabled={workingOn !== null}>
+                          {workingOn === msg.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Layers className="h-3.5 w-3.5" />}Make flashcards
+                        </Button>
+                      )}
+                      {index === messages.length - 1 && (
+                        <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-slate-500" onClick={retry}>
+                          <RotateCcw className="h-3.5 w-3.5" />Try again
+                        </Button>
+                      )}
                     </div>
                   )}
                 </div>
-              </div>
-            </motion.div>
-          ))}
+              </motion.div>
+            )
+          })}
 
           {/* Loading indicator */}
           {loading && (
@@ -443,7 +448,8 @@ function AIAssistant() {
           {error && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-600">
               <AlertCircle className="h-4 w-4 shrink-0" />
-              {error}
+              <span className="flex-1">{error}</span>
+              {unanswered && <Button variant="outline" size="sm" onClick={retry}>Try again</Button>}
             </motion.div>
           )}
 
@@ -454,30 +460,58 @@ function AIAssistant() {
       {/* Input box */}
       <div className="shrink-0 border-t border-slate-100 bg-white p-4 md:px-8">
         <div className="mx-auto max-w-3xl">
-          <div className="flex items-end gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 focus-within:border-emerald-300 focus-within:bg-white transition-all">
+          {(file || readingFile) && (
+            <div className="mb-2 flex w-fit max-w-full items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800">
+              {readingFile ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" /> : <FileText className="h-3.5 w-3.5 shrink-0" />}
+              <span className="truncate">{readingFile ? 'Reading file...' : file?.name}</span>
+              {file && !readingFile && (
+                <button type="button" onClick={() => setFile(null)} aria-label="Remove file" className="rounded p-0.5 hover:bg-emerald-100"><X className="h-3.5 w-3.5" /></button>
+              )}
+            </div>
+          )}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 transition-all focus-within:border-emerald-300 focus-within:bg-white">
             <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault()
-                  sendMessage()
+                  void sendMessage()
                 }
               }}
-              placeholder="Ask about your courses, request summaries, study plans, or anything academic..."
-              className="min-h-[44px] max-h-32 flex-1 resize-none border-0 bg-transparent p-0 text-sm placeholder:text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
+              maxLength={8000}
+              aria-label="Your question"
+              placeholder={file ? 'Ask about this file...' : 'Ask about your courses, deadlines, notes, or any topic...'}
+              className="max-h-40 min-h-[44px] w-full resize-none border-0 bg-transparent p-0 text-sm placeholder:text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
             />
-            <Button
-              size="icon"
-              className="h-8 w-8 rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 text-white hover:from-emerald-600 hover:to-green-600"
-              onClick={() => sendMessage()}
-              disabled={!input.trim() || busy}
-            >
-              <Send className="h-3.5 w-3.5" />
-            </Button>
+            <div className="mt-2 flex items-center gap-1.5">
+              <input ref={fileInputRef} type="file" accept=".pdf,.docx,.txt,.md" className="hidden" onChange={(e) => void attach(e.target.files?.[0])} />
+              <Button variant="ghost" size="sm" className="h-9 gap-1.5 px-2 text-slate-500" onClick={() => fileInputRef.current?.click()} disabled={busy || readingFile}>
+                <Paperclip className="h-4 w-4" />Attach
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={think}
+                title="Slower, better answers for hard questions"
+                className={cn('h-9 gap-1.5 px-2', think ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-100' : 'text-slate-500')}
+                onClick={() => setThink((value) => !value)}
+              >
+                <Brain className="h-4 w-4" />Think deeper
+              </Button>
+              {busy ? (
+                <Button variant="outline" size="icon" className="ml-auto h-9 w-9 rounded-xl" onClick={() => abortRef.current?.abort()} aria-label="Stop answer">
+                  <Square className="h-3.5 w-3.5" />
+                </Button>
+              ) : (
+                <Button variant="gradient" size="icon" className="ml-auto h-9 w-9 rounded-xl" onClick={() => void sendMessage()} disabled={!input.trim() || readingFile} aria-label="Send">
+                  <Send className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
           </div>
           <p className="mt-2 text-center text-[10px] text-slate-500">
-            AI-powered · Always verify important info with your instructor
+            AI can make mistakes. Check important information with your instructor.
           </p>
         </div>
       </div>

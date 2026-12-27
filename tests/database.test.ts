@@ -110,6 +110,15 @@ test('importing a syllabus again keeps finished work', async () => {
   assert.deepEqual(data, [{ title: 'One', score: 91 }, { title: 'Two', score: null }])
 })
 
+test('the assistant finds only the student\'s own notes', async () => {
+  await alice.from('notes').insert({ author_id: aliceId, title: 'Zebra biology', content: 'Zebras have stripes.' })
+  const search = (client: SupabaseClient, words: string[]) => client.rpc('search_my_notes', { p_words: words })
+  assert.equal((await search(alice, ['zebra'])).data[0].title, 'Zebra biology')
+  assert.deepEqual((await search(bob, ['zebra'])).data, [])
+  assert.deepEqual((await search(alice, ["x' | !", 'a', ''])).data, [], 'strange words are harmless')
+  assert.ok((await search(connect(), ['zebra'])).error)
+})
+
 test('account deletion works', async () => {
   assert.ifError((await alice.rpc('delete_current_account')).error)
   assert.deepEqual((await alice.from('courses').select()).data, [])

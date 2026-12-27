@@ -20,6 +20,10 @@ live chat or a lock service.
 
 ## Completed Work
 
+- 2026-12-27: Claude Code rebuilt the AI on `lib/ai.ts` (backup model, thinking,
+  token budget) and made the assistant use courses, deadlines, grades, notes and
+  attached files. Run `202612280002_note_search.sql` before deploying. Tested
+  with a strict stand-in for Groq; run `npm run test:ai` with the real key.
 - 2026-12-27: Claude Code prepared for 1,000+ students and tested with 1,500 on a
   local Supabase: smaller data loads, paged chat, AI limits per student, stricter
   rules, automatic tests (`npm test`, `npm run test:db`) and GitHub checks. Run

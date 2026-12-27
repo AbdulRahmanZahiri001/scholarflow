@@ -177,7 +177,7 @@ export default function FlashcardsPage() {
       const res = await fetch('/api/flashcards', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: source.slice(0, 40_000), title, count: parseInt(cardCount) }),
+        body: JSON.stringify({ source: source.slice(0, 200_000), title, count: parseInt(cardCount) }),
       })
 
       let data: { error?: string; cards?: Flashcard[]; title?: string }

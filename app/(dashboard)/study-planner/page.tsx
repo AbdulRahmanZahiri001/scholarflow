@@ -89,6 +89,7 @@ export default function StudyPlannerPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           tasks: upcomingTasks.map(t => ({
             title: t.title, dueDate: t.dueDate, estimatedHours: t.estimatedHours,
             type: t.type, priority: t.priority,

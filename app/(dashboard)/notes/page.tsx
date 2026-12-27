@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
+import dynamic from 'next/dynamic'
 import { motion } from 'framer-motion'
 import {
   FileText, Search, Upload, Eye, Download,
@@ -30,6 +31,8 @@ const labelConfig = {
   archived: { label: 'Archived', icon: Archive, bg: 'bg-slate-50', text: 'text-slate-600', border: 'border-slate-200' },
   unofficial: { label: 'Unofficial', icon: Clock, bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200' },
 }
+
+const Answer = dynamic(() => import('@/components/ai/answer'))
 
 export default function NotesPage() {
   const { notes, courses, addNote, updateNote, deleteNote, getNoteContent } = useAppStore()
@@ -194,10 +197,12 @@ export default function NotesPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          personal: false,
+          document: { name: note.title, text },
           messages: [{
             role: 'user',
-            content: `Please provide a concise AI summary of this note titled "${note.title}"${note.courseCode ? ` from ${note.courseCode}` : ''}. Content: ${(text || 'No content available').slice(0, 3500)}. Format it with key points and main takeaways.`
-          }]
+            content: 'Summarize this note for exam preparation. Start with the main idea in one sentence, then the key points as a short list, then terms to remember. Use only what is in the note.',
+          }],
         }),
       })
       if (!res.ok) {
@@ -324,7 +329,7 @@ export default function NotesPage() {
                       <Sparkles className="h-4 w-4 text-emerald-600" />
                       <p className="text-sm font-semibold text-emerald-800">AI Summary</p>
                     </div>
-                    <p className="text-sm text-emerald-700 whitespace-pre-wrap">{aiSummary.content}</p>
+                    <Answer text={aiSummary.content} className="text-sm" />
                   </div>
                 )}
 

@@ -99,6 +99,18 @@ npm audit --omit=dev
 GitHub runs these checks on every push, plus `npm run test:db`, which tests the
 database rules on a local Supabase (see `.github/workflows/checks.yml`).
 
+## AI
+
+All AI features use `lib/ai.ts`: a main model, a backup model for when the main one is
+busy or removed, hidden thinking, checked JSON, and clear errors. Optional settings:
+
+- `GROQ_MODEL` and `GROQ_BACKUP_MODEL` change the models without a release.
+- `AI_TOKENS_PER_REQUEST` (default 7500) fits Groq's free plan. A paid plan can use
+  a higher value, such as 30000, so the AI reads more of long files and notes.
+
+Run `npm run test:ai` after changing a model. It asks both models a few short
+questions with the key from `.env.local`.
+
 ## Limits
 
 - AI: 10 requests per minute and 150 per day for each student, set in
