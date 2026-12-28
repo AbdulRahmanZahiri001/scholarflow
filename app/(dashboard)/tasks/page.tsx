@@ -1,10 +1,10 @@
 'use client'
 
-import { Suspense, useState, useSyncExternalStore } from 'react'
+import { Suspense, useRef, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
-  Plus, Check, Clock, Search, ListTodo, Bell, X, Trash2, Pencil,
+  Plus, Check, Clock, Search, ListTodo, Bell, X, Trash2, Pencil, CheckSquare, Square, Flag,
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -32,6 +32,8 @@ const BLANK_TASK = {
 }
 
 const validFilters = new Set(['all', 'in_progress', 'today', 'overdue', 'completed'])
+const SORTS = { priority: 'Priority', due: 'Due date', course: 'Course' } as const
+type SortKey = keyof typeof SORTS
 
 function subscribeToNotificationPermission() {
   return () => undefined
@@ -106,8 +108,17 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
   useTaskNotifications(tasks)
 
   const [form, setForm] = useState(BLANK_TASK)
+  const [sort, setSort] = useState<SortKey>('priority')
+  // Tasks removed but still undoable: hidden here, deleted when the toast closes
+  const [hidden, setHidden] = useState<Set<string>>(new Set())
+  const [selecting, setSelecting] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const searchRef = useRef<HTMLInputElement>(null)
 
-  const filtered = tasks
+  const visibleTasks = tasks.filter((task) => !hidden.has(task.id))
+  const dueTime = (task: Task) => (task.dueDate ? new Date(task.dueDate).getTime() : Number.POSITIVE_INFINITY)
+
+  const filtered = visibleTasks
     .filter((t) => {
       if (!search) return true
       return t.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -122,11 +133,16 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
       return true
     })
     .sort((a, b) => {
+      if (sort === 'due') return dueTime(a) - dueTime(b)
+      if (sort === 'course') {
+        const byCourse = (a.courseCode ?? '~').localeCompare(b.courseCode ?? '~')
+        if (byCourse !== 0) return byCourse
+        return dueTime(a) - dueTime(b)
+      }
       const pa = priorityOrder[a.priority] ?? 99
       const pb = priorityOrder[b.priority] ?? 99
       if (pa !== pb) return pa - pb
-      if (a.dueDate && b.dueDate) return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
-      return 0
+      return dueTime(a) - dueTime(b)
     })
 
   function toggleComplete(id: string) {
@@ -136,10 +152,74 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
     updateTask(id, { status: next, completedAt: next === 'completed' ? new Date() : undefined })
   }
 
+  /** Hides the tasks at once and deletes them when the toast closes, unless Undo is pressed */
+  function removeWithUndo(ids: string[], message: string) {
+    if (ids.length === 0) return
+    setHidden((previous) => new Set([...previous, ...ids]))
+    let settled = false
+    const finish = (undo: boolean) => {
+      if (settled) return
+      settled = true
+      if (undo) {
+        setHidden((previous) => {
+          const next = new Set(previous)
+          ids.forEach((id) => next.delete(id))
+          return next
+        })
+      } else {
+        ids.forEach((id) => storeDeleteTask(id))
+      }
+    }
+    toast(message, {
+      duration: 6000,
+      action: { label: 'Undo', onClick: () => finish(true) },
+      onAutoClose: () => finish(false),
+      onDismiss: () => finish(false),
+    })
+  }
+
   function deleteTask(id: string) {
-    const t = tasks.find((t) => t.id === id)
-    if (!window.confirm(`Delete "${t?.title ?? 'this task'}"?`)) return
-    storeDeleteTask(id)
+    const task = tasks.find((item) => item.id === id)
+    removeWithUndo([id], `Deleted "${task?.title ?? 'task'}"`)
+  }
+
+  function toggleSelected(id: string) {
+    setSelected((previous) => {
+      const next = new Set(previous)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  function stopSelecting() {
+    setSelecting(false)
+    setSelected(new Set())
+  }
+
+  function completeSelected() {
+    const ids = [...selected]
+    const before = ids.map((id) => tasks.find((task) => task.id === id)).filter((task): task is Task => !!task && task.status !== 'completed')
+    before.forEach((task) => updateTask(task.id, { status: 'completed', completedAt: new Date() }))
+    stopSelecting()
+    toast.success(`Marked ${before.length} ${before.length === 1 ? 'task' : 'tasks'} done`, {
+      action: { label: 'Undo', onClick: () => before.forEach((task) => updateTask(task.id, { status: task.status, completedAt: task.completedAt })) },
+    })
+  }
+
+  function prioritizeSelected(priority: Task['priority']) {
+    const before = [...selected].map((id) => tasks.find((task) => task.id === id)).filter((task): task is Task => !!task)
+    before.forEach((task) => updateTask(task.id, { priority }))
+    stopSelecting()
+    toast.success(`Set ${before.length} ${before.length === 1 ? 'task' : 'tasks'} to ${priority}`, {
+      action: { label: 'Undo', onClick: () => before.forEach((task) => updateTask(task.id, { priority: task.priority })) },
+    })
+  }
+
+  function deleteSelected() {
+    const ids = [...selected]
+    stopSelecting()
+    removeWithUndo(ids, `Deleted ${ids.length} ${ids.length === 1 ? 'task' : 'tasks'}`)
   }
 
   function openAdd() {
@@ -217,11 +297,20 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
   }
 
   function clearCompleted() {
-    tasks.filter((t) => t.status === 'completed').forEach((t) => storeDeleteTask(t.id))
+    const ids = visibleTasks.filter((t) => t.status === 'completed').map((t) => t.id)
+    removeWithUndo(ids, `Cleared ${ids.length} finished ${ids.length === 1 ? 'task' : 'tasks'}`)
   }
 
-  const completed = tasks.filter((t) => t.status === 'completed').length
-  const total = tasks.length
+  const completed = visibleTasks.filter((t) => t.status === 'completed').length
+  const total = visibleTasks.length
+  const overdueCount = visibleTasks.filter((t) => getEffectiveTaskStatus(t) === 'overdue').length
+  const filterCounts: Record<string, number> = {
+    all: total,
+    in_progress: visibleTasks.filter((t) => t.status === 'in_progress').length,
+    today: visibleTasks.filter((t) => !!t.dueDate && isToday(new Date(t.dueDate))).length,
+    overdue: overdueCount,
+    completed,
+  }
   const progress = total > 0 ? Math.round((completed / total) * 100) : 0
 
   return (
@@ -261,7 +350,7 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
             }}>
             Enable
           </Button>
-          <button onClick={() => setNotifDismissed(true)} className="text-emerald-400 hover:text-emerald-600">
+          <button type="button" aria-label="Hide this message" onClick={() => setNotifDismissed(true)} className="text-emerald-400 hover:text-emerald-600">
             <X className="h-4 w-4" />
           </button>
         </motion.div>
@@ -283,8 +372,8 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
               {[
                 { label: 'Total', value: total, color: 'text-slate-700' },
                 { label: 'Completed', value: completed, color: 'text-emerald-600' },
-                { label: 'In Progress', value: tasks.filter((t) => t.status === 'in_progress').length, color: 'text-blue-600' },
-                { label: 'Overdue', value: tasks.filter((t) => getEffectiveTaskStatus(t) === 'overdue').length, color: 'text-rose-600' },
+                { label: 'In Progress', value: filterCounts.in_progress, color: 'text-blue-600' },
+                { label: 'Overdue', value: overdueCount, color: 'text-rose-600' },
               ].map((s) => (
                 <div key={s.label} className="text-center">
                   <p className={`text-xl font-extrabold ${s.color}`}>{s.value}</p>
@@ -297,12 +386,12 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
       </motion.div>
 
       {/* Filters + Search */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1 max-w-sm">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-6 flex flex-wrap items-center gap-3">
+        <div className="relative min-w-[12rem] flex-1 sm:max-w-sm">
           <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
-          <Input placeholder="Search tasks..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-9 rounded-xl pl-8 text-sm" />
+          <Input ref={searchRef} type="search" aria-label="Search tasks" placeholder="Search tasks..." value={search} onChange={(e) => setSearch(e.target.value)} className="h-9 rounded-xl pl-8 text-sm" />
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="order-last flex w-full flex-wrap gap-2">
           {[
             { id: 'all', label: 'All' },
             { id: 'in_progress', label: 'In Progress' },
@@ -312,6 +401,8 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
           ].map((f) => (
             <button
               key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
               className={cn(
                 'rounded-xl px-3 py-1.5 text-xs font-medium transition-all border',
@@ -321,26 +412,92 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
               )}
             >
               {f.label}
+              {filterCounts[f.id] > 0 && (
+                <span className={cn('ml-1.5 tabular-nums', filter === f.id ? 'text-white/80' : 'text-slate-400')}>{filterCounts[f.id]}</span>
+              )}
             </button>
           ))}
         </div>
+        <div className="ml-auto flex items-center gap-2">
+          <Select value={sort} onValueChange={(value) => setSort(value as SortKey)}>
+            <SelectTrigger className="h-9 w-[8.5rem] text-xs" aria-label="Sort tasks"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {(Object.keys(SORTS) as SortKey[]).map((key) => <SelectItem key={key} value={key}>Sort: {SORTS[key]}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Button
+            variant={selecting ? 'default' : 'outline'}
+            size="sm"
+            className="h-9 gap-1.5 text-xs"
+            aria-pressed={selecting}
+            onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+            disabled={!selecting && filtered.length === 0}
+          >
+            <CheckSquare className="h-3.5 w-3.5" />{selecting ? 'Done' : 'Select'}
+          </Button>
+        </div>
       </motion.div>
+
+      {/* Bulk actions */}
+      {selecting && (
+        <div className="sticky top-2 z-20 mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-emerald-200 bg-white/95 px-4 py-2.5 shadow-md backdrop-blur" role="toolbar" aria-label="Selected tasks">
+          <span className="mr-1 text-xs font-semibold text-slate-700">{selected.size} selected</span>
+          <button
+            type="button"
+            className="text-xs font-medium text-emerald-700 hover:underline"
+            onClick={() => setSelected(selected.size === filtered.length ? new Set() : new Set(filtered.map((task) => task.id)))}
+          >
+            {selected.size === filtered.length && filtered.length > 0 ? 'Select none' : `Select all ${filtered.length}`}
+          </button>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" disabled={selected.size === 0} onClick={completeSelected}>
+              <Check className="h-3.5 w-3.5" />Mark done
+            </Button>
+            <Select value="" onValueChange={(value) => prioritizeSelected(value as Task['priority'])} disabled={selected.size === 0}>
+              <SelectTrigger className="h-8 w-[7.5rem] gap-1 text-xs" aria-label="Set priority of selected tasks">
+                <Flag className="h-3.5 w-3.5" /><SelectValue placeholder="Priority" />
+              </SelectTrigger>
+              <SelectContent>
+                {(['urgent', 'high', 'medium', 'low'] as const).map((priority) => (
+                  <SelectItem key={priority} value={priority}>{priority.charAt(0).toUpperCase() + priority.slice(1)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button size="sm" variant="outline" className="h-8 gap-1.5 border-rose-200 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700" disabled={selected.size === 0} onClick={deleteSelected}>
+              <Trash2 className="h-3.5 w-3.5" />Delete
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Task list */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="space-y-2.5">
         {filtered.length === 0 ? (
           <div className="rounded-2xl border border-slate-100 bg-white py-16 text-center">
             <ListTodo className="mx-auto mb-3 h-10 w-10 text-slate-400" />
-            <p className="text-sm font-medium text-slate-600">No tasks found</p>
-            <p className="text-xs text-slate-500">Try adjusting your search or filter</p>
+            <p className="text-sm font-medium text-slate-600">{total === 0 ? 'No tasks yet' : 'No tasks match'}</p>
+            <p className="text-xs text-slate-500">{total === 0 ? 'Add one here, or press N anywhere to type it in plain words.' : 'Try another search or filter.'}</p>
+            {total > 0 && (search || filter !== 'all') && (
+              <Button variant="outline" size="sm" className="mr-2 mt-4" onClick={() => { setSearch(''); setFilter('all'); searchRef.current?.focus() }}>
+                Clear search and filter
+              </Button>
+            )}
             <Button variant="gradient" size="sm" className="mt-4 gap-1.5" onClick={openAdd}>
               <Plus className="h-3.5 w-3.5" />Add Task
             </Button>
           </div>
         ) : (
           filtered.map((task, i) => (
-            <motion.div key={task.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-              <TaskRow task={task} onToggle={toggleComplete} onEdit={openEdit} onDelete={deleteTask} />
+            <motion.div key={task.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 10) * 0.03 }}>
+              <TaskRow
+                task={task}
+                onToggle={toggleComplete}
+                onEdit={openEdit}
+                onDelete={deleteTask}
+                selecting={selecting}
+                selected={selected.has(task.id)}
+                onSelect={toggleSelected}
+              />
             </motion.div>
           ))
         )}
@@ -438,40 +595,62 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
   )
 }
 
-function TaskRow({ task, onToggle, onEdit, onDelete }: {
+function TaskRow({ task, onToggle, onEdit, onDelete, selecting, selected, onSelect }: {
   task: Task
   onToggle: (id: string) => void
   onEdit: (task: Task) => void
   onDelete: (id: string) => void
+  selecting: boolean
+  selected: boolean
+  onSelect: (id: string) => void
 }) {
   const isCompleted = task.status === 'completed'
   const statusDate = task.dueDate ? getDueDateStatus(task.dueDate) : 'upcoming'
 
   return (
     <div className={cn(
-      'group flex items-center gap-4 rounded-2xl border bg-white p-4 transition-all hover:shadow-sm',
+      'group flex items-center gap-3 rounded-2xl border bg-white p-4 transition-all hover:shadow-sm sm:gap-4',
       isCompleted ? 'border-slate-50 opacity-60' : 'border-slate-100',
-      statusDate === 'overdue' && !isCompleted && 'border-rose-100 bg-rose-50/30'
+      statusDate === 'overdue' && !isCompleted && 'border-rose-100 bg-rose-50/30',
+      selected && 'border-emerald-300 bg-emerald-50/50 opacity-100',
     )}>
-      {/* Checkbox */}
-      <button
-        onClick={() => onToggle(task.id)}
-        className={cn(
-          'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all',
-          isCompleted ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300 hover:border-emerald-400'
-        )}
-      >
-        {isCompleted && <Check className="h-3 w-3" />}
-      </button>
+      {selecting ? (
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={selected}
+          aria-label={`Select ${task.title}`}
+          onClick={() => onSelect(task.id)}
+          className="flex h-5 w-5 shrink-0 items-center justify-center text-emerald-700"
+        >
+          {selected ? <CheckSquare className="h-5 w-5" /> : <Square className="h-5 w-5 text-slate-300" />}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => onToggle(task.id)}
+          aria-label={isCompleted ? `Mark ${task.title} as not done` : `Mark ${task.title} as done`}
+          className={cn(
+            'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1',
+            isCompleted ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-300 hover:border-emerald-400'
+          )}
+        >
+          {isCompleted && <Check className="h-3 w-3" />}
+        </button>
+      )}
 
       <div className="h-3 w-1 shrink-0 rounded-full" style={{ backgroundColor: task.courseColor || '#6366f1' }} />
 
       {/* Info */}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 mb-0.5">
-          <p className={cn('text-sm font-medium', isCompleted ? 'line-through text-slate-500' : 'text-slate-800')}>
+          <button
+            type="button"
+            onClick={() => (selecting ? onSelect(task.id) : onEdit(task))}
+            className={cn('text-left text-sm font-medium hover:underline', isCompleted ? 'line-through text-slate-500' : 'text-slate-800')}
+          >
             {task.title}
-          </p>
+          </button>
           <Badge variant={task.type === 'exam' ? 'error' : task.type === 'quiz' ? 'warning' : 'violet'} className="text-[9px] py-0 px-1.5">
             {task.type}
           </Badge>
@@ -502,15 +681,17 @@ function TaskRow({ task, onToggle, onEdit, onDelete }: {
         </Badge>
       </div>
 
-      {/* Edit / Delete — visible on hover */}
-      <div className="shrink-0 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-        <button onClick={() => onEdit(task)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors">
-          <Pencil className="h-3.5 w-3.5" />
-        </button>
-        <button onClick={() => onDelete(task.id)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-500 transition-colors">
-          <Trash2 className="h-3.5 w-3.5" />
-        </button>
-      </div>
+      {/* Edit and delete: shown on hover or keyboard focus, and always on touch screens */}
+      {!selecting && (
+        <div className="flex shrink-0 items-center gap-1 transition-opacity focus-within:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
+          <button type="button" aria-label={`Edit ${task.title}`} onClick={() => onEdit(task)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors">
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+          <button type="button" aria-label={`Delete ${task.title}`} onClick={() => onDelete(task.id)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-500 transition-colors">
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   )
 }
