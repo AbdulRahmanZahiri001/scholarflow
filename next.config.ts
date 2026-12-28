@@ -24,7 +24,7 @@ const securityHeaders = [
       "font-src 'self' data: https://fonts.gstatic.com",
       // In dev allow localhost; in prod lock to origins only
       isDev
-        ? "connect-src 'self' http://localhost:* ws://localhost:* https://*.supabase.co wss://*.supabase.co"
+        ? "connect-src 'self' http://localhost:* ws://localhost:* https://*.supabase.co wss://*.supabase.co https://api.mymemory.translated.net"
         : "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mymemory.translated.net",
       "object-src 'none'",
       "frame-ancestors 'none'",

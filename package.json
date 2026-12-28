@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "TZ=America/St_Johns tsx --test tests/dates-and-study.test.ts tests/ai-text.test.ts tests/quick-add.test.ts tests/export-data.test.ts tests/weekly-review.test.ts tests/citations.test.ts",
+    "test": "TZ=America/St_Johns tsx --test tests/dates-and-study.test.ts tests/ai-text.test.ts tests/quick-add.test.ts tests/export-data.test.ts tests/weekly-review.test.ts tests/citations.test.ts tests/signup-validation.test.ts",
     "test:db": "tsx --test tests/database.test.ts",
     "test:ai": "tsx --env-file=.env.local --conditions=react-server --test tests/ai-live.test.ts"
   },

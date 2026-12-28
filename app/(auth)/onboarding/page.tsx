@@ -150,8 +150,9 @@ export default function OnboardingPage() {
     }
 
     // Step 2: Sign in immediately — account is already confirmed, no email needed
+    // The server trims and lowercases the email, so sign in with the same form
     const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: form.email,
+      email: form.email.trim().toLowerCase(),
       password: form.password,
     })
     if (signInError) {
@@ -164,7 +165,7 @@ export default function OnboardingPage() {
     await supabase.from('student_profiles').upsert({
       id: userId,
       name: form.name.trim(),
-      email: form.email.trim(),
+      email: form.email.trim().toLowerCase(),
       student_id: form.studentId.trim() || null,
       university_name: form.university || null,
       major: form.major || null,

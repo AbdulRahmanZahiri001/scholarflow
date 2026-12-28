@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
+import { validateSignup } from '@/lib/signup-validation'
 
 export const runtime = 'nodejs'
 
@@ -11,19 +12,15 @@ function signupErrorMessage(message?: string): string {
 }
 
 export async function POST(req: NextRequest) {
-  const { email, password, name, studentId, university, major, year, semester, goals } =
-    await req.json() as {
-      email: string; password: string; name: string
-      studentId?: string; university?: string; major?: string
-      year?: string; semester?: string; goals?: string[]
-    }
-
-  if (!email || !password || !name) {
-    return NextResponse.json({ error: 'Email, password and name are required' }, { status: 400 })
+  let body: unknown
+  try {
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: 'Send the sign-up form as JSON.' }, { status: 400 })
   }
-  if (typeof password !== 'string' || password.length < 8) {
-    return NextResponse.json({ error: 'Use a password with at least 8 characters.' }, { status: 400 })
-  }
+  const checked = validateSignup(body)
+  if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 })
+  const { email, password, name, studentId, university, major, year, semester, goals } = checked.value
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -34,13 +31,13 @@ export async function POST(req: NextRequest) {
   }
 
   const userMeta = {
-    name: name.trim(),
-    student_id: studentId?.trim() || null,
-    university_name: university || null,
-    major: major || null,
-    year_of_study: year || null,
-    semester: semester || null,
-    goals: goals ?? [],
+    name,
+    student_id: studentId,
+    university_name: university,
+    major,
+    year_of_study: year,
+    semester,
+    goals,
   }
 
   // Preferred path: service role key lets us auto-confirm the email immediately
