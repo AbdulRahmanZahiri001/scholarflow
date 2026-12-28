@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
+import Link from 'next/link'
 import { format, startOfDay, subDays } from 'date-fns'
-import { Coffee, Pause, Play, Square, Timer, X } from 'lucide-react'
+import { Coffee, Pause, Play, Square, Target, Timer, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
@@ -10,21 +11,35 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAppStore } from '@/lib/app-store'
 import { formatClock, useFocus } from '@/lib/focus'
 import { cn } from '@/lib/utils'
+import { useWeeklyGoal } from '@/lib/preferences'
+import { formatMinutes, minutesThisWeek } from '@/lib/study-stats'
+import { useUrlAction } from '@/lib/use-url-action'
+import { Progress } from '@/components/ui/progress'
 
 const LENGTHS = [15, 25, 45, 60]
 const NO_COURSE = 'none'
 const RING = 2 * Math.PI * 90
 
-function formatMinutes(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`
-  return minutes % 60 === 0 ? `${minutes / 60} h` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`
+export default function FocusPage() {
+  return (
+    <Suspense fallback={<div className="p-4 text-sm text-slate-500 sm:p-6 lg:p-8">Loading focus timer…</div>}>
+      <FocusPageContent />
+    </Suspense>
+  )
 }
 
-export default function FocusPage() {
+function FocusPageContent() {
   const { courses, dataMode } = useAppStore()
+  const [goal] = useWeeklyGoal()
   const { timer, secondsLeft, sessions, start, pause, resume, finish, cancel } = useFocus()
   const [minutes, setMinutes] = useState(25)
   const [courseId, setCourseId] = useState(NO_COURSE)
+
+  // A course page links here with ?course=<id> to pick that course
+  useUrlAction('course', (id) => {
+    if (courses.some((item) => item.id === id)) setCourseId(id)
+    return true
+  })
 
   const running = timer?.endsAt !== undefined
   const total = (timer?.minutes ?? minutes) * 60
@@ -42,6 +57,8 @@ export default function FocusPage() {
     }
   })
   const weekTotal = week.reduce((sum, day) => sum + day.minutes, 0)
+  const sinceMonday = minutesThisWeek(sessions)
+  const goalPercent = goal > 0 ? Math.min(100, Math.round((sinceMonday / goal) * 100)) : 0
   const longest = Math.max(1, ...week.map((day) => day.minutes))
 
   const weekStart = subDays(today, 6)
@@ -165,6 +182,23 @@ export default function FocusPage() {
                 <Timer className="h-4 w-4 shrink-0" />Finish your first focus session to see your study time.
               </p>
             )}
+            <div className="mt-6 rounded-xl border border-slate-100 p-4">
+              <div className="mb-2 flex items-center justify-between gap-2 text-sm">
+                <span className="flex items-center gap-1.5 font-semibold text-slate-800"><Target className="h-4 w-4 text-emerald-600" />Weekly goal</span>
+                {goal > 0
+                  ? <span className="text-xs text-slate-500">{formatMinutes(sinceMonday)} of {formatMinutes(goal)} since Monday</span>
+                  : <Link href="/settings" className="text-xs font-medium text-emerald-700 hover:underline">Set a goal</Link>}
+              </div>
+              {goal > 0 && (
+                <>
+                  <Progress value={goalPercent} className="h-2" indicatorClassName={goalPercent >= 100 ? 'bg-amber-500' : 'bg-emerald-600'} />
+                  <p className="mt-2 text-xs text-slate-500">
+                    {goalPercent >= 100 ? 'Goal reached this week. Nice work.' : `${formatMinutes(Math.max(0, goal - sinceMonday))} to go.`}
+                    {' '}<Link href="/settings" className="font-medium text-emerald-700 hover:underline">Change</Link>
+                  </p>
+                </>
+              )}
+            </div>
             {dataMode === 'demo' && <p className="mt-4 text-xs text-slate-500">Sign in to save your study time.</p>}
           </CardContent>
         </Card>

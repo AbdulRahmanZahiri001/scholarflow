@@ -53,7 +53,8 @@ export const APP_PAGES: AppPage[] = [
 type PaletteMode = 'search' | 'task'
 
 interface PaletteContextValue {
-  open: (mode?: PaletteMode) => void
+  /** Opens the palette; `initialQuery` fills the box, such as a course code for a new task */
+  open: (mode?: PaletteMode, initialQuery?: string) => void
   openShortcuts: () => void
 }
 
@@ -99,9 +100,9 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
   const listRef = useRef<HTMLDivElement>(null)
   const pendingG = useRef<number | null>(null)
 
-  const open = useCallback((nextMode: PaletteMode = 'search') => {
+  const open = useCallback((nextMode: PaletteMode = 'search', initialQuery = '') => {
     setMode(nextMode)
-    setQuery('')
+    setQuery(initialQuery)
     setActive(0)
     setIsOpen(true)
   }, [])

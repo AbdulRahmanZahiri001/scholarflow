@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
+import { useUrlAction } from '@/lib/use-url-action'
 import { motion } from 'framer-motion'
 import {
   format, startOfMonth, endOfMonth, eachDayOfInterval,
@@ -110,6 +111,14 @@ const eventTypeConfig = {
 }
 
 export default function CalendarPage() {
+  return (
+    <Suspense fallback={<div className="p-4 text-sm text-slate-500 sm:p-6 lg:p-8">Loading calendar…</div>}>
+      <CalendarPageContent />
+    </Suspense>
+  )
+}
+
+function CalendarPageContent() {
   const { calendarEvents, tasks, courses, addCalendarEvent, deleteCalendarEvent } = useAppStore()
   const { user } = useAuth()
   const [currentDate, setCurrentDate] = useState(new Date())
@@ -217,6 +226,21 @@ export default function CalendarPage() {
     .filter((e) => new Date(e.startDate) >= new Date())
     .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
     .slice(0, 6)
+
+  // Links from search: ?date=2027-01-15 shows that day, ?compose=1 adds an event
+  useUrlAction('date', (value) => {
+    const [year, month, day] = value.split('-').map(Number)
+    const date = new Date(year, (month ?? 1) - 1, day ?? 1)
+    if (!Number.isNaN(date.getTime())) {
+      setCurrentDate(date)
+      setSelectedDate(date)
+    }
+    return true
+  })
+  useUrlAction('compose', () => {
+    openAddEvent()
+    return true
+  })
 
   function openAddEvent(date = selectedDate ?? new Date()) {
     setEventForm((form) => ({ ...form, date: format(date, 'yyyy-MM-dd') }))

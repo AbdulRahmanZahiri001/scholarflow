@@ -16,6 +16,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn, parseLocalDate, courseTextColor, percentToLetter } from '@/lib/utils'
+import { useUrlAction } from '@/lib/use-url-action'
+import { CourseDetail } from '@/components/courses/course-detail'
 import { useAppStore } from '@/lib/app-store'
 import { useAuth } from '@/lib/auth-context'
 import { extractDocumentText } from '@/lib/client-document-extractor'
@@ -47,7 +49,7 @@ export default function CoursesPage() {
 }
 
 function CoursesPageInner() {
-  const { courses, addCourse: storeAddCourse, deleteCourse, saveSyllabusImport, addCalendarEvent } = useAppStore()
+  const { courses, loading, addCourse: storeAddCourse, deleteCourse, saveSyllabusImport, addCalendarEvent } = useAppStore()
   const { user, profile } = useAuth()
   const searchParams = useSearchParams()
 
@@ -71,6 +73,19 @@ function CoursesPageInner() {
   type FreeImportStep = 'upload' | 'confirm'
   // Starts open when linked here with ?import=1 (e.g. from the dashboard)
   const [showFreeImport, setShowFreeImport] = useState(() => searchParams.get('import') === '1')
+  const [detailCourseId, setDetailCourseId] = useState<string | null>(null)
+  const detailCourse = courses.find((course) => course.id === detailCourseId) ?? null
+
+  // Links from search and other pages: ?course=<id> and ?import=1
+  useUrlAction('course', (id) => {
+    if (!courses.some((course) => course.id === id)) return !loading
+    setDetailCourseId(id)
+    return true
+  })
+  useUrlAction('import', () => {
+    setShowFreeImport(true)
+    return true
+  })
   const [freeImportStep, setFreeImportStep] = useState<FreeImportStep>('upload')
   const [freeUploadState, setFreeUploadState] = useState<UploadState>('idle')
   const [freeDragOver, setFreeDragOver] = useState(false)
@@ -475,12 +490,13 @@ function CoursesPageInner() {
           <motion.div key={course.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
             <CourseCard
               course={course}
+              onOpen={() => setDetailCourseId(course.id)}
               onUploadSyllabus={() => {
                 setUploadingCourse(course)
                 setUploadState('idle')
               }}
               onDelete={() => {
-                if (confirm(`Delete "${course.code} – ${course.name}"?\n\nThis will also remove all associated grades and tasks.`)) {
+                if (confirm(`Delete "${course.code} – ${course.name}"?\n\nIts grades will be deleted. Its tasks, events and notes stay, without a course.`)) {
                   deleteCourse(course.id)
                   toast.success(`${course.code} removed`)
                 }
@@ -489,6 +505,15 @@ function CoursesPageInner() {
           </motion.div>
         ))}
       </motion.div>
+
+      <CourseDetail
+        course={detailCourse}
+        onClose={() => setDetailCourseId(null)}
+        onUploadSyllabus={(course) => {
+          setUploadingCourse(course)
+          setUploadState('idle')
+        }}
+      />
 
       {/* Hidden file inputs */}
       <input
@@ -1051,9 +1076,9 @@ function CoursesPageInner() {
   )
 }
 
-function CourseCard({ course, onUploadSyllabus, onDelete }: { course: Course; onUploadSyllabus: () => void; onDelete: () => void }) {
+function CourseCard({ course, onOpen, onUploadSyllabus, onDelete }: { course: Course; onOpen: () => void; onUploadSyllabus: () => void; onDelete: () => void }) {
   return (
-    <Card className="group overflow-hidden transition-all hover:shadow-md hover:-translate-y-0.5">
+    <Card className={cn('group overflow-hidden transition-all hover:shadow-md hover:-translate-y-0.5', course.status !== 'active' && 'opacity-70')}>
       <div className="h-1.5 w-full" style={{ backgroundColor: course.color }} />
       <CardContent className="p-5">
         <div className="flex items-start justify-between mb-3">
@@ -1062,7 +1087,11 @@ function CourseCard({ course, onUploadSyllabus, onDelete }: { course: Course; on
               <span className="text-sm font-extrabold" style={{ color: courseTextColor(course.color) }}>{course.code}</span>
               <Badge variant="secondary" className="text-[9px]">{course.credits} cr</Badge>
             </div>
-            <h3 className="text-base font-semibold text-slate-900 leading-tight">{course.name}</h3>
+            <h3 className="text-base font-semibold text-slate-900 leading-tight">
+              <button type="button" onClick={onOpen} className="text-left hover:text-emerald-700 hover:underline focus-visible:underline focus-visible:outline-none">
+                {course.name}
+              </button>
+            </h3>
             {course.instructor && <p className="mt-0.5 text-xs text-slate-500">{course.instructor}</p>}
           </div>
           <div className="flex items-start gap-2 ml-2">
@@ -1073,9 +1102,11 @@ function CourseCard({ course, onUploadSyllabus, onDelete }: { course: Course; on
               </div>
             )}
             <button
+              type="button"
               onClick={onDelete}
-              className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-500"
+              className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-500"
               title="Delete course"
+              aria-label={`Delete ${course.code}`}
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -1117,7 +1148,7 @@ function CourseCard({ course, onUploadSyllabus, onDelete }: { course: Course; on
               Upload Syllabus
             </Button>
           )}
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onUploadSyllabus} title={course.syllabusUploaded ? 'Replace syllabus' : 'Upload syllabus'}>
+          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onOpen} title="Course details" aria-label={`Open ${course.code} details`}>
             <ChevronRight className="h-4 w-4 text-slate-500" />
           </Button>
         </div>

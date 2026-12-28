@@ -20,6 +20,8 @@ import { formatRelativeDate, getPriorityColor, getDueDateStatus, getEffectiveTas
 import { isToday } from 'date-fns'
 import { useTaskNotifications } from '@/hooks/useTaskNotifications'
 import type { Task } from '@/lib/types'
+import { useUrlAction } from '@/lib/use-url-action'
+import { toast } from 'sonner'
 
 const priorityOrder: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 }
 const NO_COURSE_VALUE = '__no_course__'
@@ -82,27 +84,15 @@ function TasksPageContent() {
   const filterParam = searchParams.get('filter')
   const initialFilter = filterParam && validFilters.has(filterParam) ? filterParam : 'all'
 
-  return (
-    <TasksManager
-      key={searchParams.toString()}
-      initialFilter={initialFilter}
-      initialCompose={Boolean(searchParams.get('compose'))}
-    />
-  )
+  return <TasksManager key={initialFilter} initialFilter={initialFilter} />
 }
 
-function TasksManager({
-  initialFilter,
-  initialCompose,
-}: {
-  initialFilter: string
-  initialCompose: boolean
-}) {
-  const { tasks, courses, addTasks, updateTask, deleteTask: storeDeleteTask } = useAppStore()
+function TasksManager({ initialFilter }: { initialFilter: string }) {
+  const { tasks, courses, loading, addTasks, updateTask, deleteTask: storeDeleteTask } = useAppStore()
   const { user } = useAuth()
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState(initialFilter)
-  const [showAdd, setShowAdd] = useState(initialCompose)
+  const [showAdd, setShowAdd] = useState(false)
   const [editTask, setEditTask] = useState<Task | null>(null)
   const browserPermission = useSyncExternalStore(
     subscribeToNotificationPermission,
@@ -171,6 +161,22 @@ function TasksManager({
     setEditTask(task)
     setShowAdd(true)
   }
+
+  // Links from search, notifications and other pages: ?task=<id> and ?compose=1
+  useUrlAction('task', (id) => {
+    const task = tasks.find((item) => item.id === id)
+    if (task) {
+      openEdit(task)
+      return true
+    }
+    if (loading) return false
+    toast.error('That task no longer exists.')
+    return true
+  })
+  useUrlAction('compose', () => {
+    openAdd()
+    return true
+  })
 
   function saveTask() {
     if (!form.title.trim()) return

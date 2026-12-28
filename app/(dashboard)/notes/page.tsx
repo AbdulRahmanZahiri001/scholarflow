@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { Suspense, useState, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { motion } from 'framer-motion'
 import {
@@ -24,6 +24,7 @@ import { toast } from 'sonner'
 import { getInitials, cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import type { Note } from '@/lib/types'
+import { useUrlAction } from '@/lib/use-url-action'
 
 const labelConfig = {
   verified: { label: 'Verified', icon: Shield, bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
@@ -35,7 +36,15 @@ const labelConfig = {
 const Answer = dynamic(() => import('@/components/ai/answer'))
 
 export default function NotesPage() {
-  const { notes, courses, addNote, updateNote, deleteNote, getNoteContent } = useAppStore()
+  return (
+    <Suspense fallback={<div className="p-4 text-sm text-slate-500 sm:p-6 lg:p-8">Loading notes…</div>}>
+      <NotesPageContent />
+    </Suspense>
+  )
+}
+
+function NotesPageContent() {
+  const { notes, courses, loading, addNote, updateNote, deleteNote, getNoteContent } = useAppStore()
   const { user, profile } = useAuth()
   const [search, setSearch] = useState('')
   const [tab, setTab] = useState('all')
@@ -64,6 +73,22 @@ export default function NotesPage() {
       toast.error(error instanceof Error ? error.message : 'Could not open this note')
     }
   }
+
+  // Links from search: ?note=<id> opens it, ?compose=1 starts a new one
+  useUrlAction('note', (id) => {
+    const note = notes.find((item) => item.id === id)
+    if (note) {
+      void openNote(note)
+      return true
+    }
+    if (loading) return false
+    toast.error('That note no longer exists.')
+    return true
+  })
+  useUrlAction('compose', () => {
+    setShowCreate(true)
+    return true
+  })
 
   function openEdit(note: Note) {
     setEditNote(note)
