@@ -46,6 +46,35 @@ export const mockStudent: Student = {
 }
 
 // ─── Courses ───────────────────────────────────────────────────────────────────
+// ─── Grade Categories ───────────────────────────────────────────────────────────
+const comp2003Categories: GradeCategory[] = [
+  { id: 'c1-1', name: 'Assignments', weight: 40, count: 5, color: '#6366f1' },
+  { id: 'c1-2', name: 'Labs', weight: 20, count: 8, color: '#818cf8' },
+  { id: 'c1-3', name: 'Midterm', weight: 20, count: 1, color: '#a5b4fc' },
+  { id: 'c1-4', name: 'Final Exam', weight: 20, count: 1, color: '#c7d2fe' },
+]
+
+const comp2007Categories: GradeCategory[] = [
+  { id: 'c2-1', name: 'Labs', weight: 30, count: 6, color: '#8b5cf6' },
+  { id: 'c2-2', name: 'Assignments', weight: 20, count: 4, color: '#a78bfa' },
+  { id: 'c2-3', name: 'Midterm', weight: 25, count: 1, color: '#c4b5fd' },
+  { id: 'c2-4', name: 'Final Exam', weight: 25, count: 1, color: '#ddd6fe' },
+]
+
+const math2050Categories: GradeCategory[] = [
+  { id: 'c3-1', name: 'Problem Sets', weight: 30, count: 8, color: '#0ea5e9' },
+  { id: 'c3-2', name: 'Quizzes', weight: 20, count: 6, color: '#38bdf8' },
+  { id: 'c3-3', name: 'Midterm', weight: 25, count: 1, color: '#7dd3fc' },
+  { id: 'c3-4', name: 'Final Exam', weight: 25, count: 1, color: '#bae6fd' },
+]
+
+const engl1110Categories: GradeCategory[] = [
+  { id: 'c4-1', name: 'Essays', weight: 50, count: 3, color: '#10b981' },
+  { id: 'c4-2', name: 'Participation', weight: 20, count: 1, color: '#34d399' },
+  { id: 'c4-3', name: 'Peer Reviews', weight: 15, count: 4, color: '#6ee7b7' },
+  { id: 'c4-4', name: 'Final Essay', weight: 15, count: 1, color: '#a7f3d0' },
+]
+
 export const mockCourses: Course[] = [
   {
     id: 'course-001',
@@ -59,10 +88,11 @@ export const mockCourses: Course[] = [
     color: '#6366f1',
     syllabusUploaded: true,
     currentGrade: 87,
-    letterGrade: 'B+',
+    letterGrade: 'A',
     status: 'active',
     schedule: 'Mon / Wed / Fri  9:00–9:50 AM',
     room: 'EN-2006',
+    gradingBreakdown: comp2003Categories.map(({ id, name, weight }) => ({ id, name, weight })),
   },
   {
     id: 'course-002',
@@ -76,10 +106,11 @@ export const mockCourses: Course[] = [
     color: '#8b5cf6',
     syllabusUploaded: true,
     currentGrade: 91,
-    letterGrade: 'A',
+    letterGrade: 'A+',
     status: 'active',
     schedule: 'Tue / Thu  11:00 AM–12:15 PM',
     room: 'SN-2109',
+    gradingBreakdown: comp2007Categories.map(({ id, name, weight }) => ({ id, name, weight })),
   },
   {
     id: 'course-003',
@@ -93,10 +124,11 @@ export const mockCourses: Course[] = [
     color: '#0ea5e9',
     syllabusUploaded: false,
     currentGrade: 78,
-    letterGrade: 'B',
+    letterGrade: 'B+',
     status: 'active',
     schedule: 'Mon / Wed  1:00–2:15 PM',
     room: 'C-3003',
+    gradingBreakdown: math2050Categories.map(({ id, name, weight }) => ({ id, name, weight })),
   },
   {
     id: 'course-004',
@@ -110,10 +142,11 @@ export const mockCourses: Course[] = [
     color: '#10b981',
     syllabusUploaded: true,
     currentGrade: 82,
-    letterGrade: 'B',
+    letterGrade: 'A-',
     status: 'active',
     schedule: 'Tue / Thu  2:00–3:15 PM',
     room: 'A-4040',
+    gradingBreakdown: engl1110Categories.map(({ id, name, weight }) => ({ id, name, weight })),
   },
 ]
 
@@ -242,35 +275,6 @@ export const mockTasks: Task[] = [
   },
 ]
 
-// ─── Grade Categories ───────────────────────────────────────────────────────────
-const comp2003Categories: GradeCategory[] = [
-  { id: 'c1-1', name: 'Assignments', weight: 40, count: 5, color: '#6366f1' },
-  { id: 'c1-2', name: 'Labs', weight: 20, count: 8, color: '#818cf8' },
-  { id: 'c1-3', name: 'Midterm', weight: 20, count: 1, color: '#a5b4fc' },
-  { id: 'c1-4', name: 'Final Exam', weight: 20, count: 1, color: '#c7d2fe' },
-]
-
-const comp2007Categories: GradeCategory[] = [
-  { id: 'c2-1', name: 'Labs', weight: 30, count: 6, color: '#8b5cf6' },
-  { id: 'c2-2', name: 'Assignments', weight: 20, count: 4, color: '#a78bfa' },
-  { id: 'c2-3', name: 'Midterm', weight: 25, count: 1, color: '#c4b5fd' },
-  { id: 'c2-4', name: 'Final Exam', weight: 25, count: 1, color: '#ddd6fe' },
-]
-
-const math2050Categories: GradeCategory[] = [
-  { id: 'c3-1', name: 'Problem Sets', weight: 30, count: 8, color: '#0ea5e9' },
-  { id: 'c3-2', name: 'Quizzes', weight: 20, count: 6, color: '#38bdf8' },
-  { id: 'c3-3', name: 'Midterm', weight: 25, count: 1, color: '#7dd3fc' },
-  { id: 'c3-4', name: 'Final Exam', weight: 25, count: 1, color: '#bae6fd' },
-]
-
-const engl1110Categories: GradeCategory[] = [
-  { id: 'c4-1', name: 'Essays', weight: 50, count: 3, color: '#10b981' },
-  { id: 'c4-2', name: 'Participation', weight: 20, count: 1, color: '#34d399' },
-  { id: 'c4-3', name: 'Peer Reviews', weight: 15, count: 4, color: '#6ee7b7' },
-  { id: 'c4-4', name: 'Final Essay', weight: 15, count: 1, color: '#a7f3d0' },
-]
-
 // ─── Grade Entries ──────────────────────────────────────────────────────────────
 export const mockGradeEntries: GradeEntry[] = [
   // COMP 2003
@@ -305,7 +309,7 @@ export const mockCourseGrades: CourseGrades[] = [
     categories: comp2003Categories,
     entries: mockGradeEntries.filter((e) => e.courseId === 'course-001'),
     currentGrade: 87,
-    letterGrade: 'B+',
+    letterGrade: 'A',
     projectedGrade: 85,
   },
   {
@@ -316,7 +320,7 @@ export const mockCourseGrades: CourseGrades[] = [
     categories: comp2007Categories,
     entries: mockGradeEntries.filter((e) => e.courseId === 'course-002'),
     currentGrade: 91,
-    letterGrade: 'A',
+    letterGrade: 'A+',
     projectedGrade: 90,
   },
   {
@@ -327,7 +331,7 @@ export const mockCourseGrades: CourseGrades[] = [
     categories: math2050Categories,
     entries: mockGradeEntries.filter((e) => e.courseId === 'course-003'),
     currentGrade: 78,
-    letterGrade: 'B',
+    letterGrade: 'B+',
     projectedGrade: 79,
   },
   {
@@ -338,7 +342,7 @@ export const mockCourseGrades: CourseGrades[] = [
     categories: engl1110Categories,
     entries: mockGradeEntries.filter((e) => e.courseId === 'course-004'),
     currentGrade: 82,
-    letterGrade: 'B',
+    letterGrade: 'A-',
     projectedGrade: 83,
   },
 ]

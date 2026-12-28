@@ -186,6 +186,14 @@ function CommunityPageInner() {
   const [translations, setTranslations] = useState<Record<string, string>>({})
   const [translating, setTranslating] = useState<Record<string, boolean>>({})
   const [previewImage, setPreviewImage] = useState<string | null>(null)
+
+  // Escape closes the image preview
+  useEffect(() => {
+    if (!previewImage) return
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setPreviewImage(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [previewImage])
   const { user, profile } = useAuth()
   const authUserId = user?.id ?? null
   const currentUser = {
@@ -705,8 +713,11 @@ function CommunityPageInner() {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={() => setPreviewImage(null)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm cursor-pointer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Image preview"
           >
-            <button className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20">
+            <button type="button" aria-label="Close image" autoFocus onClick={() => setPreviewImage(null)} className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20">
               <X className="h-5 w-5" />
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}

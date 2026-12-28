@@ -27,41 +27,8 @@ import { buildICS } from '@/lib/ics-export'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import type { CalendarEvent } from '@/lib/types'
-
-// Maps day abbreviations to JS getDay() values (0=Sun … 6=Sat).
-// Order matters: check 'Th'/'Tu'/'Su'/'Sa' before single letters.
-const DAY_MAP: Record<string, number> = {
-  Su: 0, M: 1, Mo: 1, Tu: 2, T: 2, W: 3, Th: 4, F: 5, Sa: 6, S: 6,
-}
-const DAY_PATTERN = /Th|Su|Sa|Tu|Mo|M|W|F|T|S/g
-
-function to24h(time: string, ampm: string | undefined): string {
-  const [h, m] = time.split(':').map(Number)
-  let hours = h
-  if (ampm?.toUpperCase() === 'PM' && hours < 12) hours += 12
-  if (ampm?.toUpperCase() === 'AM' && hours === 12) hours = 0
-  return `${String(hours).padStart(2, '0')}:${String(m).padStart(2, '0')}`
-}
-
-function parseSchedule(schedule: string): { days: number[]; startTime: string; endTime: string } | null {
-  const timeRe = /(\d{1,2}:\d{2})\s*(AM|PM|am|pm)?\s*[-–]\s*(\d{1,2}:\d{2})\s*(AM|PM|am|pm)?/i
-  const tm = schedule.match(timeRe)
-  if (!tm) return null
-  const dayPart = schedule.slice(0, tm.index)
-  const days: number[] = []
-  DAY_PATTERN.lastIndex = 0
-  let m: RegExpExecArray | null
-  while ((m = DAY_PATTERN.exec(dayPart)) !== null) {
-    const n = DAY_MAP[m[0]]
-    if (n !== undefined && !days.includes(n)) days.push(n)
-  }
-  if (!days.length) return null
-  return {
-    days,
-    startTime: to24h(tm[1], tm[2]),
-    endTime: to24h(tm[3], tm[4] ?? tm[2]),
-  }
-}
+import { parseSchedule } from '@/lib/class-schedule'
+import Link from 'next/link'
 
 function makeClassEvents(
   courses: import('@/lib/types').Course[],
@@ -499,20 +466,36 @@ function CalendarPageContent() {
                 <div className="space-y-2">
                   {selectedEvents.map((event) => {
                     const config = eventTypeConfig[event.type]
+                    const taskId = event.id.startsWith('task-') ? event.id.slice(5) : null
+                    // Classes come from the course schedule, and tasks from Tasks, so only own events can be deleted here
+                    const deletable = !taskId && !event.id.startsWith('class-')
+                    const subtitle = event.type === 'class' ? event.description : event.courseCode
                     return (
                       <div key={event.id} className={cn('rounded-xl p-3', config.bg)}>
-                        <div className="flex items-start justify-between gap-2">
-                          <p className={cn('text-sm font-semibold', config.text)}>{event.title}</p>
-                          <div className="flex items-center gap-1"><Badge className={cn('shrink-0 text-[9px]', config.bg, config.text, 'border-0')}>{config.label}</Badge>{!event.id.startsWith('task-') && <button type="button" onClick={() => deleteCalendarEvent(event.id)} className={cn('rounded p-1 opacity-60 hover:bg-white/60 hover:opacity-100', config.text)} aria-label={`Delete ${event.title}`}><Trash2 className="h-3 w-3" /></button>}</div>
+                        <div className="flex items-start gap-2">
+                          <div className="min-w-0 flex-1">
+                            {taskId ? (
+                              <Link href={`/tasks?task=${taskId}`} className={cn('block break-words text-sm font-semibold leading-snug hover:underline', config.text)}>{event.title}</Link>
+                            ) : (
+                              <p className={cn('break-words text-sm font-semibold leading-snug', config.text)}>{event.title}</p>
+                            )}
+                            {subtitle && <p className={cn('mt-0.5 truncate text-xs opacity-70', config.text)}>{subtitle}</p>}
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <Badge className={cn('text-[9px]', config.bg, config.text, 'border-0')}>{config.label}</Badge>
+                            {deletable && (
+                              <button type="button" onClick={() => deleteCalendarEvent(event.id)} className={cn('rounded p-1 opacity-60 hover:bg-white/60 hover:opacity-100', config.text)} aria-label={`Delete ${event.title}`}>
+                                <Trash2 className="h-3 w-3" />
+                              </button>
+                            )}
+                          </div>
                         </div>
-                        {event.courseCode && (
-                          <p className={cn('mt-0.5 text-xs', config.text, 'opacity-70')}>{event.courseCode}</p>
-                        )}
                         {!event.allDay && (
                           <div className="mt-1 flex items-center gap-1">
-                            <Clock className={cn('h-3 w-3', config.text, 'opacity-60')} />
-                            <span className={cn('text-[10px]', config.text, 'opacity-70')}>
+                            <Clock className={cn('h-3 w-3 opacity-60', config.text)} />
+                            <span className={cn('text-[10px] opacity-70', config.text)}>
                               {format(new Date(event.startDate), 'h:mm a')}
+                              {event.endDate && new Date(event.endDate).getTime() > new Date(event.startDate).getTime() && ` to ${format(new Date(event.endDate), 'h:mm a')}`}
                             </span>
                           </div>
                         )}
