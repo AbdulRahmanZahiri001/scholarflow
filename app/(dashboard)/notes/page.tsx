@@ -4,7 +4,7 @@ import { Suspense, useState, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { motion } from 'framer-motion'
 import {
-  FileText, Search, Upload, Eye, Download,
+  FileText, Search, Upload, Eye, Download, Copy,
   Plus, Shield, Archive, Users, Clock,
   Sparkles, Loader2, Check, AlertCircle, Pencil, Trash2,
 } from 'lucide-react'
@@ -61,6 +61,42 @@ function NotesPageContent() {
   const [uploadFile, setUploadFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  // Notes removed but still undoable: hidden here, deleted when the toast closes
+  const [hidden, setHidden] = useState<Set<string>>(new Set())
+
+  function removeNoteWithUndo(note: Note) {
+    setHidden((previous) => new Set(previous).add(note.id))
+    let settled = false
+    const finish = (undo: boolean) => {
+      if (settled) return
+      settled = true
+      if (undo) {
+        setHidden((previous) => {
+          const next = new Set(previous)
+          next.delete(note.id)
+          return next
+        })
+      } else {
+        deleteNote(note.id)
+      }
+    }
+    toast(`Deleted "${note.title}"`, {
+      duration: 6000,
+      action: { label: 'Undo', onClick: () => finish(true) },
+      onAutoClose: () => finish(false),
+      onDismiss: () => finish(false),
+    })
+  }
+
+  async function copyNote(note: Note) {
+    const text = await getNoteContent(note).catch(() => note.content ?? '')
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success('Copied the note text')
+    } catch {
+      toast.error('Copy did not work. Select the text and copy it instead.')
+    }
+  }
 
   async function openNote(note: Note) {
     setViewNote(note)
@@ -114,7 +150,7 @@ function NotesPageContent() {
     toast.success('Note updated')
   }
 
-  const filtered = notes.filter((n) => {
+  const filtered = notes.filter((n) => !hidden.has(n.id)).filter((n) => {
     const matchSearch = !search ||
       n.title.toLowerCase().includes(search.toLowerCase()) ||
       n.courseCode?.toLowerCase().includes(search.toLowerCase()) ||
@@ -204,13 +240,15 @@ function NotesPageContent() {
       toast.error('Could not download this note')
       return
     }
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
+    // Markdown opens in any text editor and keeps the title and course
+    const header = [`# ${note.title}`, '', [note.courseCode, note.tags?.length ? note.tags.join(', ') : ''].filter(Boolean).join(' · ')].filter((line, index) => index < 2 || line)
+    const blob = new Blob([`${header.join('\n')}\n\n${text}\n`], { type: 'text/markdown;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = url
-    anchor.download = `${note.title.replace(/[^a-z0-9-_]+/gi, '-') || 'note'}.txt`
+    anchor.download = `${note.title.replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '') || 'note'}.md`
     anchor.click()
-    URL.revokeObjectURL(url)
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   async function generateAISummary(note: Note) {
@@ -284,18 +322,19 @@ function NotesPageContent() {
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {/* Add New Note card */}
-        <motion.div
+        <motion.button
+          type="button"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           onClick={() => { setShowCreate(true); setNewNote({ title: '', content: '', courseId: '', tags: '' }) }}
-          className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 p-8 text-center cursor-pointer transition-all hover:border-emerald-400 hover:bg-emerald-50"
+          className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 p-8 text-center cursor-pointer transition-all hover:border-emerald-400 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         >
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100">
             <Plus className="h-6 w-6 text-emerald-600" />
           </div>
           <p className="text-sm font-semibold text-emerald-700">Add New Note</p>
           <p className="mt-1 text-xs text-emerald-700">Create or upload a note</p>
-        </motion.div>
+        </motion.button>
 
         {filtered.map((note, i) => (
           <motion.div key={note.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: (i + 1) * 0.07 }}>
@@ -304,11 +343,7 @@ function NotesPageContent() {
               currentUserId={user?.id ?? 'student-001'}
               onView={() => void openNote(note)}
               onEdit={() => openEdit(note)}
-              onDelete={() => {
-                if (!window.confirm(`Delete "${note.title}"? This cannot be undone.`)) return
-                deleteNote(note.id)
-                toast.success('Note deleted')
-              }}
+              onDelete={() => removeNoteWithUndo(note)}
               onAISummary={() => generateAISummary(note)}
               loadingSummary={loadingSummary === note.id}
               summaryError={summaryError === note.id}
@@ -322,6 +357,9 @@ function NotesPageContent() {
           <FileText className="mx-auto mb-3 h-10 w-10 text-slate-200" />
           <p className="text-sm font-medium text-slate-600">No notes found</p>
           <p className="text-xs text-slate-500">Try a different search or create your first note</p>
+          {(search || tab !== 'all') && (
+            <Button variant="outline" size="sm" className="mt-4" onClick={() => { setSearch(''); setTab('all') }}>Show all notes</Button>
+          )}
         </div>
       )}
 
@@ -375,9 +413,15 @@ function NotesPageContent() {
                       Edit
                     </Button>
                   )}
+                  {!viewNote.fileUrl && (
+                    <Button variant="outline" size="sm" className="gap-1.5" onClick={() => void copyNote(viewNote)}>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy
+                    </Button>
+                  )}
                   <Button variant="outline" size="sm" className="gap-1.5" onClick={() => downloadNote(viewNote)}>
                     <Download className="h-3.5 w-3.5" />
-                    Download
+                    {viewNote.fileUrl ? 'Download' : 'Download .md'}
                   </Button>
                 </div>
               </div>
@@ -562,23 +606,23 @@ function NoteCard({ note, currentUserId, onView, onEdit, onDelete, onAISummary, 
             {note.viewCount !== undefined && <span className="flex items-center gap-0.5 text-[10px] text-slate-500"><Eye className="h-3 w-3" />{note.viewCount}</span>}
           </div>
         </div>
-        <div className={cn('mt-3 gap-2', isOwner ? 'grid grid-cols-4' : 'grid grid-cols-2')}>
-          <Button variant="outline" size="sm" className="text-xs h-7" onClick={onView}>
-            <Eye className="h-3 w-3 mr-1" />
+        <div className="mt-3 flex gap-1.5">
+          <Button variant="outline" size="sm" className="h-7 min-w-0 flex-1 gap-1 px-1.5 text-xs" onClick={onView}>
+            <Eye className="h-3 w-3" />
             View
           </Button>
           {isOwner && (
-            <Button variant="outline" size="sm" className="text-xs h-7" onClick={onEdit}>
-              <Pencil className="h-3 w-3 mr-1" />
+            <Button variant="outline" size="sm" className="h-7 min-w-0 flex-1 gap-1 px-1.5 text-xs" onClick={onEdit}>
+              <Pencil className="h-3 w-3" />
               Edit
             </Button>
           )}
-          <Button variant="gradient-subtle" size="sm" className="text-xs h-7 gap-1" onClick={onAISummary} disabled={loadingSummary}>
+          <Button variant="gradient-subtle" size="sm" aria-label={`AI summary of ${note.title}`} className="h-7 min-w-0 flex-1 gap-1 px-1.5 text-xs" onClick={onAISummary} disabled={loadingSummary}>
             {loadingSummary ? <Loader2 className="h-3 w-3 animate-spin" /> : summaryError ? <AlertCircle className="h-3 w-3 text-rose-500" /> : <Sparkles className="h-3 w-3" />}
             AI
           </Button>
           {isOwner && (
-            <Button variant="outline" size="sm" className="text-xs h-7 text-rose-500 hover:bg-rose-50 hover:text-rose-600 border-rose-100" onClick={onDelete}>
+            <Button variant="outline" size="sm" aria-label={`Delete ${note.title}`} className="h-7 w-8 shrink-0 px-0 text-xs text-rose-500 hover:bg-rose-50 hover:text-rose-600 border-rose-100" onClick={onDelete}>
               <Trash2 className="h-3 w-3" />
             </Button>
           )}

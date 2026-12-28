@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import { AuthProvider } from '@/lib/auth-context'
-import { Toaster } from 'sonner'
+import { ThemedToaster } from '@/components/themed-toaster'
 import { MotionProvider } from '@/components/motion-provider'
 import './globals.css'
 
@@ -78,7 +78,7 @@ export default function RootLayout({
       <body className={`${inter.variable} font-sans antialiased`}>
         <AuthProvider>
           <MotionProvider>{children}</MotionProvider>
-          <Toaster richColors closeButton position="bottom-right" />
+          <ThemedToaster />
         </AuthProvider>
       </body>
     </html>
