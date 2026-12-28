@@ -13,12 +13,33 @@ live chat or a lock service.
 
 ## Active Work
 
+- 2026-12-28: Claude Code is working on branch `worktree-overnight-review`
+  (one pull request to `main`). It owns the files that branch changes. It
+  edited three files the Codex entry below lists, each lightly:
+  `app/(dashboard)/notes/page.tsx` (undo, copy, Markdown download),
+  `package.json` (test list only) and `next.config.ts` (one development CSP
+  line). That entry is from 2026-09-01 and no Codex commit has touched those
+  files since, so it looks stale; check before merging if Codex is still active.
+
 - 2026-09-01 — Codex is repairing shared document extraction used by Podcast,
   Courses, Notes, and Flashcards. Owned files: `app/api/extract-pdf/route.ts`,
   `app/api/podcast/route.ts`, `app/(dashboard)/notes/page.tsx`, `package.json`,
   `package-lock.json`, `next.config.ts`, `README.md`, and `.nvmrc`.
 
 ## Completed Work
+
+- 2026-12-28: Claude Code, branch `worktree-overnight-review`: a command
+  palette (Ctrl or Cmd+K) with search, plain-language quick add and keyboard
+  shortcuts; links that open an exact task, note, course or day; course
+  details with editing; a Weekly Review page (`/insights`); a Citation Builder
+  (`/citations`); dashboard exam countdown, weekly focus goal and getting-started
+  list, and Today's plan; bulk task actions (including Move to tomorrow) and
+  Undo for deleting tasks and notes; device
+  preferences (theme, text size, reduced motion) and data export; page error
+  and loading screens; server checks on sign-up input. Fixed demo dates stuck
+  in July 2026, three different grade scales, and class times read as AM. No
+  database change. Lint, TypeScript, `npm test` (41), build and audit pass;
+  checked in the browser in demo mode, light and dark, desktop and phone.
 
 - 2026-12-27: Claude Code rebuilt the AI on `lib/ai.ts` (backup model, thinking,
   token budget) and made the assistant use courses, deadlines, grades, notes and

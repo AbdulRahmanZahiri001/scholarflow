@@ -9,17 +9,21 @@ import {
   AlertCircle, CheckCircle2, Sparkles, PlusCircle, Upload, Brain,
 } from 'lucide-react'
 import Link from 'next/link'
+import { toast } from 'sonner'
+import { GettingStarted, TodayPanel } from '@/components/dashboard/today-panel'
+import { planToday } from '@/lib/today-plan'
+import { formatMinutes } from '@/lib/study-stats'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { formatRelativeDate, getDueDateStatus, getEffectiveTaskStatus, getGradeColor, cn, courseTextColor } from '@/lib/utils'
+import { formatRelativeDate, getEffectiveTaskStatus, getGradeColor, cn, courseTextColor, percentToLetter } from '@/lib/utils'
 import { useAppStore } from '@/lib/app-store'
 import { useFocus } from '@/lib/focus'
 import { useAuth } from '@/lib/auth-context'
 import { calculateStreak } from '@/lib/streak'
 import { detectConflicts } from '@/lib/conflicts'
-import { Flame, AlertTriangle, CalendarRange } from 'lucide-react'
+import { Flame, AlertTriangle, CalendarRange, Timer } from 'lucide-react'
 
 const fade = {
   hidden: { opacity: 0, y: 12 },
@@ -27,21 +31,18 @@ const fade = {
 }
 
 
+// One color per letter family, matching the legend under the chart
 function gradeLetterAndColor(pct: number): { letter: string; barColor: string; textColor: string } {
-  if (pct >= 90) return { letter: 'A+', barColor: '#047857', textColor: 'text-emerald-600' }
-  if (pct >= 85) return { letter: 'A', barColor: '#047857', textColor: 'text-emerald-600' }
-  if (pct >= 80) return { letter: 'A-', barColor: '#047857', textColor: 'text-emerald-600' }
-  if (pct >= 75) return { letter: 'B+', barColor: '#2563eb', textColor: 'text-blue-600' }
-  if (pct >= 70) return { letter: 'B', barColor: '#2563eb', textColor: 'text-blue-600' }
-  if (pct >= 65) return { letter: 'B-', barColor: '#2563eb', textColor: 'text-blue-600' }
-  if (pct >= 60) return { letter: 'C+', barColor: '#b45309', textColor: 'text-amber-600' }
-  if (pct >= 55) return { letter: 'C', barColor: '#b45309', textColor: 'text-amber-600' }
-  if (pct >= 50) return { letter: 'D', barColor: '#c2410c', textColor: 'text-orange-600' }
-  return { letter: 'F', barColor: '#be123c', textColor: 'text-rose-600' }
+  const letter = percentToLetter(pct)
+  if (pct >= 80) return { letter, barColor: '#047857', textColor: 'text-emerald-600' }
+  if (pct >= 65) return { letter, barColor: '#2563eb', textColor: 'text-blue-600' }
+  if (pct >= 55) return { letter, barColor: '#b45309', textColor: 'text-amber-600' }
+  if (pct >= 50) return { letter, barColor: '#c2410c', textColor: 'text-orange-600' }
+  return { letter, barColor: '#be123c', textColor: 'text-rose-600' }
 }
 
 export default function DashboardPage() {
-  const { tasks, courses } = useAppStore()
+  const { tasks, courses, updateTask } = useAppStore()
   const { profile } = useAuth()
   const { sessions } = useFocus()
   const streak = calculateStreak(tasks, sessions)
@@ -52,7 +53,7 @@ export default function DashboardPage() {
 
   const activeCourses = courses.filter((c) => c.status === 'active')
   const activeTasks = tasks.filter((t) => t.status !== 'completed')
-const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'overdue').length
+  const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'overdue').length
   const completedCount = tasks.filter((t) => t.status === 'completed').length
   const completionRate = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0
   const gradedCourses = activeCourses.filter((course) => course.currentGrade !== undefined)
@@ -63,6 +64,18 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
     .sort((first, second) => (second.currentGrade ?? 0) - (first.currentGrade ?? 0))
     .slice(0, 4)
   const firstName = profile?.name?.trim().split(/\s+/)[0] || 'Student'
+
+  function completeTask(id: string, title: string) {
+    const before = tasks.find((task) => task.id === id)
+    if (!before) return
+    updateTask(id, { status: 'completed', completedAt: new Date() })
+    toast.success(`Done: ${title}`, {
+      action: { label: 'Undo', onClick: () => updateTask(id, { status: before.status, completedAt: before.completedAt }) },
+    })
+  }
+
+  const plan = planToday(tasks, now)
+  const plannedMinutes = plan.reduce((sum, item) => sum + item.minutes, 0)
 
   const upcomingTasks = activeTasks
     .filter((t) => t.dueDate)
@@ -178,21 +191,9 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                 <h2 className="text-base font-bold text-white">Welcome to ScholarFlow! Let&apos;s get you set up.</h2>
                 <p className="mt-0.5 text-sm text-white/75">Add your courses, upload your syllabus, and let AI organize your semester in minutes.</p>
                 <div className="mt-4 flex flex-wrap gap-2.5">
-                  <Link href="/courses">
-                    <button className="flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow hover:bg-emerald-50 transition-colors">
-                      <PlusCircle className="h-3.5 w-3.5" /> Add Courses
-                    </button>
-                  </Link>
-                  <Link href="/courses?import=1">
-                    <button className="flex items-center gap-1.5 rounded-lg bg-white/20 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/30 transition-colors">
-                      <Upload className="h-3.5 w-3.5" /> Import Syllabus
-                    </button>
-                  </Link>
-                  <Link href="/ai-assistant">
-                    <button className="flex items-center gap-1.5 rounded-lg bg-white/20 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/30 transition-colors">
-                      <Brain className="h-3.5 w-3.5" /> Ask AI Anything
-                    </button>
-                  </Link>
+                  <Link href="/courses" className="flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-emerald-700 shadow hover:bg-emerald-50 transition-colors"><PlusCircle className="h-3.5 w-3.5" /> Add Courses</Link>
+                  <Link href="/courses?import=1" className="flex items-center gap-1.5 rounded-lg bg-white/20 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/30 transition-colors"><Upload className="h-3.5 w-3.5" /> Import Syllabus</Link>
+                  <Link href="/ai-assistant" className="flex items-center gap-1.5 rounded-lg bg-white/20 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/30 transition-colors"><Brain className="h-3.5 w-3.5" /> Ask AI Anything</Link>
                 </div>
               </div>
             </div>
@@ -230,6 +231,9 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
         )}
       </div>
 
+      {activeCourses.length > 0 && <GettingStarted />}
+      <TodayPanel />
+
       {/* ── Stat Cards ──────────────────────────────────────────────── */}
       <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {statCards.map((s, i) => (
@@ -253,11 +257,9 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
           <Card className="border border-slate-100 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-semibold text-slate-800">Course Grades</CardTitle>
-              <Link href="/grades">
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-emerald-600 hover:text-emerald-700 px-2">
-                  Calculator <ChevronRight className="h-3 w-3" />
+              <Button asChild variant="ghost" size="sm" className="h-7 gap-1 text-xs text-emerald-600 hover:text-emerald-700 px-2">
+                  <Link href="/grades">Calculator <ChevronRight className="h-3 w-3" /></Link>
                 </Button>
-              </Link>
             </CardHeader>
             <CardContent className="px-5 pb-5">
               {gradedCourses.length === 0 ? (
@@ -323,10 +325,8 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                   </div>
                 </div>
               ))}
-              <Link href="/tasks">
-                <button className="mt-1 w-full text-center text-[11px] text-emerald-600 hover:text-emerald-700 font-medium transition-colors">
-                  View All →
-                </button>
+              <Link href="/tasks" className="mt-1 block w-full text-center text-[11px] font-medium text-emerald-600 transition-colors hover:text-emerald-700">
+                View All →
               </Link>
             </CardContent>
           </Card>
@@ -337,11 +337,9 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
           <Card className="border border-slate-100 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-semibold text-slate-800">Top Courses</CardTitle>
-              <Link href="/grades">
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-emerald-600 hover:text-emerald-700 px-2">
-                  Details <ChevronRight className="h-3 w-3" />
+              <Button asChild variant="ghost" size="sm" className="h-7 gap-1 text-xs text-emerald-600 hover:text-emerald-700 px-2">
+                  <Link href="/grades">Details <ChevronRight className="h-3 w-3" /></Link>
                 </Button>
-              </Link>
             </CardHeader>
             <CardContent className="px-4 pb-4 space-y-3">
               {topCourses.map((course, i) => (
@@ -364,45 +362,52 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
           </Card>
         </motion.div>
 
-        {/* Tasks */}
+        {/* Today's plan */}
         <motion.div custom={7} variants={fade} initial="hidden" animate="show" className="lg:col-span-1">
           <Card className="border border-slate-100 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-semibold text-slate-800">Tasks</CardTitle>
-              <Link href="/tasks">
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-emerald-600 hover:text-emerald-700 px-2">
-                  View All <ChevronRight className="h-3 w-3" />
-                </Button>
-              </Link>
+              <div>
+                <CardTitle className="text-sm font-semibold text-slate-800">Today&apos;s plan</CardTitle>
+                {plan.length > 0 && <p className="mt-0.5 text-[10px] text-slate-500">About {formatMinutes(plannedMinutes)} of work</p>}
+              </div>
+              <Button asChild variant="ghost" size="sm" className="h-7 gap-1 text-xs text-emerald-600 hover:text-emerald-700 px-2">
+                <Link href="/tasks">All tasks <ChevronRight className="h-3 w-3" /></Link>
+              </Button>
             </CardHeader>
             <CardContent className="px-4 pb-4 space-y-2.5">
-              {upcomingTasks.slice(0, 4).map((task) => {
-                const status = task.dueDate ? getDueDateStatus(task.dueDate) : 'upcoming'
-                return (
-                  <div key={task.id} className="flex items-center gap-3">
-                    <div className="mt-0.5 h-4 w-4 flex-shrink-0 rounded-full border-2 border-slate-200 hover:border-emerald-400 cursor-pointer transition-colors" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[12px] font-medium text-slate-700 truncate">{task.title}</p>
-                      <p className="text-[10px] text-slate-500">{task.courseCode}</p>
-                    </div>
-                    <span className={cn('text-[10px] font-semibold flex-shrink-0',
-                      status === 'overdue' ? 'text-rose-500' : status === 'urgent' ? 'text-amber-500' : 'text-slate-500')}>
-                      {task.dueDate ? formatRelativeDate(task.dueDate) : '—'}
-                    </span>
-                  </div>
-                )
-              })}
-              {upcomingTasks.length === 0 && (
+              {plan.map(({ task, minutes, reason }) => (
+                <div key={task.id} className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => completeTask(task.id, task.title)}
+                    aria-label={`Mark ${task.title} as done`}
+                    className="mt-0.5 h-4 w-4 flex-shrink-0 rounded-full border-2 border-slate-300 transition-colors hover:border-emerald-500 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  />
+                  <Link href={`/tasks?task=${task.id}`} className="flex-1 min-w-0 group">
+                    <p className="text-[12px] font-medium text-slate-700 truncate group-hover:underline">{task.title}</p>
+                    <p className="text-[10px] text-slate-500">
+                      <span className={cn('font-semibold', reason === 'Overdue' ? 'text-rose-600' : reason === 'Due today' ? 'text-amber-600' : 'text-slate-600')}>{reason}</span>
+                      {` · ${formatMinutes(minutes)}`}{task.courseCode ? ` · ${task.courseCode}` : ''}
+                    </p>
+                  </Link>
+                  <Link
+                    href={`/focus${task.courseId ? `?course=${task.courseId}` : ''}`}
+                    aria-label={`Start a focus session for ${task.title}`}
+                    className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-emerald-50 hover:text-emerald-700"
+                  >
+                    <Timer className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ))}
+              {plan.length === 0 && (
                 <div className="py-4 text-center">
                   <CheckCircle2 className="h-8 w-8 text-emerald-400 mx-auto mb-1" />
                   <p className="text-xs text-slate-500">All caught up!</p>
                 </div>
               )}
-              <Link href="/tasks">
-                <Button variant="ghost" size="sm" className="mt-1 w-full text-xs text-slate-500 hover:text-emerald-600 gap-1 h-7">
-                  Manage Tasks <ArrowRight className="h-3 w-3" />
-                </Button>
-              </Link>
+              <Button asChild variant="ghost" size="sm" className="mt-1 w-full text-xs text-slate-500 hover:text-emerald-600 gap-1 h-7">
+                <Link href="/tasks">Manage Tasks <ArrowRight className="h-3 w-3" /></Link>
+              </Button>
             </CardContent>
           </Card>
         </motion.div>
@@ -412,11 +417,9 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
           <Card className="border border-slate-100 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-semibold text-slate-800">Calendar</CardTitle>
-              <Link href="/calendar">
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-emerald-600 hover:text-emerald-700 px-2">
-                  Open <ChevronRight className="h-3 w-3" />
+              <Button asChild variant="ghost" size="sm" className="h-7 gap-1 text-xs text-emerald-600 hover:text-emerald-700 px-2">
+                  <Link href="/calendar">Open <ChevronRight className="h-3 w-3" /></Link>
                 </Button>
-              </Link>
             </CardHeader>
             <CardContent className="px-4 pb-4">
               <p className="text-xs font-semibold text-slate-500 mb-3">{format(now, 'MMMM yyyy')}</p>
@@ -426,27 +429,29 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                   <div key={i} className="text-center text-[10px] font-semibold text-slate-500">{format(cd.d, 'EEEEE')}</div>
                 ))}
                 {calDays.map((cd, i) => (
-                  <div key={i}
+                  <Link key={i}
+                    href={`/calendar?date=${format(cd.d, 'yyyy-MM-dd')}`}
+                    aria-label={`${format(cd.d, 'EEEE, MMMM d')}${cd.hasTasks ? ', has work due' : ''}`}
                     className={cn(
-                      'relative flex flex-col items-center justify-center h-8 rounded-lg text-[11px] font-medium',
-                      cd.isToday ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:bg-slate-50',
+                      'relative flex flex-col items-center justify-center h-8 rounded-lg text-[11px] font-medium transition-colors',
+                      cd.isToday ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:bg-slate-100',
                     )}>
                     {format(cd.d, 'd')}
-                    {cd.hasTasks && !cd.isToday && (
-                      <span className="absolute bottom-1 h-1 w-1 rounded-full bg-emerald-400" />
+                    {cd.hasTasks && (
+                      <span className={cn('absolute bottom-1 h-1 w-1 rounded-full', cd.isToday ? 'bg-white' : 'bg-emerald-500')} />
                     )}
-                  </div>
+                  </Link>
                 ))}
               </div>
               {/* Upcoming */}
-              {upcomingTasks.slice(0, 2).map((task) => (
-                <div key={task.id} className="mb-2 flex items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-2">
+              {upcomingTasks.filter((task) => task.dueDate! >= now).slice(0, 2).map((task) => (
+                <Link key={task.id} href={`/tasks?task=${task.id}`} className="mb-2 flex items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-2 transition-colors hover:bg-slate-100">
                   <div className="h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: task.courseColor }} />
                   <p className="text-[11px] font-medium text-slate-700 flex-1 truncate">{task.title}</p>
                   <p className="text-[10px] text-slate-500 flex-shrink-0">
                     {task.dueDate ? format(new Date(task.dueDate), 'MMM d') : '—'}
                   </p>
-                </div>
+                </Link>
               ))}
             </CardContent>
           </Card>
@@ -457,11 +462,9 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
           <Card className="border border-slate-100 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-semibold text-slate-800">My Courses</CardTitle>
-              <Link href="/courses">
-                <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-emerald-600 hover:text-emerald-700 px-2">
-                  Manage <ChevronRight className="h-3 w-3" />
+              <Button asChild variant="ghost" size="sm" className="h-7 gap-1 text-xs text-emerald-600 hover:text-emerald-700 px-2">
+                  <Link href="/courses">Manage <ChevronRight className="h-3 w-3" /></Link>
                 </Button>
-              </Link>
             </CardHeader>
             <CardContent className="px-4 pb-4">
               {courses.length === 0 ? (
@@ -471,16 +474,14 @@ const overdueCount = tasks.filter((task) => getEffectiveTaskStatus(task) === 'ov
                   </div>
                   <p className="text-sm font-semibold text-slate-700">No courses yet</p>
                   <p className="mt-1 text-xs text-slate-500">Add your courses and upload your syllabus to get started.</p>
-                  <Link href="/courses">
-                    <Button size="sm" className="mt-4 gap-1.5 bg-emerald-700 text-white hover:bg-emerald-700 text-xs h-8">
-                      <PlusCircle className="h-3.5 w-3.5" /> Add Your First Course
-                    </Button>
-                  </Link>
+                  <Button asChild size="sm" className="mt-4 gap-1.5 bg-emerald-700 text-white hover:bg-emerald-700 text-xs h-8">
+                  <Link href="/courses"><PlusCircle className="h-3.5 w-3.5" /> Add Your First Course</Link>
+                </Button>
                 </div>
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {courses.map((course) => (
-                    <Link key={course.id} href="/courses">
+                    <Link key={course.id} href={`/courses?course=${course.id}`}>
                       <div className="group rounded-xl border border-slate-100 p-4 transition-all hover:shadow-md hover:-translate-y-0.5 cursor-pointer bg-white"
                         style={{ borderLeftColor: course.color, borderLeftWidth: 3 }}>
                         <div className="flex items-start justify-between mb-1.5">

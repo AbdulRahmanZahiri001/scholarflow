@@ -26,7 +26,7 @@ import {
   type GradeScoreInput,
 } from './supabase-data'
 
-const STORAGE_KEY = 'sf-app-store-v3'
+const STORAGE_KEY = 'sf-app-store-v4'
 
 export type DataMode = 'database' | 'demo'
 
@@ -255,11 +255,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const deleteCourse = useCallback((id: string) => {
     setCourses((previous) => previous.filter((course) => course.id !== id))
+    // Same as the database: grades go, the rest stays without a course
+    const unlink = { courseId: undefined, courseCode: undefined, courseColor: undefined, courseName: undefined }
+    setTasks((previous) => previous.map((task) => task.courseId === id ? { ...task, ...unlink } : task))
+    setCalendarEvents((previous) => previous.map((event) => event.courseId === id ? { ...event, courseId: undefined, courseCode: undefined } : event))
+    setNotes((previous) => previous.map((note) => note.courseId === id ? { ...note, courseId: undefined, courseCode: undefined } : note))
+    setGradeEntries((previous) => previous.filter((entry) => entry.courseId !== id))
     if (user) void deleteCourseRecord(id).catch(handlePersistenceError)
   }, [handlePersistenceError, user])
 
   const updateCourse = useCallback((id: string, patch: Partial<Course>) => {
     setCourses((previous) => previous.map((course) => course.id === id ? { ...course, ...patch } : course))
+    // Tasks, events and notes keep a copy of the code and color for display
+    if (patch.code !== undefined || patch.color !== undefined || patch.name !== undefined) {
+      setTasks((previous) => previous.map((task) => task.courseId === id ? {
+        ...task,
+        courseCode: patch.code ?? task.courseCode,
+        courseColor: patch.color ?? task.courseColor,
+        courseName: patch.name ?? task.courseName,
+      } : task))
+      setCalendarEvents((previous) => previous.map((event) => event.courseId === id ? {
+        ...event,
+        courseCode: patch.code ?? event.courseCode,
+        color: patch.color ?? event.color,
+      } : event))
+      if (patch.code !== undefined) {
+        setNotes((previous) => previous.map((note) => note.courseId === id ? { ...note, courseCode: patch.code } : note))
+      }
+    }
     if (user) void updateCourseRecord(id, patch).catch(handlePersistenceError)
   }, [handlePersistenceError, user])
 

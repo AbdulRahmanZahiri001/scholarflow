@@ -11,6 +11,7 @@ import type { AIMessage, Flashcard, FlashcardDeck, SavedChat, StudySession,
   Task,
 } from './types'
 import type { PlannerState } from './planner-types'
+import { percentToLetter } from './utils'
 
 type JsonObject = Record<string, unknown>
 
@@ -70,19 +71,6 @@ function dialogueFromScript(script: string | undefined): PodcastLine[] | undefin
   })
 
   return dialogue.length > 0 ? dialogue : undefined
-}
-
-function letterGrade(value: number): string {
-  if (value >= 90) return 'A+'
-  if (value >= 85) return 'A'
-  if (value >= 80) return 'A-'
-  if (value >= 75) return 'B+'
-  if (value >= 70) return 'B'
-  if (value >= 65) return 'B-'
-  if (value >= 60) return 'C+'
-  if (value >= 55) return 'C'
-  if (value >= 50) return 'D'
-  return 'F'
 }
 
 function safeFileName(name: string): string {
@@ -266,7 +254,7 @@ export async function loadUserAppData(userId: string, currentUserName: string): 
       syllabusId: syllabus ? String(syllabus.id) : undefined,
       syllabusUploaded: syllabus?.parse_status === 'completed',
       currentGrade: currentGrade === undefined ? undefined : Number(currentGrade.toFixed(1)),
-      letterGrade: currentGrade === undefined ? undefined : letterGrade(currentGrade),
+      letterGrade: currentGrade === undefined ? undefined : percentToLetter(currentGrade),
       status: (row.status as Course['status']) ?? 'active',
       schedule: typeof row.schedule === 'string' ? row.schedule : undefined,
       room: typeof row.room === 'string' ? row.room : undefined,

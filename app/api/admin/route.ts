@@ -1,30 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
+import { requireApiUser } from '@/lib/api-auth'
 
 // ─── Layer 2: Server-side admin guard ─────────────────────────────────────────
 // The page has a client-side guard; this independent server check ensures a
 // direct API call from a non-admin is rejected before data is returned.
 
 export async function GET(req: NextRequest) {
-  const cookieStore = await cookies()
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() { return cookieStore.getAll() },
-        setAll() {},                              // read-only in Route Handlers
-      },
-    }
-  )
-
-  // Must be authenticated
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  // Must be signed in. A missing Supabase setting gives 503, not a crash.
+  const access = await requireApiUser()
+  if (!access.ok) return access.response
+  const { client: supabase, user } = access
 
   // Must be admin (RLS + explicit check)
   const { data: self } = await supabase

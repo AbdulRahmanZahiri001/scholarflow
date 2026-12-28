@@ -20,7 +20,7 @@ import {
   Zap,
   X,
   CalendarRange,
-  BrainCircuit, LifeBuoy, ShieldCheck, Timer
+  BrainCircuit, LifeBuoy, ShieldCheck, Timer, TrendingUp, Quote,
 } from 'lucide-react'
 import { cn, getEffectiveTaskStatus, getInitials } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -46,6 +46,7 @@ const baseNavItems: Array<{ group: string; items: NavItem[] }> = [
       { href: '/tasks', label: 'Tasks', icon: CheckSquare },
       { href: '/calendar', label: 'Calendar', icon: CalendarDays },
       { href: '/grades', label: 'Grades', icon: BarChart3 },
+      { href: '/insights', label: 'Weekly Review', icon: TrendingUp },
     ],
   },
   {
@@ -59,6 +60,7 @@ const baseNavItems: Array<{ group: string; items: NavItem[] }> = [
       { href: '/planner', label: 'Academic Planner', icon: GraduationCap },
       { href: '/audio', label: 'Audio Study', icon: Headphones },
       { href: '/flashcards', label: 'Flashcards & Quiz', icon: BrainCircuit },
+      { href: '/citations', label: 'Citation Builder', icon: Quote },
     ],
   },
 ]

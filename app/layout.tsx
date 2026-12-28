@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import { AuthProvider } from '@/lib/auth-context'
-import { Toaster } from 'sonner'
+import { ThemedToaster } from '@/components/themed-toaster'
+import { MotionProvider } from '@/components/motion-provider'
 import './globals.css'
 
 const inter = Inter({
@@ -33,7 +34,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-// Runs before the page is drawn, so dark mode never flashes white
+// Runs before the page is drawn, so dark mode and text size never flash
 const themeScript = `
 (() => {
   const THEME_KEY = 'sf-theme';
@@ -56,6 +57,11 @@ const themeScript = `
   media.addEventListener('change', () => {
     if (getStoredTheme() === 'system') applyTheme('system');
   });
+  try {
+    const size = localStorage.getItem('sf-text-size');
+    if (size === 'large' || size === 'larger') root.setAttribute('data-text-size', size);
+    if (localStorage.getItem('sf-reduce-motion') === 'true') root.setAttribute('data-reduce-motion', '');
+  } catch {}
 })();
 `
 
@@ -71,8 +77,8 @@ export default function RootLayout({
       </head>
       <body className={`${inter.variable} font-sans antialiased`}>
         <AuthProvider>
-          {children}
-          <Toaster richColors closeButton position="top-right" />
+          <MotionProvider>{children}</MotionProvider>
+          <ThemedToaster />
         </AuthProvider>
       </body>
     </html>
