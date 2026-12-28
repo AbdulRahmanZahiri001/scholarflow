@@ -11,17 +11,19 @@ import {
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { GettingStarted, TodayPanel } from '@/components/dashboard/today-panel'
+import { planToday } from '@/lib/today-plan'
+import { formatMinutes } from '@/lib/study-stats'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { formatRelativeDate, getDueDateStatus, getEffectiveTaskStatus, getGradeColor, cn, courseTextColor, percentToLetter } from '@/lib/utils'
+import { formatRelativeDate, getEffectiveTaskStatus, getGradeColor, cn, courseTextColor, percentToLetter } from '@/lib/utils'
 import { useAppStore } from '@/lib/app-store'
 import { useFocus } from '@/lib/focus'
 import { useAuth } from '@/lib/auth-context'
 import { calculateStreak } from '@/lib/streak'
 import { detectConflicts } from '@/lib/conflicts'
-import { Flame, AlertTriangle, CalendarRange } from 'lucide-react'
+import { Flame, AlertTriangle, CalendarRange, Timer } from 'lucide-react'
 
 const fade = {
   hidden: { opacity: 0, y: 12 },
@@ -71,6 +73,9 @@ export default function DashboardPage() {
       action: { label: 'Undo', onClick: () => updateTask(id, { status: before.status, completedAt: before.completedAt }) },
     })
   }
+
+  const plan = planToday(tasks, now)
+  const plannedMinutes = plan.reduce((sum, item) => sum + item.minutes, 0)
 
   const upcomingTasks = activeTasks
     .filter((t) => t.dueDate)
@@ -357,46 +362,52 @@ export default function DashboardPage() {
           </Card>
         </motion.div>
 
-        {/* Tasks */}
+        {/* Today's plan */}
         <motion.div custom={7} variants={fade} initial="hidden" animate="show" className="lg:col-span-1">
           <Card className="border border-slate-100 shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-semibold text-slate-800">Tasks</CardTitle>
+              <div>
+                <CardTitle className="text-sm font-semibold text-slate-800">Today&apos;s plan</CardTitle>
+                {plan.length > 0 && <p className="mt-0.5 text-[10px] text-slate-500">About {formatMinutes(plannedMinutes)} of work</p>}
+              </div>
               <Button asChild variant="ghost" size="sm" className="h-7 gap-1 text-xs text-emerald-600 hover:text-emerald-700 px-2">
-                  <Link href="/tasks">View All <ChevronRight className="h-3 w-3" /></Link>
-                </Button>
+                <Link href="/tasks">All tasks <ChevronRight className="h-3 w-3" /></Link>
+              </Button>
             </CardHeader>
             <CardContent className="px-4 pb-4 space-y-2.5">
-              {upcomingTasks.slice(0, 4).map((task) => {
-                const status = task.dueDate ? getDueDateStatus(task.dueDate) : 'upcoming'
-                return (
-                  <div key={task.id} className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => completeTask(task.id, task.title)}
-                      aria-label={`Mark ${task.title} as done`}
-                      className="mt-0.5 h-4 w-4 flex-shrink-0 rounded-full border-2 border-slate-300 transition-colors hover:border-emerald-500 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                    />
-                    <Link href={`/tasks?task=${task.id}`} className="flex-1 min-w-0 group">
-                      <p className="text-[12px] font-medium text-slate-700 truncate group-hover:underline">{task.title}</p>
-                      <p className="text-[10px] text-slate-500">{task.courseCode}</p>
-                    </Link>
-                    <span className={cn('text-[10px] font-semibold flex-shrink-0',
-                      status === 'overdue' ? 'text-rose-500' : status === 'urgent' ? 'text-amber-500' : 'text-slate-500')}>
-                      {task.dueDate ? formatRelativeDate(task.dueDate) : '—'}
-                    </span>
-                  </div>
-                )
-              })}
-              {upcomingTasks.length === 0 && (
+              {plan.map(({ task, minutes, reason }) => (
+                <div key={task.id} className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => completeTask(task.id, task.title)}
+                    aria-label={`Mark ${task.title} as done`}
+                    className="mt-0.5 h-4 w-4 flex-shrink-0 rounded-full border-2 border-slate-300 transition-colors hover:border-emerald-500 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  />
+                  <Link href={`/tasks?task=${task.id}`} className="flex-1 min-w-0 group">
+                    <p className="text-[12px] font-medium text-slate-700 truncate group-hover:underline">{task.title}</p>
+                    <p className="text-[10px] text-slate-500">
+                      <span className={cn('font-semibold', reason === 'Overdue' ? 'text-rose-600' : reason === 'Due today' ? 'text-amber-600' : 'text-slate-600')}>{reason}</span>
+                      {` · ${formatMinutes(minutes)}`}{task.courseCode ? ` · ${task.courseCode}` : ''}
+                    </p>
+                  </Link>
+                  <Link
+                    href={`/focus${task.courseId ? `?course=${task.courseId}` : ''}`}
+                    aria-label={`Start a focus session for ${task.title}`}
+                    className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-emerald-50 hover:text-emerald-700"
+                  >
+                    <Timer className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ))}
+              {plan.length === 0 && (
                 <div className="py-4 text-center">
                   <CheckCircle2 className="h-8 w-8 text-emerald-400 mx-auto mb-1" />
                   <p className="text-xs text-slate-500">All caught up!</p>
                 </div>
               )}
               <Button asChild variant="ghost" size="sm" className="mt-1 w-full text-xs text-slate-500 hover:text-emerald-600 gap-1 h-7">
-                  <Link href="/tasks">Manage Tasks <ArrowRight className="h-3 w-3" /></Link>
-                </Button>
+                <Link href="/tasks">Manage Tasks <ArrowRight className="h-3 w-3" /></Link>
+              </Button>
             </CardContent>
           </Card>
         </motion.div>
@@ -433,7 +444,7 @@ export default function DashboardPage() {
                 ))}
               </div>
               {/* Upcoming */}
-              {upcomingTasks.slice(0, 2).map((task) => (
+              {upcomingTasks.filter((task) => task.dueDate! >= now).slice(0, 2).map((task) => (
                 <Link key={task.id} href={`/tasks?task=${task.id}`} className="mb-2 flex items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-2 transition-colors hover:bg-slate-100">
                   <div className="h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: task.courseColor }} />
                   <p className="text-[11px] font-medium text-slate-700 flex-1 truncate">{task.title}</p>
