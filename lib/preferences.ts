@@ -19,6 +19,11 @@ export const PREFERENCE_KEYS = {
   reduceMotion: 'sf-reduce-motion',
   weeklyGoalMinutes: 'sf-weekly-goal-minutes',
   checklistDismissed: 'sf-checklist-dismissed',
+  podcastVoices: 'sf-podcast-voices',
+  podcastHost1: 'sf-podcast-host-1',
+  podcastHost2: 'sf-podcast-host-2',
+  podcastBrowserHost1: 'sf-podcast-browser-host-1',
+  podcastBrowserHost2: 'sf-podcast-browser-host-2',
 } as const
 
 function read(key: string): string | null {

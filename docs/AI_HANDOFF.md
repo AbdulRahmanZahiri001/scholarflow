@@ -20,6 +20,18 @@ live chat or a lock service.
 
 ## Completed Work
 
+- 2026-12-28: Claude Code, branch `fix-podcast-leave-page`: the Podcast page
+  keeps the chosen file, pasted text and a running generation when you open
+  another page, and says when an episode is ready (`lib/podcast-studio.ts`).
+  Natural AI voices from Groq (`canopylabs/orpheus-v1-english`, three women's
+  and three men's voices) through `/api/podcast/voice`, with a picker for each
+  host and browser voices as the free choice (`lib/podcast-voices.ts`). Volume
+  changes at once. Run `202612280003_voice_limits.sql` (30,000 characters a
+  day and 40 pieces a minute per student) before relying on AI voices; until
+  then a per-server limit applies. `next.config.ts` gained `media-src 'self'
+  blob:`. Lint, TypeScript, `npm test` (51), build and audit pass. Tested in
+  the browser in demo mode with stand-ins for Groq, not the real voices.
+
 - 2026-12-28: Claude Code, branch `worktree-overnight-review`, merged into
   `main` through pull request #2 (`54fa291`) and deployed to production: a command
   palette (Ctrl or Cmd+K) with search, plain-language quick add and keyboard

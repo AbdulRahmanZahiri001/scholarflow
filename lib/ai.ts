@@ -165,3 +165,21 @@ export function aiErrorResponse(error: unknown): NextResponse {
 }
 
 export const aiNotConfigured = () => NextResponse.json({ error: 'AI service not configured' }, { status: 503 })
+
+// Groq's text-to-speech for the podcast hosts. Can be changed in the hosting settings.
+const VOICE_MODEL = process.env.GROQ_VOICE_MODEL || 'canopylabs/orpheus-v1-english'
+
+/** Speaks up to 200 characters in one of the AI voices and returns WAV audio. */
+export async function aiSpeech(text: string, voice: string): Promise<ArrayBuffer> {
+  try {
+    const response = await groq().audio.speech.create({
+      model: VOICE_MODEL,
+      voice,
+      input: text,
+      response_format: 'wav',
+    })
+    return await response.arrayBuffer()
+  } catch (error) {
+    throw toAiError(error)
+  }
+}

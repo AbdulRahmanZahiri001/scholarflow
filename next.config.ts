@@ -22,6 +22,8 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://*.supabase.co https://api.dicebear.com https://images.unsplash.com",
       "font-src 'self' data: https://fonts.gstatic.com",
+      // Podcast AI voices play from in-memory audio
+      "media-src 'self' blob:",
       // In dev allow localhost; in prod lock to origins only
       isDev
         ? "connect-src 'self' http://localhost:* ws://localhost:* https://*.supabase.co wss://*.supabase.co https://api.mymemory.translated.net"
