@@ -177,6 +177,21 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
 
   const secondsLeft = timer ? Math.ceil(msLeft(timer, now) / 1000) : 0
 
+  // The tab title shows the countdown, so the timer is visible from other tabs
+  const baseTitle = useRef<string | null>(null)
+  useEffect(() => {
+    if (!timer) {
+      if (baseTitle.current !== null) {
+        document.title = baseTitle.current
+        baseTitle.current = null
+      }
+      return
+    }
+    if (baseTitle.current === null) baseTitle.current = document.title
+    const label = timer.kind === 'focus' ? 'Focus' : 'Break'
+    document.title = running ? `${formatClock(secondsLeft)} · ${label}` : `Paused · ${label}`
+  }, [running, secondsLeft, timer])
+
   const value = useMemo<FocusStore>(() => ({
     timer,
     secondsLeft,
