@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAppStore } from '@/lib/app-store'
-import { cn, percentToLetter } from '@/lib/utils'
+import { cn, percentToGPA, percentToLetter } from '@/lib/utils'
 import type { Task } from '@/lib/types'
 
 // The chart library is large, so it loads only when this chart is shown
@@ -26,19 +26,6 @@ const GradeChart = dynamic(() => import('@/components/grade-chart'), {
 })
 
 // ─── GPA helpers ────────────────────────────────────────────────────────────
-
-function percentToGPA(pct: number): number {
-  if (pct >= 90) return 4.0
-  if (pct >= 85) return 3.7
-  if (pct >= 80) return 3.3
-  if (pct >= 75) return 3.0
-  if (pct >= 70) return 2.7
-  if (pct >= 65) return 2.3
-  if (pct >= 60) return 2.0
-  if (pct >= 55) return 1.7
-  if (pct >= 50) return 1.0
-  return 0.0
-}
 
 function gradeColor(pct: number): string {
   if (pct >= 85) return 'text-emerald-600'

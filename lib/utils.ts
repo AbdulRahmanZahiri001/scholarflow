@@ -47,6 +47,7 @@ export function getEffectiveTaskStatus(task: Pick<Task, 'status' | 'dueDate'>): 
   return task.status === 'overdue' ? 'not_started' : task.status
 }
 
+/** The one letter scale used everywhere in ScholarFlow */
 export function percentToLetter(pct: number): string {
   if (pct >= 90) return 'A+'
   if (pct >= 85) return 'A'
@@ -56,9 +57,22 @@ export function percentToLetter(pct: number): string {
   if (pct >= 65) return 'B-'
   if (pct >= 60) return 'C+'
   if (pct >= 55) return 'C'
-  if (pct >= 50) return 'C-'
-  if (pct >= 45) return 'D'
+  if (pct >= 50) return 'D'
   return 'F'
+}
+
+/** Grade points on the same scale as percentToLetter */
+export function percentToGPA(pct: number): number {
+  if (pct >= 90) return 4.0
+  if (pct >= 85) return 3.7
+  if (pct >= 80) return 3.3
+  if (pct >= 75) return 3.0
+  if (pct >= 70) return 2.7
+  if (pct >= 65) return 2.3
+  if (pct >= 60) return 2.0
+  if (pct >= 55) return 1.7
+  if (pct >= 50) return 1.0
+  return 0.0
 }
 
 export function getLetterGrade(percentage: number): string {

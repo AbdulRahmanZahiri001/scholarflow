@@ -13,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { formatRelativeDate, getDueDateStatus, getEffectiveTaskStatus, getGradeColor, cn, courseTextColor } from '@/lib/utils'
+import { formatRelativeDate, getDueDateStatus, getEffectiveTaskStatus, getGradeColor, cn, courseTextColor, percentToLetter } from '@/lib/utils'
 import { useAppStore } from '@/lib/app-store'
 import { useFocus } from '@/lib/focus'
 import { useAuth } from '@/lib/auth-context'
@@ -27,17 +27,14 @@ const fade = {
 }
 
 
+// One color per letter family, matching the legend under the chart
 function gradeLetterAndColor(pct: number): { letter: string; barColor: string; textColor: string } {
-  if (pct >= 90) return { letter: 'A+', barColor: '#047857', textColor: 'text-emerald-600' }
-  if (pct >= 85) return { letter: 'A', barColor: '#047857', textColor: 'text-emerald-600' }
-  if (pct >= 80) return { letter: 'A-', barColor: '#047857', textColor: 'text-emerald-600' }
-  if (pct >= 75) return { letter: 'B+', barColor: '#2563eb', textColor: 'text-blue-600' }
-  if (pct >= 70) return { letter: 'B', barColor: '#2563eb', textColor: 'text-blue-600' }
-  if (pct >= 65) return { letter: 'B-', barColor: '#2563eb', textColor: 'text-blue-600' }
-  if (pct >= 60) return { letter: 'C+', barColor: '#b45309', textColor: 'text-amber-600' }
-  if (pct >= 55) return { letter: 'C', barColor: '#b45309', textColor: 'text-amber-600' }
-  if (pct >= 50) return { letter: 'D', barColor: '#c2410c', textColor: 'text-orange-600' }
-  return { letter: 'F', barColor: '#be123c', textColor: 'text-rose-600' }
+  const letter = percentToLetter(pct)
+  if (pct >= 80) return { letter, barColor: '#047857', textColor: 'text-emerald-600' }
+  if (pct >= 65) return { letter, barColor: '#2563eb', textColor: 'text-blue-600' }
+  if (pct >= 55) return { letter, barColor: '#b45309', textColor: 'text-amber-600' }
+  if (pct >= 50) return { letter, barColor: '#c2410c', textColor: 'text-orange-600' }
+  return { letter, barColor: '#be123c', textColor: 'text-rose-600' }
 }
 
 export default function DashboardPage() {

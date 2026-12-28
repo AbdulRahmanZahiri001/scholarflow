@@ -26,7 +26,7 @@ import {
   type GradeScoreInput,
 } from './supabase-data'
 
-const STORAGE_KEY = 'sf-app-store-v3'
+const STORAGE_KEY = 'sf-app-store-v4'
 
 export type DataMode = 'database' | 'demo'
 

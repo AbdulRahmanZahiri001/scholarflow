@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { cn, parseLocalDate, courseTextColor } from '@/lib/utils'
+import { cn, parseLocalDate, courseTextColor, percentToLetter } from '@/lib/utils'
 import { useAppStore } from '@/lib/app-store'
 import { useAuth } from '@/lib/auth-context'
 import { extractDocumentText } from '@/lib/client-document-extractor'
@@ -1069,7 +1069,7 @@ function CourseCard({ course, onUploadSyllabus, onDelete }: { course: Course; on
             {course.currentGrade !== undefined && (
               <div className="text-right">
                 <p className="text-xl font-extrabold" style={{ color: courseTextColor(course.color) }}>{course.currentGrade}%</p>
-                <p className="text-xs font-semibold text-slate-500">{course.letterGrade}</p>
+                <p className="text-xs font-semibold text-slate-500">{percentToLetter(course.currentGrade)}</p>
               </div>
             )}
             <button
