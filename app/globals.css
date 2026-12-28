@@ -69,6 +69,34 @@
   }
 }
 
+/* Text size from Settings: Tailwind sizes are in rem, so the whole app scales */
+html[data-text-size='large'] {
+  font-size: 17.5px;
+}
+html[data-text-size='larger'] {
+  font-size: 19px;
+}
+
+/* Reduce motion from Settings, or the system setting */
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Phones and tablets */
 @media (pointer: coarse) {
   /* iOS zooms the page when a focused field has text smaller than 16px */

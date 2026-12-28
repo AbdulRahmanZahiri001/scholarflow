@@ -8,6 +8,7 @@ import { AppProvider } from '@/lib/app-store'
 import { useAppStore } from '@/lib/app-store'
 import { PlannerProvider } from '@/lib/planner-store'
 import { FocusProvider } from '@/lib/focus'
+import { CommandPaletteProvider } from '@/components/command-palette'
 import { AlertCircle, Database, X } from 'lucide-react'
 
 function DataStatus() {
@@ -44,6 +45,7 @@ export default function DashboardLayout({
     <AppProvider>
       <PlannerProvider>
       <FocusProvider>
+      <CommandPaletteProvider>
       <div className="flex h-dvh overflow-hidden bg-slate-50">
         {/* Mobile backdrop */}
         <AnimatePresence>
@@ -81,6 +83,7 @@ export default function DashboardLayout({
           </motion.main>
         </div>
       </div>
+      </CommandPaletteProvider>
       </FocusProvider>
       </PlannerProvider>
     </AppProvider>

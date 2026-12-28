@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
@@ -35,46 +35,18 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { supabase } from '@/lib/supabase'
 import { deleteAccountFiles } from '@/lib/supabase-data'
 import { useAuth } from '@/lib/auth-context'
-import { cn, getInitials } from '@/lib/utils'
+import { getInitials } from '@/lib/utils'
+import { AppearancePreferences, DataExport, StudyGoalPreference } from '@/components/settings/device-preferences'
 
-type ThemeMode = 'light' | 'dark' | 'system'
 type SaveSection = 'profile' | 'academic' | 'notifications'
 type SaveStatus = 'idle' | 'saving' | 'saved'
 
-const THEME_KEY = 'sf-theme'
-const THEME_EVENT = 'scholarflow-theme-change'
 const DEFAULT_NOTIFICATIONS = {
   deadlineReminders: true,
   gradeUpdates: true,
   communityMessages: false,
   aiSuggestions: true,
   weeklyDigest: true,
-}
-
-function applyTheme(theme: ThemeMode) {
-  if (typeof document === 'undefined') return
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-  const dark = theme === 'dark' || (theme === 'system' && prefersDark)
-
-  document.documentElement.classList.toggle('dark', dark)
-  document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
-  document.documentElement.setAttribute('data-theme', theme)
-}
-
-function getThemeSnapshot(): ThemeMode {
-  if (typeof window === 'undefined') return 'system'
-  const stored = localStorage.getItem(THEME_KEY)
-  return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system'
-}
-
-function subscribeToTheme(onStoreChange: () => void) {
-  const handleChange = () => onStoreChange()
-  window.addEventListener('storage', handleChange)
-  window.addEventListener(THEME_EVENT, handleChange)
-  return () => {
-    window.removeEventListener('storage', handleChange)
-    window.removeEventListener(THEME_EVENT, handleChange)
-  }
 }
 
 function SaveButton({
@@ -97,6 +69,7 @@ function SaveButton({
 
 export default function SettingsPage() {
   const { profile, loading } = useAuth()
+  const router = useRouter()
 
   if (loading) {
     return <div className="flex min-h-64 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-emerald-600" /></div>
@@ -104,8 +77,24 @@ export default function SettingsPage() {
 
   if (!profile) {
     return (
-      <div className="p-4 sm:p-6 lg:p-8">
-        <Card className="mx-auto max-w-lg"><CardContent className="p-8 text-center"><User className="mx-auto mb-3 h-8 w-8 text-slate-400" /><p className="font-semibold text-slate-800">Sign in to manage account settings</p><p className="mt-1 text-sm text-slate-500">Profile, security, and notification settings are available for signed-in accounts.</p></CardContent></Card>
+      <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6 lg:p-8">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
+          <p className="mt-1 text-sm text-slate-500">These settings are saved on this device.</p>
+        </div>
+        <Card>
+          <CardContent className="flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center">
+            <User className="h-8 w-8 shrink-0 rounded-full bg-emerald-50 p-1.5 text-emerald-600" />
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-slate-800">Sign in for account settings</p>
+              <p className="text-xs text-slate-500">Profile, academic details, notifications and security need an account.</p>
+            </div>
+            <Button variant="gradient" size="sm" onClick={() => router.push('/login')}>Sign in</Button>
+          </CardContent>
+        </Card>
+        <AppearancePreferences />
+        <StudyGoalPreference />
+        <DataExport />
       </div>
     )
   }
@@ -162,13 +151,6 @@ function SettingsContent() {
   const [deleteInput, setDeleteInput] = useState('')
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
-  const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, () => 'system')
-
-  function changeTheme(nextTheme: ThemeMode) {
-    localStorage.setItem(THEME_KEY, nextTheme)
-    applyTheme(nextTheme)
-    window.dispatchEvent(new Event(THEME_EVENT))
-  }
 
   async function saveSection(section: SaveSection) {
     setSaveError(null)
@@ -322,7 +304,7 @@ function SettingsContent() {
           <TabsTrigger value="profile" className="gap-1.5 text-xs"><User className="h-3.5 w-3.5" />Profile</TabsTrigger>
           <TabsTrigger value="academic" className="gap-1.5 text-xs"><GraduationCap className="h-3.5 w-3.5" />Academic</TabsTrigger>
           <TabsTrigger value="notifications" className="gap-1.5 text-xs"><Bell className="h-3.5 w-3.5" />Notifications</TabsTrigger>
-          <TabsTrigger value="appearance" className="gap-1.5 text-xs"><Palette className="h-3.5 w-3.5" />Appearance</TabsTrigger>
+          <TabsTrigger value="appearance" className="gap-1.5 text-xs"><Palette className="h-3.5 w-3.5" />Preferences</TabsTrigger>
           <TabsTrigger value="security" className="gap-1.5 text-xs"><Shield className="h-3.5 w-3.5" />Security</TabsTrigger>
         </TabsList>
 
@@ -423,12 +405,10 @@ function SettingsContent() {
         </TabsContent>
 
         <TabsContent value="appearance">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-            <Card><CardContent className="p-6"><p className="mb-4 text-sm font-semibold text-slate-800">Theme</p><div className="grid grid-cols-3 gap-3">{[
-              { id: 'light' as const, label: 'Light', bg: 'bg-white border-slate-200' },
-              { id: 'dark' as const, label: 'Dark', bg: 'bg-slate-900 border-slate-700' },
-              { id: 'system' as const, label: 'System', bg: 'bg-gradient-to-r from-white to-slate-900 border-slate-300' },
-            ].map((option) => <button key={option.id} onClick={() => changeTheme(option.id)} className={cn('rounded-xl border-2 p-4 transition-all', theme === option.id ? 'border-emerald-500 shadow-md' : 'border-slate-200 hover:border-emerald-300')}><div className={cn('mb-2 h-12 rounded-lg border', option.bg)} /><p className="text-xs font-medium text-slate-700">{option.label}</p>{theme === option.id && <div className="mt-1 flex justify-center"><div className="h-1.5 w-1.5 rounded-full bg-emerald-500" /></div>}</button>)}</div><div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-3"><p className="text-xs text-emerald-700">Theme saves automatically. Current mode: <strong>{theme}</strong>.</p></div></CardContent></Card>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+            <AppearancePreferences />
+            <StudyGoalPreference />
+            <DataExport />
           </motion.div>
         </TabsContent>
 
