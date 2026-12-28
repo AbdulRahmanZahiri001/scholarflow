@@ -23,6 +23,7 @@ import { extractDocumentText } from '@/lib/client-document-extractor'
 import { createFlashcardDeck, deleteChat, loadChatMessages, loadSavedChats, saveChat } from '@/lib/supabase-data'
 import type { AIMessage, Flashcard, SavedChat } from '@/lib/types'
 import { toast } from 'sonner'
+import { useUrlAction } from '@/lib/use-url-action'
 
 // Older messages stay visible, but the AI only needs the recent ones
 const MAX_SENT_MESSAGES = 20
@@ -83,6 +84,11 @@ function AIAssistant() {
 
   const [messages, setMessages] = useState<AIMessage[]>([WELCOME])
   const [input, setInput] = useState('')
+  // "Ask the AI" in search links here with ?q=<question>; it waits for Send
+  useUrlAction('q', (question) => {
+    setInput(question.slice(0, 2000))
+    return true
+  })
   const [loading, setLoading] = useState(false)
   // Also true while the answer is still being written
   const [busy, setBusy] = useState(false)

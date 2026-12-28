@@ -133,6 +133,7 @@ export async function proxy(request: NextRequest) {
       '/dashboard', '/courses', '/tasks', '/calendar', '/grades',
       '/notes', '/ai-assistant', '/study-planner', '/community',
       '/planner', '/audio', '/settings', '/admin', '/flashcards', '/status', '/support', '/focus',
+      '/insights', '/citations',
     ]
     const isDashboardRoute = dashboardRoutes.some(r => pathname === r || pathname.startsWith(r + '/'))
 
