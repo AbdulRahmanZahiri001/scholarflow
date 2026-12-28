@@ -26,7 +26,7 @@ export function TodayPanel() {
   const goalPercent = goal > 0 ? Math.min(100, Math.round((focused / goal) * 100)) : 0
 
   return (
-    <div className="mb-6 grid gap-3 sm:grid-cols-2">
+    <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Card className="border border-slate-100 shadow-sm">
         <CardContent className="flex items-center gap-4 p-4">
           {nextExam && daysLeft !== null ? (

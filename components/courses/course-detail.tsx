@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
-import { format } from 'date-fns'
+import { format, isPast } from 'date-fns'
 import { toast } from 'sonner'
 import {
   BarChart3, CalendarClock, Check, CheckCircle2, Clock, FileText, MapPin, Pencil, Plus, Timer, Upload, User,
@@ -56,6 +56,8 @@ function CourseDetailBody({ course, onClose, onUploadSyllabus }: { course: Cours
     .filter((task) => task.status !== 'completed')
     .sort((a, b) => (a.dueDate?.getTime() ?? Infinity) - (b.dueDate?.getTime() ?? Infinity))
   const doneCount = courseTasks.length - openTasks.length
+  // Overdue work shows in the list above; the footer is for what comes next
+  const nextDue = openTasks.find((task) => task.dueDate && !isPast(task.dueDate))
   const courseNotes = notes.filter((note) => note.courseId === course.id).slice(0, 4)
   const progress = courseTasks.length ? Math.round((doneCount / courseTasks.length) * 100) : 0
 
@@ -270,12 +272,12 @@ function CourseDetailBody({ course, onClose, onUploadSyllabus }: { course: Cours
           )}
         </section>
       </div>
-      {openTasks[0]?.dueDate && (
+      {nextDue?.dueDate && (
         <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-6 py-3 text-xs text-slate-600">
           <CalendarClock className="h-4 w-4 text-emerald-600" />
           <span className="min-w-0 truncate">
-            Next due: <strong className="font-semibold text-slate-800">{openTasks[0].title}</strong>
-            {` on ${format(openTasks[0].dueDate, 'EEE, MMM d')} at ${format(openTasks[0].dueDate, 'h:mm a')}`}
+            Next due: <strong className="font-semibold text-slate-800">{nextDue.title}</strong>
+            {` on ${format(nextDue.dueDate, 'EEE, MMM d')} at ${format(nextDue.dueDate, 'h:mm a')}`}
           </span>
         </div>
       )}

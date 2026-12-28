@@ -170,7 +170,7 @@ export default function CitationsPage() {
         <p className="mt-1 text-sm text-slate-500">Fill in what you know about a source and copy a reference in APA, MLA, Chicago or IEEE.</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardContent className="space-y-5 p-5">
             <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Source type">
