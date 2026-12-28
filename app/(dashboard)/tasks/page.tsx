@@ -4,7 +4,7 @@ import { Suspense, useRef, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
-  Plus, Check, Clock, Search, ListTodo, Bell, X, Trash2, Pencil, CheckSquare, Square, Flag,
+  Plus, Check, Clock, Search, ListTodo, Bell, X, Trash2, Pencil, CheckSquare, Square, Flag, CalendarArrowUp,
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -213,6 +213,23 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
     stopSelecting()
     toast.success(`Set ${before.length} ${before.length === 1 ? 'task' : 'tasks'} to ${priority}`, {
       action: { label: 'Undo', onClick: () => before.forEach((task) => updateTask(task.id, { priority: task.priority })) },
+    })
+  }
+
+  /** Moves the selected tasks to tomorrow, keeping each one's time of day */
+  function moveSelectedToTomorrow() {
+    const before = [...selected].map((id) => tasks.find((task) => task.id === id)).filter((task): task is Task => !!task && task.status !== 'completed')
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    before.forEach((task) => {
+      const due = new Date(tomorrow)
+      if (task.dueDate) due.setHours(task.dueDate.getHours(), task.dueDate.getMinutes(), 0, 0)
+      else due.setHours(23, 59, 0, 0)
+      updateTask(task.id, { dueDate: due, status: task.status === 'overdue' ? 'not_started' : task.status })
+    })
+    stopSelecting()
+    toast.success(`Moved ${before.length} ${before.length === 1 ? 'task' : 'tasks'} to tomorrow`, {
+      action: { label: 'Undo', onClick: () => before.forEach((task) => updateTask(task.id, { dueDate: task.dueDate, status: task.status })) },
     })
   }
 
@@ -452,6 +469,9 @@ function TasksManager({ initialFilter }: { initialFilter: string }) {
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" disabled={selected.size === 0} onClick={completeSelected}>
               <Check className="h-3.5 w-3.5" />Mark done
+            </Button>
+            <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs" disabled={selected.size === 0} onClick={moveSelectedToTomorrow}>
+              <CalendarArrowUp className="h-3.5 w-3.5" />To tomorrow
             </Button>
             <Select value="" onValueChange={(value) => prioritizeSelected(value as Task['priority'])} disabled={selected.size === 0}>
               <SelectTrigger className="h-8 w-[7.5rem] gap-1 text-xs" aria-label="Set priority of selected tasks">
