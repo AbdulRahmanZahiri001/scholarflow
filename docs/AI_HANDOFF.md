@@ -33,12 +33,13 @@ live chat or a lock service.
   shortcuts; links that open an exact task, note, course or day; course
   details with editing; a Weekly Review page (`/insights`); a Citation Builder
   (`/citations`); dashboard exam countdown, weekly focus goal and getting-started
-  list; bulk task actions and Undo for deleting tasks and notes; device
+  list, and Today's plan; bulk task actions (including Move to tomorrow) and
+  Undo for deleting tasks and notes; device
   preferences (theme, text size, reduced motion) and data export; page error
   and loading screens; server checks on sign-up input. Fixed demo dates stuck
   in July 2026, three different grade scales, and class times read as AM. No
-  database change. Lint, TypeScript, `npm test` (38), build and audit pass;
-  checked in the browser in demo mode, light and dark.
+  database change. Lint, TypeScript, `npm test` (41), build and audit pass;
+  checked in the browser in demo mode, light and dark, desktop and phone.
 
 - 2026-12-27: Claude Code rebuilt the AI on `lib/ai.ts` (backup model, thinking,
   token budget) and made the assistant use courses, deadlines, grades, notes and
