@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import { format, isToday, isTomorrow, differenceInDays, isPast } from 'date-fns'
+import { format, isToday, isTomorrow, differenceInDays, differenceInCalendarDays, isPast } from 'date-fns'
 import type { Task } from './types'
 
 export function cn(...inputs: ClassValue[]) {
@@ -14,7 +14,9 @@ export function formatDate(date: Date, formatStr: string = 'MMM d, yyyy'): strin
 export function formatRelativeDate(date: Date): string {
   if (isToday(date)) return 'Today'
   if (isTomorrow(date)) return 'Tomorrow'
-  const diff = differenceInDays(date, new Date())
+  // Calendar days, so a date two days away never reads "In 1 days"
+  const diff = differenceInCalendarDays(date, new Date())
+  if (diff === -1) return 'Yesterday'
   if (diff < 0) return `${Math.abs(diff)} days ago`
   if (diff < 7) return `In ${diff} days`
   return format(date, 'MMM d')
